@@ -1,0 +1,1622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' data: blob:; connect-src *; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline';">
+<meta name="theme-color" content="#000000">
+<title>EDÍTO v0.1 — Living Letter &amp; Sovereign Evidence Engine</title>
+<style>
+/* ==========================================================================
+   /* === 0. THEME, TYPOGRAPHY & ZERO-BOX TACTILE LAYOUT === */
+   ========================================================================== */
+:root {
+  --bg: #000000;
+  --fg: #ffffff;
+  --dim: #9aa0a6;
+  --line: #2e2e2e;
+  --ok: #00ff66;
+  --warn: #ffaa00;
+  --err: #ff3333;
+  --font-sz: 15px;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+}
+
+body.light-theme {
+  --bg: #ffffff;
+  --fg: #000000;
+  --dim: #555555;
+  --line: #cccccc;
+  --ok: #007722;
+  --warn: #995500;
+  --err: #cc0000;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--mono);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ==========================================================================
+   /* === 1. TOP TELEMETRY TICKER & MOMENTARY ALERT OVERRIDE === */
+   ========================================================================== */
+#ticker {
+  height: 22px;
+  line-height: 22px;
+  padding: 0 6px;
+  font-size: 10px;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  user-select: none;
+  flex-shrink: 0;
+}
+
+#ticker.alert-ok { background: #002b11; color: var(--ok); }
+#ticker.alert-warn { background: #332000; color: var(--warn); }
+#ticker.alert-err { background: #440000; color: var(--err); font-weight: 700; }
+
+.tick-part {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tick-tap {
+  cursor: pointer;
+  text-decoration: underline dotted var(--dim);
+}
+
+#compass-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+#compass-ring {
+  width: 11px;
+  height: 11px;
+  border: 1px solid var(--dim);
+  border-radius: 50%;
+  position: relative;
+  display: inline-block;
+}
+
+/* 1px micro-needle: top half red (North), bottom half white/fg (South) */
+#compass-needle {
+  position: absolute;
+  left: 4.5px;
+  top: 0.5px;
+  width: 1px;
+  height: 8px;
+  background: linear-gradient(to bottom, #ff2222 50%, var(--fg) 50%);
+  transform-origin: 50% 50%;
+}
+
+/* ==========================================================================
+   /* === 2. TWO-ROW TEXT-ONLY TACTILE TOOLBAR (NO PILLS, NO BOXES) === */
+   ========================================================================== */
+#toolbar {
+  padding: 3px 6px;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.tb-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 6px;
+}
+
+.tb-btn {
+  background: none;
+  border: none;
+  color: var(--fg);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  padding: 2px 1px;
+  cursor: pointer;
+  line-height: 1.3;
+}
+
+.tb-btn:active { opacity: 0.45; }
+.tb-btn.brand { font-weight: 700; }
+.tb-btn.on { color: var(--ok); font-weight: 700; }
+.tb-sep { color: var(--dim); font-size: 10.5px; }
+
+/* ==========================================================================
+   /* === 3. TABS, EDITOR CANVAS, COLLAPSED MEDIA & PREVIEW FRAME === */
+   ========================================================================== */
+#tabstrip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 10px;
+  padding: 3px 6px;
+  border-bottom: 1px solid var(--line);
+  font-size: 11px;
+  flex-shrink: 0;
+}
+
+.tab-el {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--dim);
+  cursor: pointer;
+}
+
+.tab-el.active {
+  color: var(--fg);
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.tab-x {
+  color: var(--dim);
+  padding: 0 2px;
+  cursor: pointer;
+}
+
+.tab-x:hover { color: var(--err); }
+
+#stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+#editor {
+  width: 100%;
+  height: 100%;
+  flex: 1;
+  background: var(--bg);
+  color: var(--fg);
+  border: none;
+  outline: none;
+  resize: none;
+  padding: 10px;
+  font-family: var(--mono);
+  font-size: var(--font-sz);
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+#editor.nowrap {
+  white-space: pre;
+  overflow-wrap: normal;
+  overflow-x: auto;
+}
+
+#media-bar {
+  display: none;
+  padding: 4px 8px;
+  border-top: 1px solid var(--line);
+  font-size: 10.5px;
+  color: var(--dim);
+  flex-wrap: wrap;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+#media-bar.show { display: flex; }
+
+#preview {
+  display: none;
+  width: 100%;
+  height: 100%;
+  flex: 1;
+  border: none;
+  background: #ffffff;
+}
+
+/* ==========================================================================
+   /* === 4. P2P WEBRTC, SIDE-CHANNEL TRIANGULATION & MEH HUB VIEW === */
+   ========================================================================== */
+#p2p-view {
+  display: none;
+  width: 100%;
+  height: 100%;
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px;
+  font-size: 11.5px;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.p2p-box {
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+}
+
+.p2p-log {
+  border: 1px solid var(--line);
+  padding: 7px;
+  min-height: 120px;
+  max-height: 240px;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  margin-top: 5px;
+}
+
+.mono-in, .mono-ta {
+  width: 100%;
+  background: var(--bg);
+  color: var(--fg);
+  border: 1px solid var(--line);
+  font-family: var(--mono);
+  font-size: 11px;
+  padding: 5px 6px;
+  margin-top: 4px;
+}
+
+.cmd-btn {
+  background: none;
+  border: 1px solid var(--line);
+  color: var(--fg);
+  font-family: var(--mono);
+  font-size: 11px;
+  padding: 3px 7px;
+  cursor: pointer;
+}
+
+.cmd-btn:active { opacity: 0.5; }
+.cmd-btn.ok { border-color: var(--ok); color: var(--ok); }
+.cmd-btn.err { border-color: var(--err); color: var(--err); }
+
+/* ==========================================================================
+   /* === 5. TOOLS DRAWER (FIND/REPLACE, FONT, MINT, SOLAR LEDGER, LOG) === */
+   ========================================================================== */
+#drawer {
+  display: none;
+  position: fixed;
+  top: 22px;
+  right: 0;
+  bottom: 0;
+  width: min(420px, 100vw);
+  background: var(--bg);
+  border-left: 1px solid var(--fg);
+  z-index: 80;
+  overflow-y: auto;
+  padding: 10px;
+  font-size: 11.5px;
+  flex-direction: column;
+  gap: 10px;
+}
+
+#drawer.open { display: flex; }
+
+.d-sec {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 9px;
+}
+
+.d-head {
+  font-weight: 700;
+  margin-bottom: 5px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.d-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  align-items: center;
+  margin-top: 5px;
+}
+
+#d-log {
+  max-height: 150px;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  padding: 5px;
+  font-size: 10px;
+  white-space: pre-wrap;
+  line-height: 1.35;
+}
+
+table.solar-grid {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 10.5px;
+  margin-top: 4px;
+}
+
+table.solar-grid th, table.solar-grid td {
+  border: 1px solid var(--line);
+  padding: 3px 4px;
+}
+
+table.solar-grid input {
+  width: 100%;
+  background: transparent;
+  border: none;
+  color: var(--fg);
+  font-family: var(--mono);
+  font-size: 10.5px;
+}
+
+#qr-box {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  background: #ffffff;
+  color: #000000;
+  padding: 8px;
+  margin-top: 6px;
+}
+</style>
+</head>
+<body>
+
+<!-- 1. ALIVE TELEMETRY TICKER -->
+<header id="ticker">
+  <span class="tick-part">
+    <span id="t-clock" class="tick-tap" title="Toggle Local / UTC">0000-00-00 00:00:00.000</span>
+    <span class="tb-sep">|</span>
+    <span id="t-hash" class="tick-tap" title="Copy SHA-256">SHA256:--------</span>
+  </span>
+  <span class="tick-part">
+    <span id="t-gps" class="tick-tap" title="Refresh GPS">GPS:---</span>
+    <span id="compass-box">
+      <span id="compass-ring"><span id="compass-needle"></span></span>
+      <span id="t-hdg">---°</span>
+    </span>
+  </span>
+</header>
+
+<!-- 2. TWO-ROW TEXT-ONLY TACTILE TOOLBAR -->
+<nav id="toolbar" aria-label="EDÍTO Controls">
+  <div class="tb-row">
+    <button type="button" class="tb-btn brand" id="b-brand">EDÍTO v0.1</button>
+    <span class="tb-sep">|</span>
+    <button type="button" class="tb-btn" id="b-open">Open</button>
+    <span class="tb-sep">|</span>
+    <button type="button" class="tb-btn" id="b-new">New (+Tab)</button>
+    <span class="tb-sep">|</span>
+    <button type="button" class="tb-btn" id="b-save">Save</button>
+    <span class="tb-sep">|</span>
+    <button type="button" class="tb-btn" id="b-saveas">Save As</button>
+    <span class="tb-sep">|</span>
+    <button type="button" class="tb-btn" id="b-preview">Preview</button>
+    <span class="tb-sep">|</span>
+    <button type="button" class="tb-btn" id="b-undo">Undo</button>
+    <span class="tb-sep">|</span>
+    <button type="button" class="tb-btn" id="b-redo">Redo</button>
+  </div>
+  <div class="tb-row">
+    <button type="button" class="tb-btn on" id="b-wrap">Wrap</button>
+    <span class="tb-sep">|</span>
+    <button type="button" class="tb-btn" id="b-url">URL</button>
+    <span class="tb-sep">|</span>
+    <button type="button" class="tb-btn" id="b-clear" title="Tap: Clear Tab | Long-hold (1.2s): Wipe All">Clear Tab</button>
+    <span class="tb-sep">|</span>
+    <button type="button" class="tb-btn" id="b-bw">B&amp;W</button>
+    <span class="tb-sep">|</span>
+    <button type="button" class="tb-btn" id="b-fs">FS</button>
+    <span class="tb-sep">|</span>
+    <button type="button" class="tb-btn" id="b-sync">Live Sync: OFF</button>
+    <span class="tb-sep">|</span>
+    <button type="button" class="tb-btn" id="b-meh">MEH</button>
+    <span class="tb-sep">|</span>
+    <button type="button" class="tb-btn" id="b-tools">Tools</button>
+  </div>
+</nav>
+
+<!-- 3. TAB BAR & WORKSPACE -->
+<div id="tabstrip" role="tablist"></div>
+
+<main id="stage">
+  <textarea id="editor" spellcheck="false" placeholder="Write prose, HTML, or notes..."></textarea>
+  <div id="media-bar"></div>
+  <iframe id="preview" sandbox="allow-scripts"></iframe>
+  <div id="p2p-view"></div>
+</main>
+
+<!-- 5. TOOLS DRAWER -->
+<aside id="drawer" aria-label="Tools Drawer">
+  <div class="d-head">
+    <span>TOOLS &amp; S.E.E. SEAL</span>
+    <button type="button" class="cmd-btn" id="d-close">Close</button>
+  </div>
+
+  <div class="d-sec">
+    <div class="d-head"><span>FIND, REPLACE &amp; JUMP</span></div>
+    <div class="d-row">
+      <input type="text" id="find-q" class="mono-in" style="flex:1;margin:0;" placeholder="Find...">
+      <button type="button" class="cmd-btn" id="d-find">Find Next</button>
+    </div>
+    <div class="d-row">
+      <input type="text" id="rep-q" class="mono-in" style="flex:1;margin:0;" placeholder="Replace...">
+      <button type="button" class="cmd-btn" id="d-rep">Replace</button>
+      <button type="button" class="cmd-btn" id="d-rep-all">All</button>
+    </div>
+    <div class="d-row">
+      <input type="number" id="line-q" class="mono-in" style="width:76px;flex:none;margin:0;" placeholder="Line #">
+      <button type="button" class="cmd-btn" id="d-line">Go Line</button>
+      <button type="button" class="cmd-btn" id="d-top">Top</button>
+      <button type="button" class="cmd-btn" id="d-bot">Bottom</button>
+    </div>
+  </div>
+
+  <div class="d-sec">
+    <div class="d-head"><span>FONT &amp; SEAMONKEY PICTURE</span></div>
+    <div class="d-row">
+      <button type="button" class="cmd-btn" id="d-fdec">A-</button>
+      <span id="d-fsz">15px</span>
+      <button type="button" class="cmd-btn" id="d-finc">A+</button>
+      <button type="button" class="cmd-btn ok" id="d-pic">+ Insert Picture (~800px)</button>
+    </div>
+  </div>
+
+  <div class="d-sec">
+    <div class="d-head"><span>MINT LIVING LETTER OR EVIDENCE ZIP</span></div>
+    <div style="font-size:10.5px;color:var(--dim);">ECDSA P-256 PubKey: <span id="d-pub">booting...</span></div>
+    <div class="d-row">
+      <button type="button" class="cmd-btn ok" id="d-mint-html">MINT Living Letter (.html)</button>
+      <button type="button" class="cmd-btn ok" id="d-mint-zip">MINT Archive (.zip)</button>
+      <button type="button" class="cmd-btn" id="d-new-p2p">+ P2P Tab</button>
+    </div>
+  </div>
+
+  <div class="d-sec">
+    <div class="d-head">
+      <span>SOLAR DAY LEDGER</span>
+      <span id="d-solar-sum" style="color:var(--ok);">M0=0.00 | k1m=0</span>
+    </div>
+    <table class="solar-grid">
+      <thead><tr><th>Party</th><th>Solar Hrs</th><th>Memo</th></tr></thead>
+      <tbody id="d-solar-body"></tbody>
+    </table>
+    <div class="d-row">
+      <button type="button" class="cmd-btn" id="d-solar-add">+ Row</button>
+      <button type="button" class="cmd-btn" id="d-solar-ins">Insert to Tab</button>
+    </div>
+  </div>
+
+  <div class="d-sec" style="border-bottom:none;">
+    <div class="d-head">
+      <span>SYSTEM &amp; TAMPER LOG</span>
+      <span id="d-sw" style="font-size:10px;color:var(--dim);">1-FILE OFFLINE</span>
+    </div>
+    <div id="d-log"></div>
+  </div>
+</aside>
+
+<input type="file" id="pick-file" style="display:none" multiple>
+<input type="file" id="pick-img" accept="image/*" style="display:none">
+
+<script>
+(function () {
+  "use strict";
+
+  const VER = "EDÍTO v0.1 (see-0.0.29 core)";
+  const ICE_SERVERS = [
+    { urls: "stun:stun.l.google.com:19302" },
+    { urls: "stun:stun1.l.google.com:19302" },
+    { urls: "stun:stun.cloudflare.com:3478" }
+  ];
+
+  /* ========================================================================
+     /* === 1. CRYPTO, ECDSA P-256 & BINARY ZIP (FROM see-0.0.29 CORE) === */
+     ======================================================================== */
+  let nodeKeyPair = null;
+  let nodePubB64 = "";
+  let chainHead = "GENESIS";
+  let crcTable = null;
+
+  function hex(buf) {
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+  }
+
+  function b64UrlEncode(u8) {
+    let bin = "";
+    for (let i = 0; i < u8.length; i++) bin += String.fromCharCode(u8[i]);
+    return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+
+  function b64UrlDecode(str) {
+    const b64 = str.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((str.length + 3) % 4);
+    const bin = atob(b64);
+    const u8 = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    return u8;
+  }
+
+  async function sha256Str(str) {
+    if (window.crypto && crypto.subtle) {
+      return hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str)));
+    }
+    return fallbackSha256(str);
+  }
+
+  // Pure JS SHA-256 fallback for file:// or non-HTTPS origins without crypto.subtle
+  function fallbackSha256(str) {
+    const utf8 = unescape(encodeURIComponent(str));
+    const K = [
+      0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+      0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+      0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+      0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+      0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+      0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+      0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+      0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+    ];
+    let H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+    const msg = [];
+    for (let i = 0; i < utf8.length; i++) msg.push(utf8.charCodeAt(i));
+    const bitLen = msg.length * 8;
+    msg.push(0x80);
+    while ((msg.length % 64) !== 56) msg.push(0);
+    for (let i = 7; i >= 0; i--) msg.push((bitLen / Math.pow(2, i * 8)) & 0xff);
+    const W = new Array(64);
+    for (let i = 0; i < msg.length; i += 64) {
+      for (let t = 0; t < 16; t++) {
+        W[t] = (msg[i + t*4] << 24) | (msg[i + t*4 + 1] << 16) | (msg[i + t*4 + 2] << 8) | msg[i + t*4 + 3];
+      }
+      for (let t = 16; t < 64; t++) {
+        const s0 = ((W[t-15] >>> 7) | (W[t-15] << 25)) ^ ((W[t-15] >>> 18) | (W[t-15] << 14)) ^ (W[t-15] >>> 3);
+        const s1 = ((W[t-2] >>> 17) | (W[t-2] << 15)) ^ ((W[t-2] >>> 19) | (W[t-2] << 13)) ^ (W[t-2] >>> 10);
+        W[t] = (W[t-16] + s0 + W[t-7] + s1) >>> 0;
+      }
+      let [a,b,c,d,e,f,g,h] = H;
+      for (let t = 0; t < 64; t++) {
+        const S1 = ((e >>> 6) | (e << 26)) ^ ((e >>> 11) | (e << 21)) ^ ((e >>> 25) | (e << 7));
+        const ch = (e & f) ^ ((~e) & g);
+        const temp1 = (h + S1 + ch + K[t] + W[t]) >>> 0;
+        const S0 = ((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10));
+        const maj = (a & b) ^ (a & c) ^ (b & c);
+        const temp2 = (S0 + maj) >>> 0;
+        h = g; g = f; f = e; e = (d + temp1) >>> 0;
+        d = c; c = b; b = a; a = (temp1 + temp2) >>> 0;
+      }
+      H = [
+        (H[0]+a)>>>0, (H[1]+b)>>>0, (H[2]+c)>>>0, (H[3]+d)>>>0,
+        (H[4]+e)>>>0, (H[5]+f)>>>0, (H[6]+g)>>>0, (H[7]+h)>>>0
+      ];
+    }
+    return H.map(x => x.toString(16).padStart(8, "0")).join("");
+  }
+
+  function safeGet(k, fb) {
+    try { const v = localStorage.getItem(k); return v !== null ? v : fb; } catch (_) { return fb; }
+  }
+
+  function safeSet(k, v) {
+    try { localStorage.setItem(k, v); return true; } catch (_) { return false; }
+  }
+
+  async function initIdentity() {
+    if (!window.crypto || !crypto.subtle) return "LOCAL-SHA256-ONLY";
+    try {
+      const sp = safeGet("see_ecdsa_priv", "");
+      const su = safeGet("see_ecdsa_pub", "");
+      if (sp && su) {
+        const privKey = await crypto.subtle.importKey("jwk", JSON.parse(sp), { name: "ECDSA", namedCurve: "P-256" }, true, ["sign"]);
+        const pubKey = await crypto.subtle.importKey("jwk", JSON.parse(su), { name: "ECDSA", namedCurve: "P-256" }, true, ["verify"]);
+        nodeKeyPair = { privateKey: privKey, publicKey: pubKey };
+        nodePubB64 = b64UrlEncode(new Uint8Array(await crypto.subtle.exportKey("raw", pubKey)));
+      } else {
+        nodeKeyPair = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
+        safeSet("see_ecdsa_priv", JSON.stringify(await crypto.subtle.exportKey("jwk", nodeKeyPair.privateKey)));
+        safeSet("see_ecdsa_pub", JSON.stringify(await crypto.subtle.exportKey("jwk", nodeKeyPair.publicKey)));
+        nodePubB64 = b64UrlEncode(new Uint8Array(await crypto.subtle.exportKey("raw", nodeKeyPair.publicKey)));
+      }
+      return nodePubB64.slice(0, 18) + "...";
+    } catch (_) {
+      return "EPHEMERAL-KEY";
+    }
+  }
+
+  async function signText(text) {
+    if (!nodeKeyPair || !nodeKeyPair.privateKey) return "";
+    const sig = await crypto.subtle.sign(
+      { name: "ECDSA", hash: { name: "SHA-256" } },
+      nodeKeyPair.privateKey,
+      new TextEncoder().encode(text)
+    );
+    return b64UrlEncode(new Uint8Array(sig));
+  }
+
+  function crc32(data) {
+    if (!crcTable) {
+      crcTable = new Uint32Array(256);
+      for (let n = 0; n < 256; n++) {
+        let c = n;
+        for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+        crcTable[n] = c >>> 0;
+      }
+    }
+    let c = 0xFFFFFFFF;
+    for (let i = 0; i < data.length; i++) c = crcTable[(c ^ data[i]) & 255] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+
+  function u16(n) { return Uint8Array.of(n & 255, (n >>> 8) & 255); }
+  function u32(n) { return Uint8Array.of(n & 255, (n >>> 8) & 255, (n >>> 16) & 255, (n >>> 24) & 255); }
+  function cat(parts) {
+    const out = new Uint8Array(parts.reduce((s, p) => s + p.length, 0));
+    let o = 0;
+    for (const p of parts) { out.set(p, o); o += p.length; }
+    return out;
+  }
+
+  function makeZip(files, nowMs) {
+    const locals = [], centrals = [];
+    let offset = 0;
+    const d = new Date(nowMs);
+    const dosTime = ((d.getHours() & 0x1f) << 11) | ((d.getMinutes() & 0x3f) << 5) | ((d.getSeconds() >> 1) & 0x1f);
+    const dosDate = (((Math.max(1980, d.getFullYear()) - 1980) & 0x7f) << 9) | (((d.getMonth() + 1) & 0x0f) << 5) | (d.getDate() & 0x1f);
+
+    for (const f of files) {
+      const name = new TextEncoder().encode(f.name);
+      const data = f.data instanceof Uint8Array ? f.data : new TextEncoder().encode(String(f.data));
+      const crc = crc32(data);
+      const local = cat([u32(0x04034b50), u16(20), u16(0x0800), u16(0), u16(dosTime), u16(dosDate), u32(crc), u32(data.length), u32(data.length), u16(name.length), u16(0), name, data]);
+      locals.push(local);
+      centrals.push(cat([u32(0x02014b50), u16(20), u16(20), u16(0x0800), u16(0), u16(dosTime), u16(dosDate), u32(crc), u32(data.length), u32(data.length), u16(name.length), u16(0), u16(0), u16(0), u16(0), u32(0), u32(offset), name]));
+      offset += local.length;
+    }
+    const central = cat(centrals);
+    const eocd = cat([u32(0x06054b50), u16(0), u16(0), u16(files.length), u16(files.length), u32(central.length), u32(offset), u16(0)]);
+    return cat([...locals, central, eocd]);
+  }
+
+  /* ========================================================================
+     /* === 2. CRYSTAL TIMECODE, TELEMETRY, ALERT OVERRIDE & LOG === */
+     ======================================================================== */
+  let useUTC = false;
+  let clockOffsetMs = Number(safeGet("see_clock_offset", "0")) || 0;
+  const anchorUtcMs = Date.now() + clockOffsetMs;
+  const anchorPerfMs = performance.now();
+  let gpsText = "---";
+  let gpsCoords = null;
+  let headingDeg = null;
+  let alertTimer = null;
+  const eventLog = [];
+
+  function trueNowMs() {
+    return Math.round(anchorUtcMs + (performance.now() - anchorPerfMs));
+  }
+
+  function z2(n) { return String(n).padStart(2, "0"); }
+  function z3(n) { return String(n).padStart(3, "0"); }
+
+  function formatStamp(ms, utc) {
+    const d = new Date(ms);
+    if (utc) {
+      return `${d.getUTCFullYear()}-${z2(d.getUTCMonth()+1)}-${z2(d.getUTCDate())} ${z2(d.getUTCHours())}:${z2(d.getUTCMinutes())}:${z2(d.getUTCSeconds())}.${z3(d.getUTCMilliseconds())}Z`;
+    }
+    return `${d.getFullYear()}-${z2(d.getMonth()+1)}-${z2(d.getDate())} ${z2(d.getHours())}:${z2(d.getMinutes())}:${z2(d.getSeconds())}.${z3(d.getMilliseconds())}`;
+  }
+
+  function logEvent(msg, level = "info") {
+    const stamp = formatStamp(trueNowMs(), true);
+    eventLog.unshift(`[${stamp}] [${level.toUpperCase()}] ${msg}`);
+    if (eventLog.length > 300) eventLog.pop();
+    const logEl = document.getElementById("d-log");
+    if (logEl) logEl.textContent = eventLog.join("\n");
+
+    const bar = document.getElementById("ticker");
+    if (!bar) return;
+    if (level === "err" || level === "warn" || level === "ok") {
+      bar.classList.remove("alert-ok", "alert-warn", "alert-err");
+      bar.classList.add(`alert-${level}`);
+      document.getElementById("t-clock").textContent = `>> ${msg}`;
+      if (alertTimer) clearTimeout(alertTimer);
+      alertTimer = setTimeout(() => {
+        bar.classList.remove("alert-ok", "alert-warn", "alert-err");
+        alertTimer = null;
+      }, level === "err" ? 5000 : 2500);
+    }
+  }
+
+  async function syncUtc() {
+    try {
+      const t0 = performance.now();
+      const target = window.location.protocol.startsWith("http") ? window.location.href.split("#")[0] : "https://github.io";
+      const res = await fetch(target, { method: "HEAD", cache: "no-store" });
+      const hdr = res.headers.get("Date");
+      if (hdr) {
+        const rtt = performance.now() - t0;
+        const srvMs = Date.parse(hdr) + Math.round(rtt / 2);
+        if (!isNaN(srvMs)) {
+          clockOffsetMs = srvMs - Date.now();
+          safeSet("see_clock_offset", String(clockOffsetMs));
+          logEvent(`UTC synced (offset ${clockOffsetMs}ms, RTT ${Math.round(rtt)}ms)`, "ok");
+        }
+      }
+    } catch (_) {}
+  }
+
+  function initSensors() {
+    if ("geolocation" in navigator) {
+      navigator.geolocation.watchPosition(
+        (pos) => {
+          gpsCoords = { lat: pos.coords.latitude.toFixed(5), lon: pos.coords.longitude.toFixed(5), acc: Math.round(pos.coords.accuracy) };
+          gpsText = `${gpsCoords.lat},${gpsCoords.lon}`;
+          document.getElementById("t-gps").textContent = `GPS:${gpsText}`;
+        },
+        () => {
+          gpsText = "OFFLINE";
+          document.getElementById("t-gps").textContent = "GPS:OFFLINE";
+        },
+        { enableHighAccuracy: true, maximumAge: 8000, timeout: 12000 }
+      );
+    }
+    const onOrient = (ev) => {
+      let h = null;
+      if (typeof ev.webkitCompassHeading === "number" && !isNaN(ev.webkitCompassHeading)) h = ev.webkitCompassHeading;
+      else if (typeof ev.alpha === "number" && ev.alpha !== null) h = (360 - ev.alpha) % 360;
+      if (h !== null) {
+        headingDeg = Math.round((h + 360) % 360);
+        document.getElementById("t-hdg").textContent = `${String(headingDeg).padStart(3, "0")}°`;
+        document.getElementById("compass-needle").style.transform = `rotate(${-headingDeg}deg)`;
+      }
+    };
+    window.addEventListener("deviceorientationabsolute", onOrient, true);
+    window.addEventListener("deviceorientation", onOrient, true);
+  }
+
+  function startClockLoop() {
+    const clk = document.getElementById("t-clock");
+    function step() {
+      if (!alertTimer) clk.textContent = formatStamp(trueNowMs(), useUTC);
+      requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  /* ========================================================================
+     /* === 3. TABS, UNDO/REDO, PREVIEW, URL FETCH & IMAGE COMPRESSOR === */
+     ======================================================================== */
+  const state = {
+    tabs: [],
+    activeId: null,
+    wrap: true,
+    liveSync: false,
+    fontSize: 15,
+    tabSeq: 0,
+    prevSeq: 0,
+    solar: [
+      { party: "Node-A", hrs: 0, memo: "Solar Day Anchor" },
+      { party: "Node-B", hrs: 0, memo: "Mutual Credit" }
+    ]
+  };
+
+  function vibrate(ms = 12) {
+    if (navigator.vibrate) { try { navigator.vibrate(ms); } catch (_) {} }
+  }
+
+  function escHtml(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  function activeTab() {
+    return state.tabs.find(t => t.id === state.activeId) || state.tabs[0];
+  }
+
+  function expandMedia(tab, raw) {
+    let out = raw;
+    for (const [key, b64] of Object.entries(tab.media)) {
+      out = out.split(`[[MEDIA:${key}]]`).join(b64);
+    }
+    return out;
+  }
+
+  async function refreshHash() {
+    const tab = activeTab();
+    if (!tab) return;
+    const h = await sha256Str(expandMedia(tab, tab.content));
+    tab.hash = h;
+    document.getElementById("t-hash").textContent = `SHA256:${h.slice(0, 8)}...`;
+  }
+
+  function renderMediaBar(tab) {
+    const bar = document.getElementById("media-bar");
+    const keys = Object.keys(tab.media);
+    if (!keys.length || tab.kind !== "editor") {
+      bar.classList.remove("show");
+      bar.innerHTML = "";
+      return;
+    }
+    bar.classList.add("show");
+    bar.innerHTML = "<span>Media Tokens (Base64 Collapsed):</span> " + keys.map(k => {
+      const kb = Math.round((tab.media[k].length * 0.75) / 1024);
+      return `<span style="color:var(--ok)">[${escHtml(k)} ~${kb}KB]</span>`;
+    }).join(" ");
+  }
+
+  function renderTabs() {
+    const strip = document.getElementById("tabstrip");
+    strip.innerHTML = "";
+    state.tabs.forEach(t => {
+      const wrap = document.createElement("span");
+      wrap.className = "tab-el" + (t.id === state.activeId ? " active" : "");
+      const lbl = document.createElement("span");
+      lbl.textContent = t.title;
+      lbl.onclick = () => { vibrate(); selectTab(t.id); };
+      wrap.appendChild(lbl);
+      if (state.tabs.length > 1) {
+        const x = document.createElement("span");
+        x.className = "tab-x";
+        x.textContent = "x";
+        x.onclick = (e) => { e.stopPropagation(); vibrate(); removeTab(t.id); };
+        wrap.appendChild(x);
+      }
+      strip.appendChild(wrap);
+    });
+  }
+
+  function selectTab(id) {
+    state.activeId = id;
+    const tab = activeTab();
+    if (!tab) return;
+
+    const ed = document.getElementById("editor");
+    const pv = document.getElementById("preview");
+    const p2p = document.getElementById("p2p-view");
+
+    ed.style.display = "none";
+    pv.style.display = "none";
+    p2p.style.display = "none";
+
+    if (tab.kind === "editor") {
+      ed.style.display = "block";
+      ed.value = tab.content;
+      renderMediaBar(tab);
+    } else if (tab.kind === "preview") {
+      pv.style.display = "block";
+      renderMediaBar(tab);
+      const src = state.tabs.find(t => t.id === tab.srcId) || tab;
+      const html = expandMedia(src, src.content);
+      const looksHtml = /<[a-z][\s\S]*>/i.test(html);
+      pv.srcdoc = looksHtml ? html : `<!DOCTYPE html><html><body style="font-family:sans-serif;padding:16px;white-space:pre-wrap;">${escHtml(html)}</body></html>`;
+    } else if (tab.kind === "p2p" || tab.kind === "meh") {
+      p2p.style.display = "flex";
+      renderMediaBar(tab);
+      renderP2P(tab);
+    }
+    renderTabs();
+    refreshHash();
+  }
+
+  function addTab({ title, content = "", kind = "editor", handle = null, srcId = null } = {}) {
+    state.tabSeq++;
+    const tab = {
+      id: "t-" + state.tabSeq + "-" + Math.random().toString(36).slice(2, 6),
+      title: title || `Doc-${state.tabSeq}.txt`,
+      kind,
+      content,
+      srcId,
+      handle,
+      undo: [content],
+      redo: [],
+      hash: "",
+      media: {},
+      p2p: { pc: null, dc: null, connected: false, liveAgreed: false, log: [], lastPeerHash: "" }
+    };
+    state.tabs.push(tab);
+    selectTab(tab.id);
+    return tab;
+  }
+
+  function removeTab(id) {
+    const idx = state.tabs.findIndex(t => t.id === id);
+    if (idx === -1) return;
+    const tab = state.tabs[idx];
+    if (tab.p2p && tab.p2p.pc) { try { tab.p2p.pc.close(); } catch (_) {} }
+    state.tabs.splice(idx, 1);
+    if (!state.tabs.length) addTab({ title: "Doc-1.txt", content: "" });
+    else selectTab(state.tabs[Math.max(0, idx - 1)].id);
+  }
+
+  function recordUndo(tab, txt) {
+    if (tab.undo[tab.undo.length - 1] !== txt) {
+      tab.undo.push(txt);
+      if (tab.undo.length > 120) tab.undo.shift();
+      tab.redo = [];
+    }
+  }
+
+  /* ========================================================================
+     /* === 4. FILE SYSTEM ACCESS API, LIVING LETTER (.html) & ZIP MINT === */
+     ======================================================================== */
+  function downloadBlob(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 1500);
+  }
+
+  async function openFromDisk() {
+    vibrate();
+    if (window.showOpenFilePicker) {
+      try {
+        const handles = await window.showOpenFilePicker({ multiple: true });
+        for (const h of handles) {
+          const f = await h.getFile();
+          addTab({ title: f.name, content: await f.text(), handle: h });
+          logEvent(`Opened ${f.name}`, "ok");
+        }
+        return;
+      } catch (e) { if (e.name === "AbortError") return; }
+    }
+    const inp = document.getElementById("pick-file");
+    inp.value = "";
+    inp.click();
+  }
+
+  async function saveToDisk(forceAs) {
+    vibrate();
+    const cur = activeTab();
+    if (!cur) return;
+    const target = cur.kind === "preview" ? (state.tabs.find(t => t.id === cur.srcId) || cur) : cur;
+    const body = expandMedia(target, target.content);
+
+    if (window.showSaveFilePicker) {
+      try {
+        let h = (!forceAs && target.handle) ? target.handle : null;
+        if (!h) {
+          h = await window.showSaveFilePicker({ suggestedName: target.title });
+          target.handle = h;
+          target.title = h.name;
+          renderTabs();
+        }
+        const w = await h.createWritable();
+        await w.write(body);
+        await w.close();
+        logEvent(`Saved ${target.title}`, "ok");
+        return;
+      } catch (e) { if (e.name === "AbortError") return; }
+    }
+
+    let name = target.title;
+    if (forceAs) {
+      const next = prompt("Save file as:", name);
+      if (!next) return;
+      name = next;
+      target.title = name;
+      renderTabs();
+    }
+    downloadBlob(new Blob([body], { type: "text/plain;charset=utf-8" }), name);
+    logEvent(`Exported ${name}`, "ok");
+  }
+
+  async function buildLivingLetter(tab) {
+    const nucleus = expandMedia(tab, tab.content);
+    const digest = await sha256Str(nucleus);
+    const nextChain = await sha256Str(chainHead + "|" + digest + "|" + trueNowMs());
+    chainHead = nextChain;
+    const sig = await signText(digest);
+    const outFile = tab.title.replace(/\.[^.]+$/, "") + ".living.html";
+
+    const envelope = {
+      engine: VER,
+      title: tab.title,
+      utc: new Date(trueNowMs()).toISOString(),
+      gps: gpsCoords,
+      headingDeg,
+      hash: digest,
+      chainHash: nextChain,
+      pubKey: nodePubB64 || null,
+      sig: sig || null
+    };
+    const b64Nucleus = btoa(unescape(encodeURIComponent(nucleus)));
+
+    return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Living Letter - ${escHtml(tab.title)}</title>
+<style>
+  body { font-family: ui-monospace, Menlo, Consolas, monospace; background: #000; color: #fff; padding: 16px; margin: 0; }
+  .box { border: 2px solid #666; padding: 14px; margin-bottom: 16px; }
+  .ok { border-color: #00ff66; background: #00220d; color: #00ff66; }
+  .bad { border-color: #ff3333; background: #330000; color: #ff4444; }
+  .big { font-size: 20px; font-weight: 700; margin-bottom: 6px; }
+  .doc { border: 1px solid #444; padding: 14px; white-space: pre-wrap; word-break: break-word; background: #0a0a0a; }
+  .audit { margin-top: 18px; border-top: 1px solid #333; padding-top: 10px; font-size: 11px; color: #aaa; }
+  code { color: #00ff66; }
+</style>
+</head>
+<body>
+<div id="status" class="box"><div id="st-title" class="big">Checking hash...</div><div id="st-meta" style="font-size:12px;"></div></div>
+<div id="doc" class="doc"></div>
+<script id="edito-seal" type="application/json">${JSON.stringify(envelope, null, 2)}<\/script>
+<script id="edito-nucleus" type="text/plain">${b64Nucleus}<\/script>
+<div class="audit">
+  <strong>COURT / INDEPENDENT CLI AUDIT (Termux):</strong><br>
+  1. <code>grep '"hash"' "${escHtml(outFile)}"</code><br>
+  2. <code>sed -n 's/.*<script id="edito-nucleus" type="text\\/plain">\\(.*\\)<\\/script>.*/\\1/p' "${escHtml(outFile)}" | base64 -d | sha256sum</code>
+</div>
+<script>
+(async function () {
+  const seal = JSON.parse(document.getElementById("edito-seal").textContent);
+  const b64 = document.getElementById("edito-nucleus").textContent.trim();
+  const decoded = decodeURIComponent(escape(atob(b64)));
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(decoded));
+  const actual = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+  const box = document.getElementById("status");
+  const ttl = document.getElementById("st-title");
+  const meta = document.getElementById("st-meta");
+  if (actual === seal.hash) {
+    box.className = "box ok";
+    ttl.textContent = "✅ Verified: Untouched";
+    meta.textContent = "SHA-256: " + actual + " | UTC: " + seal.utc;
+    document.getElementById("doc").textContent = decoded;
+  } else {
+    box.className = "box bad";
+    ttl.textContent = "❌ TAMPERED / CHANGED - Do Not Trust";
+    meta.textContent = "Expected " + seal.hash + " != Actual " + actual;
+    document.getElementById("doc").textContent = "[BLOCKED: HASH MISMATCH]";
+  }
+})();
+<\/script>
+</body>
+</html>`;
+  }
+
+  async function mintLivingLetter() {
+    vibrate(18);
+    const tab = activeTab();
+    const html = await buildLivingLetter(tab);
+    const name = tab.title.replace(/\.[^.]+$/, "") + ".living.html";
+    downloadBlob(new Blob([html], { type: "text/html;charset=utf-8" }), name);
+    logEvent(`Minted ${name}`, "ok");
+  }
+
+  async function mintEvidenceZip() {
+    vibrate(18);
+    const tab = activeTab();
+    const nucleus = expandMedia(tab, tab.content);
+    const digest = await sha256Str(nucleus);
+    const livingHtml = await buildLivingLetter(tab);
+    const nowMs = trueNowMs();
+
+    const manifest = {
+      engine: VER,
+      file: tab.title,
+      utc: new Date(nowMs).toISOString(),
+      gps: gpsCoords,
+      headingDeg,
+      sha256: digest,
+      chainHead
+    };
+    const seigniorage = `k1m=0\nM0=0\nFILE=${tab.title}\nSHA256=${digest}\nUTC=${manifest.utc}\n`;
+    const zipFiles = [
+      { name: "manifest.json", data: JSON.stringify(manifest, null, 2) },
+      { name: "SEIGNIORAGE.txt", data: seigniorage },
+      { name: "index.html", data: livingHtml },
+      { name: tab.title, data: nucleus }
+    ];
+    for (const [k, dataUrl] of Object.entries(tab.media)) {
+      const part = dataUrl.split(",")[1];
+      if (part) {
+        const bin = atob(part);
+        const arr = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+        zipFiles.push({ name: `media/${k}.jpg`, data: arr });
+      }
+    }
+    const zipName = tab.title.replace(/\.[^.]+$/, "") + ".evidence.zip";
+    downloadBlob(new Blob([makeZip(zipFiles, nowMs)], { type: "application/zip" }), zipName);
+    logEvent(`Minted ${zipName}`, "ok");
+  }
+
+  /* ========================================================================
+     /* === 5. P2P WEBRTC, SIDE-CHANNEL TRIANGULATION & MEH STAR-HUB === */
+     ======================================================================== */
+  function renderP2P(tab) {
+    const box = document.getElementById("p2p-view");
+    const isMeh = tab.kind === "meh";
+    box.innerHTML = `
+      <div>
+        <strong>${isMeh ? "MEH - MESH EMULATOR HUB (Star-Hub Relay)" : "P2P WEBRTC & SIDE-CHANNEL TRIANGULATOR"}</strong>
+        <div style="font-size:10.5px;color:var(--dim);">
+          ${isMeh ? "Keeps 1-on-1 P2P tabs open and relays messages across connected peers." : "Serverless WebRTC DataChannel with URL hash, copy-paste, and QR signaling."}
+        </div>
+      </div>
+      ${!isMeh ? `
+      <div class="p2p-box">
+        <div><strong>Handshake</strong> (${tab.p2p.connected ? "CONNECTED" : "IDLE"})</div>
+        <div class="d-row">
+          <button type="button" class="cmd-btn ok" id="p2p-offer">Create Offer</button>
+          <button type="button" class="cmd-btn" id="p2p-accept">Accept Offer/Answer</button>
+          <button type="button" class="cmd-btn" id="p2p-url">Copy #Link</button>
+          <button type="button" class="cmd-btn" id="p2p-qr">QR</button>
+        </div>
+        <textarea id="p2p-sig" class="mono-ta" rows="2" placeholder="SDP Offer/Answer JSON..."></textarea>
+        <div id="qr-box"><canvas id="p2p-qr-canvas" width="200" height="200"></canvas><button type="button" class="cmd-btn" id="p2p-qr-hide" style="margin-top:4px;">Hide QR</button></div>
+      </div>` : ""}
+      <div class="p2p-box">
+        <div><strong>${isMeh ? "Hub Relay Stream" : "Direct Channel"}</strong></div>
+        <div id="p2p-chat" class="p2p-log">${escHtml(tab.p2p.log.join("\n") || "[Ready]")}</div>
+        <div class="d-row">
+          <input type="text" id="p2p-msg" class="mono-in" style="flex:1;margin:0;" placeholder="Message...">
+          <button type="button" class="cmd-btn ok" id="p2p-send">Send</button>
+        </div>
+      </div>
+      <div class="p2p-box">
+        <div><strong>Side-Channel Triangulation (WhatsApp / IG Check)</strong></div>
+        <textarea id="tri-in" class="mono-ta" rows="2" placeholder="Paste message from WhatsApp/IG to compare SHA-256..."></textarea>
+        <div class="d-row">
+          <button type="button" class="cmd-btn" id="tri-btn">Compare Hash</button>
+          <span id="tri-out"></span>
+        </div>
+      </div>
+    `;
+
+    if (!isMeh) {
+      document.getElementById("p2p-offer").onclick = () => startOffer(tab);
+      document.getElementById("p2p-accept").onclick = () => acceptSignal(tab);
+      document.getElementById("p2p-url").onclick = () => {
+        const s = document.getElementById("p2p-sig").value.trim();
+        if (!s) return;
+        const link = location.href.split("#")[0] + "#edito_sig=" + encodeURIComponent(btoa(s));
+        navigator.clipboard?.writeText(link);
+        logEvent("Copied signaling #link", "ok");
+      };
+      document.getElementById("p2p-qr").onclick = () => {
+        const s = document.getElementById("p2p-sig").value.trim();
+        if (!s || !window.QRGen) return;
+        try {
+          window.QRGen.drawToCanvas(document.getElementById("p2p-qr-canvas"), s.slice(0, 420));
+          document.getElementById("qr-box").style.display = "flex";
+        } catch (e) { logEvent("QR: " + e.message, "warn"); }
+      };
+      document.getElementById("p2p-qr-hide").onclick = () => { document.getElementById("qr-box").style.display = "none"; };
+    }
+    document.getElementById("p2p-send").onclick = () => sendP2P(tab);
+    document.getElementById("tri-btn").onclick = () => verifySideChannel(tab);
+  }
+
+  function bindChannel(tab, dc) {
+    tab.p2p.dc = dc;
+    dc.onopen = () => { tab.p2p.connected = true; logEvent(`Peer connected (${tab.title})`, "ok"); if (activeTab().id === tab.id) renderP2P(tab); };
+    dc.onclose = () => { tab.p2p.connected = false; logEvent(`Peer closed (${tab.title})`, "warn"); if (activeTab().id === tab.id) renderP2P(tab); };
+    dc.onmessage = async (ev) => {
+      try {
+        const pkt = JSON.parse(ev.data);
+        if (pkt.type === "msg") {
+          const h = await sha256Str(pkt.text);
+          if (h !== pkt.hash) { logEvent("RED TAMPER ALARM: P2P hash mismatch", "err"); return; }
+          tab.p2p.lastPeerHash = h;
+          const line = `[${pkt.time}] Peer (${h.slice(0, 8)}): ${pkt.text}`;
+          tab.p2p.log.push(line);
+          relayMeh(tab.title, line);
+          if (activeTab().id === tab.id) renderP2P(tab);
+        } else if (pkt.type === "sync_req") {
+          const ok = confirm(`Peer on ${tab.title} requests mutual Live Sync. Accept?`);
+          dc.send(JSON.stringify({ type: "sync_ack", ok }));
+          if (ok) {
+            tab.p2p.liveAgreed = true;
+            state.liveSync = true;
+            const b = document.getElementById("b-sync");
+            b.textContent = "Live Sync: ON";
+            b.classList.add("on");
+            logEvent("Mutual Live Sync ON", "ok");
+          }
+        } else if (pkt.type === "sync_ack" && pkt.ok) {
+          tab.p2p.liveAgreed = true;
+          state.liveSync = true;
+          const b = document.getElementById("b-sync");
+          b.textContent = "Live Sync: ON";
+          b.classList.add("on");
+          logEvent("Peer accepted Live Sync", "ok");
+        } else if (pkt.type === "live_doc" && state.liveSync && tab.p2p.liveAgreed) {
+          const edTab = state.tabs.find(t => t.kind === "editor");
+          if (edTab) {
+            edTab.content = pkt.content;
+            if (activeTab().id === edTab.id) document.getElementById("editor").value = pkt.content;
+            refreshHash();
+          }
+        }
+      } catch (_) {}
+    };
+  }
+
+  async function startOffer(tab) {
+    const pc = new RTCPeerConnection({ iceServers: ICE_SERVERS });
+    tab.p2p.pc = pc;
+    bindChannel(tab, pc.createDataChannel("edito-p2p"));
+    pc.onicecandidate = (e) => {
+      if (!e.candidate && pc.localDescription) {
+        document.getElementById("p2p-sig").value = JSON.stringify(pc.localDescription);
+        logEvent("Offer SDP ready", "ok");
+      }
+    };
+    await pc.setLocalDescription(await pc.createOffer());
+  }
+
+  async function acceptSignal(tab) {
+    const raw = document.getElementById("p2p-sig").value.trim();
+    if (!raw) return;
+    const desc = JSON.parse(raw);
+    if (desc.type === "offer") {
+      const pc = new RTCPeerConnection({ iceServers: ICE_SERVERS });
+      tab.p2p.pc = pc;
+      pc.ondatachannel = (ev) => bindChannel(tab, ev.channel);
+      pc.onicecandidate = (e) => {
+        if (!e.candidate && pc.localDescription) {
+          document.getElementById("p2p-sig").value = JSON.stringify(pc.localDescription);
+          logEvent("Answer SDP ready", "ok");
+        }
+      };
+      await pc.setRemoteDescription(desc);
+      await pc.setLocalDescription(await pc.createAnswer());
+    } else if (desc.type === "answer" && tab.p2p.pc) {
+      await tab.p2p.pc.setRemoteDescription(desc);
+      logEvent("Answer applied", "ok");
+    }
+  }
+
+  async function sendP2P(tab) {
+    const inp = document.getElementById("p2p-msg");
+    const text = inp.value;
+    if (!text) return;
+    inp.value = "";
+    const hash = await sha256Str(text);
+    const time = formatStamp(trueNowMs(), true);
+    const pkt = { type: "msg", text, hash, time };
+    if (tab.kind === "meh") {
+      let n = 0;
+      state.tabs.forEach(t => { if (t.kind === "p2p" && t.p2p.dc?.readyState === "open") { t.p2p.dc.send(JSON.stringify(pkt)); n++; } });
+      tab.p2p.log.push(`[${time}] MEH -> ${n} peer(s) (${hash.slice(0, 8)}): ${text}`);
+    } else {
+      if (tab.p2p.dc?.readyState === "open") tab.p2p.dc.send(JSON.stringify(pkt));
+      const line = `[${time}] Me (${hash.slice(0, 8)}): ${text}`;
+      tab.p2p.log.push(line);
+      relayMeh(tab.title, line);
+    }
+    renderP2P(tab);
+  }
+
+  function relayMeh(srcTitle, line) {
+    const meh = state.tabs.find(t => t.kind === "meh");
+    if (meh) {
+      meh.p2p.log.push(`[${srcTitle}] ${line}`);
+      if (activeTab().id === meh.id) renderP2P(meh);
+    }
+  }
+
+  async function verifySideChannel(tab) {
+    const val = document.getElementById("tri-in").value;
+    const out = document.getElementById("tri-out");
+    const got = await sha256Str(val);
+    const exp = tab.p2p.lastPeerHash || activeTab().hash;
+    if (got === exp) {
+      out.style.color = "var(--ok)";
+      out.textContent = `MATCH ${got.slice(0, 12)}...`;
+      logEvent("Side-channel hash verified", "ok");
+    } else {
+      out.style.color = "var(--err)";
+      out.textContent = `MISMATCH ${got.slice(0, 8)} != ${exp.slice(0, 8)}`;
+      logEvent("LOCKED / INTERFERENCE: Side-channel mismatch", "err");
+    }
+  }
+
+  /* ========================================================================
+     /* === 6. SOLAR LEDGER, DRAWER TOOLS & BOOT WIRING === */
+     ======================================================================== */
+  function renderSolar() {
+    const tb = document.getElementById("d-solar-body");
+    tb.innerHTML = "";
+    let sum = 0;
+    state.solar.forEach((r, idx) => {
+      sum += Number(r.hrs) || 0;
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td><input value="${escHtml(r.party)}" data-i="${idx}" data-f="party"></td><td><input type="number" step="0.25" value="${r.hrs}" data-i="${idx}" data-f="hrs"></td><td><input value="${escHtml(r.memo)}" data-i="${idx}" data-f="memo"></td>`;
+      tb.appendChild(tr);
+    });
+    tb.querySelectorAll("input").forEach(el => {
+      el.onchange = () => {
+        const i = Number(el.dataset.i), f = el.dataset.f;
+        state.solar[i][f] = f === "hrs" ? (parseFloat(el.value) || 0) : el.value;
+        renderSolar();
+      };
+    });
+    const elSum = document.getElementById("d-solar-sum");
+    const ok = Math.abs(sum) < 0.0001;
+    elSum.style.color = ok ? "var(--ok)" : "var(--warn)";
+    elSum.textContent = `M0=${sum.toFixed(2)} | k1m=0`;
+  }
+
+  function wireUI() {
+    const ed = document.getElementById("editor");
+
+    ed.addEventListener("input", () => {
+      const tab = activeTab();
+      if (!tab || tab.kind !== "editor") return;
+      tab.content = ed.value;
+      recordUndo(tab, tab.content);
+      refreshHash();
+      if (state.liveSync) {
+        state.tabs.forEach(t => {
+          if (t.kind === "p2p" && t.p2p.liveAgreed && t.p2p.dc?.readyState === "open") {
+            t.p2p.dc.send(JSON.stringify({ type: "live_doc", content: tab.content }));
+          }
+        });
+      }
+    });
+
+    document.getElementById("t-clock").onclick = () => { vibrate(); useUTC = !useUTC; };
+    document.getElementById("t-hash").onclick = () => {
+      vibrate();
+      const h = activeTab()?.hash;
+      if (h) { navigator.clipboard?.writeText(h); logEvent("SHA-256 copied", "ok"); }
+    };
+    document.getElementById("t-gps").onclick = () => { vibrate(); initSensors(); logEvent("Refreshing GPS", "ok"); };
+
+    document.getElementById("b-brand").onclick = () => { vibrate(); logEvent(VER, "ok"); };
+    document.getElementById("b-open").onclick = openFromDisk;
+    document.getElementById("b-new").onclick = () => { vibrate(); addTab(); };
+    document.getElementById("b-save").onclick = () => saveToDisk(false);
+    document.getElementById("b-saveas").onclick = () => saveToDisk(true);
+
+    document.getElementById("b-preview").onclick = () => {
+      vibrate();
+      const cur = activeTab();
+      const src = cur.kind === "preview" ? (state.tabs.find(t => t.id === cur.srcId) || cur) : cur;
+      state.prevSeq++;
+      addTab({ title: `Preview ${state.prevSeq}`, kind: "preview", srcId: src.id });
+    };
+
+    document.getElementById("b-undo").onclick = () => {
+      vibrate();
+      const tab = activeTab();
+      if (!tab || tab.kind !== "editor" || tab.undo.length <= 1) return;
+      tab.redo.push(tab.undo.pop());
+      tab.content = tab.undo[tab.undo.length - 1];
+      ed.value = tab.content;
+      refreshHash();
+    };
+
+    document.getElementById("b-redo").onclick = () => {
+      vibrate();
+      const tab = activeTab();
+      if (!tab || tab.kind !== "editor" || !tab.redo.length) return;
+      tab.content = tab.redo.pop();
+      tab.undo.push(tab.content);
+      ed.value = tab.content;
+      refreshHash();
+    };
+
+    document.getElementById("b-wrap").onclick = (e) => {
+      vibrate();
+      state.wrap = !state.wrap;
+      ed.classList.toggle("nowrap", !state.wrap);
+      e.target.classList.toggle("on", state.wrap);
+    };
+
+    document.getElementById("b-url").onclick = async () => {
+      vibrate();
+      const url = prompt("Paste URL to fetch as text:");
+      if (!url) return;
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        addTab({ title: url.split("/").pop()?.slice(0, 24) || "remote.txt", content: await res.text() });
+        logEvent("Fetched URL", "ok");
+      } catch (e) {
+        logEvent(`URL blocked (${e.message}). Paste text manually if CORS restricts.`, "warn");
+      }
+    };
+
+    let holdT = null, wiped = false;
+    const clrBtn = document.getElementById("b-clear");
+    clrBtn.addEventListener("pointerdown", () => {
+      wiped = false;
+      holdT = setTimeout(() => {
+        wiped = true;
+        vibrate(35);
+        if (confirm("WIPE ALL TABS & WORKSPACE?")) {
+          state.tabs = [];
+          addTab({ title: "Doc-1.txt", content: "" });
+          logEvent("Workspace wiped", "warn");
+        }
+      }, 1200);
+    });
+    clrBtn.addEventListener("pointerup", () => {
+      clearTimeout(holdT);
+      if (!wiped) {
+        vibrate();
+        const tab = activeTab();
+        if (tab && tab.kind === "editor") {
+          recordUndo(tab, tab.content);
+          tab.content = "";
+          tab.media = {};
+          ed.value = "";
+          renderMediaBar(tab);
+          refreshHash();
+        }
+      }
+    });
+    clrBtn.addEventListener("pointerleave", () => clearTimeout(holdT));
+
+    document.getElementById("b-bw").onclick = () => { vibrate(); document.body.classList.toggle("light-theme"); };
+    document.getElementById("b-fs").onclick = () => {
+      vibrate();
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+      else document.exitFullscreen?.().catch(() => {});
+    };
+
+    document.getElementById("b-sync").onclick = (e) => {
+      vibrate();
+      const activePeers = state.tabs.filter(t => t.kind === "p2p" && t.p2p.connected);
+      if (!activePeers.length) { logEvent("Connect a P2P tab first", "warn"); return; }
+      if (!state.liveSync) {
+        activePeers.forEach(t => t.p2p.dc.send(JSON.stringify({ type: "sync_req" })));
+        logEvent("Sent Live Sync request", "ok");
+      } else {
+        state.liveSync = false;
+        e.target.textContent = "Live Sync: OFF";
+        e.target.classList.remove("on");
+      }
+    };
+
+    document.getElementById("b-meh").onclick = () => {
+      vibrate();
+      const meh = state.tabs.find(t => t.kind === "meh");
+      if (meh) selectTab(meh.id);
+      else { addTab({ title: "MEH-Hub", kind: "meh" }); logEvent("Opened MEH hub", "ok"); }
+    };
+
+    const drawer = document.getElementById("drawer");
+    document.getElementById("b-tools").onclick = () => { vibrate(); drawer.classList.toggle("open"); };
+    document.getElementById("d-close").onclick = () => { vibrate(); drawer.classList.remove("open"); };
+
+    document.getElementById("d-find").onclick = () => {
+      const q = document.getElementById("find-q").value;
+      if (!q) return;
+      let i = ed.value.indexOf(q, ed.selectionEnd || 0);
+      if (i === -1) i = ed.value.indexOf(q, 0);
+      if (i !== -1) { ed.focus(); ed.setSelectionRange(i, i + q.length); }
+    };
+    document.getElementById("d-rep").onclick = () => {
+      const q = document.getElementById("find-q").value, r = document.getElementById("rep-q").value;
+      if (q && ed.value.slice(ed.selectionStart, ed.selectionEnd) === q) {
+        ed.setRangeText(r, ed.selectionStart, ed.selectionEnd, "end");
+        ed.dispatchEvent(new Event("input"));
+      }
+    };
+    document.getElementById("d-rep-all").onclick = () => {
+      const q = document.getElementById("find-q").value, r = document.getElementById("rep-q").value;
+      if (q) { ed.value = ed.value.split(q).join(r); ed.dispatchEvent(new Event("input")); }
+    };
+    document.getElementById("d-line").onclick = () => {
+      const n = parseInt(document.getElementById("line-q").value, 10);
+      if (!n || n < 1) return;
+      const lines = ed.value.split("\n");
+      let pos = 0;
+      for (let i = 0; i < Math.min(n - 1, lines.length - 1); i++) pos += lines[i].length + 1;
+      ed.focus(); ed.setSelectionRange(pos, pos); drawer.classList.remove("open");
+    };
+    document.getElementById("d-top").onclick = () => { ed.scrollTop = 0; ed.setSelectionRange(0, 0); };
+    document.getElementById("d-bot").onclick = () => { ed.scrollTop = ed.scrollHeight; ed.setSelectionRange(ed.value.length, ed.value.length); };
+
+    const setFont = (d) => {
+      state.fontSize = Math.max(11, Math.min(30, state.fontSize + d));
+      document.documentElement.style.setProperty("--font-sz", state.fontSize + "px");
+      document.getElementById("d-fsz").textContent = state.fontSize + "px";
+    };
+    document.getElementById("d-fdec").onclick = () => setFont(-1);
+    document.getElementById("d-finc").onclick = () => setFont(1);
+
+    document.getElementById("d-pic").onclick = () => document.getElementById("pick-img").click();
+    document.getElementById("pick-img").onchange = (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const img = new Image();
+      const u = URL.createObjectURL(f);
+      img.onload = () => {
+        const sc = img.width > 800 ? 800 / img.width : 1;
+        const c = document.createElement("canvas");
+        c.width = Math.round(img.width * sc);
+        c.height = Math.round(img.height * sc);
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        const b64 = c.toDataURL("image/jpeg", 0.6);
+        URL.revokeObjectURL(u);
+        const tab = activeTab();
+        const key = "PIC_" + (Object.keys(tab.media).length + 1);
+        tab.media[key] = b64;
+        const pos = ed.selectionStart || tab.content.length;
+        tab.content = tab.content.slice(0, pos) + `\n<img src="[[MEDIA:${key}]]" alt="${escHtml(f.name)}" style="max-width:100%;">\n` + tab.content.slice(pos);
+        ed.value = tab.content;
+        recordUndo(tab, tab.content);
+        renderMediaBar(tab);
+        refreshHash();
+        drawer.classList.remove("open");
+        logEvent(`Compressed ${f.name} -> ${key}`, "ok");
+      };
+      img.src = u;
+    };
+
+    document.getElementById("pick-file").onchange = async (e) => {
+      for (const f of Array.from(e.target.files || [])) {
+        addTab({ title: f.name, content: await f.text() });
+        logEvent(`Loaded ${f.name}`, "ok");
+      }
+    };
+
+    document.getElementById("d-mint-html").onclick = mintLivingLetter;
+    document.getElementById("d-mint-zip").onclick = mintEvidenceZip;
+    document.getElementById("d-new-p2p").onclick = () => {
+      addTab({ title: `P2P-${state.tabSeq + 1}`, kind: "p2p" });
+      drawer.classList.remove("open");
+    };
+
+    document.getElementById("d-solar-add").onclick = () => { state.solar.push({ party: "Peer", hrs: 0, memo: "" }); renderSolar(); };
+    document.getElementById("d-solar-ins").onclick = () => {
+      const tab = activeTab();
+      if (!tab || tab.kind !== "editor") return;
+      const lines = ["| Party | Solar Hrs | Memo |", "|---|---|---|", ...state.solar.map(r => `| ${r.party} | ${r.hrs} | ${r.memo} |`)];
+      tab.content += "\n\n" + lines.join("\n") + "\n";
+      ed.value = tab.content;
+      refreshHash();
+      drawer.classList.remove("open");
+    };
+  }
+
+  (async function boot() {
+    startClockLoop();
+    initSensors();
+    syncUtc();
+    document.getElementById("d-pub").textContent = await initIdentity();
+    wireUI();
+    renderSolar();
+
+    const sigMatch = location.hash.match(/edito_sig=([^&]+)/);
+    if (sigMatch) {
+      const t = addTab({ title: "P2P-Link", kind: "p2p" });
+      document.getElementById("p2p-sig").value = atob(decodeURIComponent(sigMatch[1]));
+      logEvent("Loaded #link signal", "ok");
+    } else {
+      addTab({
+        title: "Living-Letter.md",
+        content: "# EDÍTO v0.1\n\nOffline-first Living Letter & S.E.E. evidence editor.\nEvery keystroke updates the SHA-256 fingerprint in the top ticker."
+      });
+    }
+    logEvent("EDÍTO v0.1 ready", "ok");
+  })();
+})();
+</script>
+</body>
+</html>
