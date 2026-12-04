@@ -1,0 +1,77 @@
+# EDÍTO v0.2 — User Manual
+**Sovereign Evidence Engine (S.E.E.) · Zero-Dependency Single-File Architecture**
+Practical field guide to tactile editing, offline-first resilience, cryptographic sealing, serverless peer-to-peer exchange, and mutual-credit accounting.
+## 1. Design Philosophy & User Experience (UX)
+**EDÍTO v0.2** is engineered as a self-contained, zero-dependency single HTML file designed to run reliably in low-connectivity, intermittent-power, and cross-device environments. Rather than wrapping every control in heavy rounded buttons or hiding essentials behind deep menus, the interface uses a compact, high-contrast text-and-rule layout that preserves maximum screen space for writing, inspecting code, and verifying records.
+ * **Zero External Runtime Dependencies:** All styling, WebCrypto hashing/signing, RFC 1951 ZIP packaging, WebRTC signaling helpers, and verification logic live inside one file with no required CDN links.
+ * **Deliberate Touch & Field Ergonomics:** Controls are spaced with clean separators and tactile press feedback, pairing simple taps for everyday actions with intentional long-press holds for high-impact or secondary workflows.
+ * **Monochrome Clarity & Polarity Flip:** Defaults to a low-glare dark ground with high-contrast text and a dedicated B&W toggle to invert into light mode when working in bright outdoor sunlight.
+ * **Verifiable Provenance:** Every active tab computes a live SHA-256 digest, and higher minting tiers embed timecode, optional geolocation/compass telemetry, hash-chain links, and self-checking verification code.
+> **UX Note — Why Tap vs. Long-Hold Is Used:** On touch screens, accidental taps happen easily. Short taps open in-app previews or clear the current tab, while holding Preview (0.7s) spawns new browser tab options and holding Clear Tab (1.2s) guards the destructive wipe-all workflow.
+> 
+## 2. Top Telemetry Ticker & Sensors
+Anchored across the top of the viewport is a compact 22px telemetry strip that doubles as a live status and alert banner whenever an action succeeds, warns, or flags an integrity error.
+| Ticker Element | What It Displays | Interactive Behavior |
+|---|---|---|
+| **Clock Readout** | Millisecond timestamp in UTC or local time (LOC), synced when reachable via HTTP Date header. | Tap to toggle between UTC and local (LOC) display format. |
+| **SHA-256 Prefix** | First 8 hex characters of the active tab's live digest (expanding any embedded [[MEDIA:...]] tokens). | Tap to copy the full 64-character SHA-256 hash to the clipboard. |
+| **GPS Coordinates** | Latitude and longitude rounded to 5 decimal places when locked, or GPS:LOCATING / GPS:OFFLINE. | Tap to re-initialize or refresh geolocation and compass sensors. |
+| **Compass Dial & Heading** | Circular dial with a directional needle and 3-digit degree readout (000°–359°) when device orientation is available. | Updates automatically from device orientation events. |
+## 3. Primary Toolbar & Workspace Controls
+Directly below the telemetry strip is a wrapping text toolbar organized so core file, edit, view, and network tools remain reachable on narrow phone screens as well as wide desktops.
+| Control | Action & Behavior | Gesture / Shortcut |
+|---|---|---|
+| EDÍTO v0.2 | Logs engine identity and zero-dependency status into the system log and telemetry banner. | Tap |
+| Open | Opens text/code files into new tabs or compresses image files into the active editor tab via showOpenFilePicker with a standard file-input fallback. | Tap |
+| +tab | Creates a new editor tab labeled (file name) and switches to it immediately. | Tap |
+| Save / Save As | Expands media tokens, checks for a file extension (prompting if missing), and writes in-place when supported or downloads the file. Save As forces a new name/handle. | Tap |
+| Preview | Short tap opens an in-app rendered preview tab for the active editor content. Long-hold opens a choice dialog to spawn a new browser tab with rendered HTML, wrapped source HTML, or a full-state Living Letter. | Tap (in-app) / Hold 0.7s (new browser tab modal) |
+| Undo / Redo | Steps backward or forward through up to 100 recorded snapshots of the active editor tab's text history. | Tap |
+| Wrap | Toggles soft line wrapping (pre-wrap) versus horizontal scrolling (no-wrap) on the editor canvas. | Tap (highlights green when active) |
+| URL | Prompts for a web address (prepending https:// if omitted), fetches text when allowed by network and CORS rules, and loads it into a new tab. | Tap |
+| Clear Tab | Short tap clears the active editor tab's text and media tokens (pushing an undo snapshot first). Holding for 1.2 seconds prompts to wipe all tabs and reset the workspace. | Tap (clear tab) / Hold 1.2s (wipe all) |
+| B&W | Switches between dark mode (black ground, white text) and light mode (white ground, black text). | Tap |
+| FS | Requests or exits browser fullscreen mode for distraction-free editing or field capture. | Tap |
+| Live Sync | Toggles mutual live text co-editing over connected peer-to-peer tabs after peer handshake approval. | Tap |
+| MEH | Opens or switches to the MEH-Hub star-hub relay tab without closing individual 1-on-1 peer tabs. | Tap |
+| Tools | Slides open the S.E.E. Tools & Evidence Drawer on the right side of the screen. | Tap |
+## 4. Multi-Tab Editing, Naming & Media
+### Tabs & Inline Renaming
+EDÍTO boots with a clean blank first tab so you can begin typing immediately. Subsequent tabs default to (file name). Tapping an *already active* editor or preview tab opens an inline name input right inside the tab bar—press Enter or tap outside to commit, or Esc to cancel. Tapping an inactive tab switches to it, and tapping × closes a tab.
+### Compressed Picture Insertion (~800px)
+Large camera photos can bloat single-file documents and slow down transfer over weak links. When you open or insert an image file (via Open or + Insert Picture (~800px) in Tools):
+ 1. EDÍTO scales images wider than 800px down proportionally while preserving aspect ratio, then encodes them as compressed JPEG data (0.62 quality).
+ 2. The image data is stored in tab.mediaBlobs under a token such as IMG_1, and an <img src="[[MEDIA:IMG_1]]"> tag is inserted at the cursor.
+ 3. A thumbnail strip appears below the editor showing token ID, approximate kilobyte size, and a × button to remove an asset.
+ 4. When saving, previewing, hashing, or minting, [[MEDIA:...]] placeholders are expanded into the underlying data so exported files remain self-contained.
+## 5. Tools Drawer: Search, Minting, Ledger & Logs
+Opening Tools reveals five focused sections designed for field documentation and audit preparation:
+ * **1. Find, Replace & Jump:** Search forward from the cursor (Find Next), replace a matching selection (Replace) or all occurrences (All), or jump to a specific line number, the top, or the bottom of the document.
+ * **2. Typography & Compressed Media:** Adjust editor font size between 10px and 32px using A- and A+, or insert a compressed ~800px picture.
+ * **3. Mint Sealed Evidence (3 Tiers):** Displays a truncated ECDSA P-256 public key identifier and provides three export tiers plus a button to spawn a new P2P tab.
+ * **4. Solar Day Mutual-Credit Ledger:** Track member/node names, solar hour deltas (Δ), and notes. The invariant readout checks balance around zero (\Sigma M_0 = 0.00, k_{1m} = 0) and can insert a Markdown table directly into the active editor tab.
+ * **5. System & Intrusion Log:** Shows Service Worker status (./sw.js when served over HTTP/HTTPS, or local 1-file status under file:/content:) alongside a timestamped log of events, warnings, and integrity alerts.
+## 6. Three-Tier Evidence Minting & Independent Audit
+Depending on whether you need a quick standalone HTML view, a self-verifying workspace snapshot, or a multi-file archive, EDÍTO offers three minting tiers in the Tools drawer:
+| Minting Tier | Output File | Contents & Verification Role |
+|---|---|---|
+| **Tier 1: HTML of Tab** | <name>.source.html or <name>.preview.html | Exports the active tab either as wrapped monospace source (from an editor tab) or rendered HTML/styled text (from a preview tab). |
+| **Tier 2: Living Letter** | <name>.living.html | Bundles all open editor tabs, media assets, telemetry snapshot, SHA-256 digest, hash-chain link, and ECDSA signature into a single HTML file that verifies its own payload on open. |
+| **Tier 3: Court-Ready Docket** | <name>.docket.zip | Builds an uncompressed RFC 1951 ZIP archive containing manifest.json, SEIGNIORAGE.txt, index.html (Living Letter), individual tabs/ files, and extracted media/ JPEGs. |
+> **Independent CLI Verification (Linux / macOS / Termux):** A Living Letter embeds a base64-encoded state block and a sealed "hash" field in its manifest. You can independently compute the SHA-256 digest from the command line and compare it against the manifest value:
+> 
+```bash
+grep '"hash"' "document.md.living.html"
+sed -n 's/.*<script id="see-state" type="text\/plain">\(.*\)<\/script>.*/\1/p' "document.md.living.html" | base64 -d | sha256sum
+
+```
+## 7. Serverless P2P, Side-Channel Check & MEH Hub
+For direct exchange without a central chat server, create a P2P tab from the Tools drawer (or open a link containing #see_sig=...):
+ 1. **Offer / Answer Exchange:** Click Create Offer (Host) to generate an SDP offer in the signal box, or copy a #see_sig= link. Paste the remote offer or answer into the signal box on the other side and click Accept Remote Offer / Answer.
+ 2. **Hash-Stamped Messages:** Once connected, messages sent over the WebRTC data channel include a SHA-256 hash that is checked upon arrival. Any hash mismatch triggers a high-priority tamper alert.
+ 3. **MEH Star-Hub Relay:** Tapping MEH opens a hub tab that aggregates scrollback across active 1-on-1 P2P tabs and can broadcast messages to open peer data channels while keeping individual peer channels intact.
+ 4. **Side-Channel Triangulation:** Paste text received over an external messenger (such as WhatsApp or Instagram) into the triangulation box and verify its hash against the recorded peer/active hash to spot alterations or formatting drift.
+## 8. Troubleshooting & Field Tips
+ * **URL Fetch Fails with CORS or Network Error:** Many websites block cross-origin browser fetches or are unreachable offline. Copy and paste the source directly into a new tab (+tab) or load it from local storage (Open).
+ * **Service Worker Shows Local / 1-File Status:** When opened directly via file:// or a local content URI, browsers do not register ./sw.js; EDÍTO still runs offline as a single file. When hosted over HTTP/HTTPS alongside sw.js, it registers for offline caching.
+ * **New Browser Tab Popup Blocked:** If long-holding Preview to open a new browser tab is blocked by the browser, allow popups for the page or use the Tier 1/Tier 2 minting buttons in Tools to save the HTML file directly.
