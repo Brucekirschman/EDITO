@@ -1,0 +1,302 @@
+================================================================================
+                     EDÍTO v0.6 — MANUAL DE USUARIO
+       Una Guía Narrativa de Campo para Todas las Edades: Escritura Sin
+       Conexión, Cartas Vivas, Libros de Crédito Mutuo y Recibos con
+       Detección de Cambios
+================================================================================
+
+Versión del documento:  Manual de EDÍTO v0.6 (Tarjeta Compañera)
+Contexto de versión:    7 de diciembre de 2026
+Formato:                Tarjeta de Texto Plano (.txt)
+Filosofía:              Archivo Único, Sin Conexión Primero, Responsabilidad
+                        Humana, Cero Inflado
+
+
+--------------------------------------------------------------------------------
+1. INTRODUCCIÓN: LO QUE TIENES EN TU MANO
+--------------------------------------------------------------------------------
+
+Imagina sostener en tu mano una herramienta que no exige una suscripción
+mensual, una torre celular, un cable de fibra óptica ni una granja de
+servidores corporativos solo para dejarte pensar, escribir, llevar la cuenta
+con justicia junto a un vecino o dejar una marca verificable en el tiempo.
+
+Ese es el corazón de EDÍTO v0.6.
+
+Ya sea que tengas diez años escribiendo tu primera historia o nota de campo,
+treinta y tantos construyendo y probando herramientas en familia, o setenta
+años trabajando fuera de la red donde la energía viene del sol y la señal va y
+viene, EDÍTO está hecho para acompañarte donde estás. Es un espacio de trabajo
+en un solo archivo HTML/JavaScript sin conexión: toda la aplicación vive en un
+archivo legible que puedes guardar en tu teléfono, tableta, computadora o
+memoria USB y abrir directamente en tu navegador sin esperar a la nube.
+
+¿Por qué importa eso? Porque la vida real ocurre en lugares con señal
+intermitente, tormentas repentinas, dispositivos compartidos y confianza
+cotidiana entre personas. Una herramienta que solo funciona cuando todos los
+servidores del mundo están despiertos es una herramienta frágil. Una
+herramienta que pone el espacio de trabajo, el texto, las matemáticas y la
+detección criptográfica de cambios en tus propias manos te da una
+independencia tranquila.
+
+Con EDÍTO v0.6 en tu mano, puedes:
+- Redactar notas, cartas, código, historias y listas en pestañas limpias,
+  incluso sin conexión a internet.
+- Alternar con fluidez entre inglés y español (ENG/ESP) para que el idioma
+  nunca sea una barrera entre vecinos o familiares.
+- Revisar el contexto de ubicación y rumbo cuando lo necesites, manteniendo tu
+  trabajo local en lugar de encerrado en la bóveda de alguien más.
+- Pasar de una idea rápida a un registro estructurado de intercambio o crédito
+  mutuo, y acuñar ("mint") un registro con un resumen SHA-256 e identidad de
+  clave pública (como tu insignia PK) para que quienes lean después puedan
+  detectar si algo cambió tras el registro.
+
+Una nota rápida y honesta sobre cómo funciona la detección de cambios para que
+no haya confusión:
+Un hash SHA-256 detecta cambios en los datos: NO impide mágicamente que
+alguien edite un archivo, y un hash por sí solo no demuestra verdad moral ni
+perfección legal. Piénsalo como un sello de evidencia de manipulación o una
+huella nítida sobre un conjunto específico de bytes: si incluso un carácter
+cambia después, el resumen también cambia, señalando que el contenido ya no
+es idéntico al que se sometió a hash. La honestidad sobre lo que las
+matemáticas realmente hacen es lo que vuelve confiable a una herramienta.
+
+
+--------------------------------------------------------------------------------
+2. PRIMER VISTAZO: LA DISPOSICIÓN DE LA PANTALLA (RECORRIDO NARRATIVO)
+--------------------------------------------------------------------------------
+
+Al abrir EDÍTO v0.6, ves una superficie de control compacta y de alto
+contraste pensada para verse con claridad tanto en pantallas pequeñas como en
+pantallas grandes:
+
+1. Franja Superior de Estado e Identidad
+   - Marca de tiempo e insignia de modo: Muestra la fecha y hora actuales y el
+     indicador de modo (como CRYSTAL).
+   - Lectura SHA-256: Muestra el resumen del búfer actual. Cuando el editor
+     está completamente vacío, verás el hash estándar de entrada vacía
+     (e3b0c442...). Una vez que escribes o cargas contenido, el hash refleja el
+     estado actual del búfer.
+   - Insignia de clave pública y selector de idioma: Muestra tu identificador
+     de clave activo (por ejemplo, PK: BL7-kET1) junto con el interruptor de
+     idioma ENG/ESP.
+
+2. Franja de Telemetría y Malla (Mesh)
+   - Lado izquierdo: Estado de GPS ("GPS: TAP TO LOCATE" hasta solicitarlo u
+     obtenerlo) y rumbo ("HDG: ---" hasta que haya datos de brújula u
+     orientación).
+   - Lado derecho: Conteo de malla ("MESH: 0" o el conteo de pares/salas
+     activas cuando hay conexión).
+
+3. Filas de Acciones Principales
+   - Fila 1 (Archivo, pestañas y edición):
+     Open | +Tab | Save | Save As | Preview | Undo | Redo
+   - Fila 2 (Vista, búfer y acciones de protocolo):
+     Wrap | Clear | P2P | TRADE | MINT | Tools
+
+4. Barra de Pestañas y Buscar/Reemplazar
+   - Pestaña activa (por ejemplo, untitled.txt) más pestañas adicionales a
+     medida que creas o abres archivos.
+   - Fila de buscar y reemplazar: campo "Find...", campo "Replace..." y
+     botones de acción Next, Replace y All.
+
+5. Área Principal del Editor
+   - Tu lienzo de escritura y redacción ("Start typing, paste code, drop files,
+     or tap Open...").
+
+
+--------------------------------------------------------------------------------
+3. RECORRIDO PASO A PASO: DE PANTALLA EN BLANCO A REGISTRO ACUÑADO (MINT)
+--------------------------------------------------------------------------------
+
+Recorramos un ciclo completo para que cualquier persona —joven o con
+experiencia— pueda seguirlo con comodidad.
+
+Paso 1: Abre y ubícate
+  - Abre EDÍTO v0.6 en tu navegador (por ejemplo, Chrome o Brave en Android, o
+    en el navegador de tu computadora).
+  - Mira el interruptor ENG/ESP y tócalo si prefieres español o quieres revisar
+    las etiquetas bilingües.
+  - Revisa la lectura SHA-256 arriba. Ver e3b0c442... en una pantalla en
+    blanco es normal: simplemente significa que hay cero bytes en el búfer en
+    este momento.
+
+Paso 2: Empieza un borrador o abre un archivo existente
+  - Para escribir desde cero: Toca dentro del área principal del editor y
+    empieza a escribir o pegar texto.
+  - Para abrir un archivo: Toca "Open" para elegir un archivo de texto o
+    documento local desde el almacenamiento de tu dispositivo, o arrastra y
+    suelta un archivo en el editor si tu dispositivo y navegador lo admiten.
+  - Para trabajar en varias piezas a la vez: Toca "+Tab" para abrir una nueva
+    pestaña de trabajo y no perder tu lugar en el primer borrador.
+
+Paso 3: Edita, busca, ajusta líneas y previsualiza
+  - ¿Las líneas largas se salen hacia los lados? Toca "Wrap" para activar o
+    desactivar el ajuste de línea y leer sin desplazarte horizontalmente.
+  - ¿Necesitas corregir una palabra en una nota larga o historia? Escribe la
+    palabra a buscar en "Find...", escribe el reemplazo en "Replace..." y
+    toca "Next" para avanzar coincidencia por coincidencia o "Replace All"
+    para actualizar en lote.
+  - ¿Cometiste un error? Toca "Undo" para retroceder un paso o "Redo" para
+    rehacer.
+  - ¿Quieres ver cómo se ve un texto con formato, carta o HTML ya
+    renderizado? Toca "Preview" para inspeccionar la vista renderizada y luego
+    vuelve a la edición.
+
+Paso 4: Captura ubicación o rumbo (solo cuando haga falta)
+  - Si tu nota, bitácora de campo o intercambio se beneficia de un contexto
+    de ubicación, toca "GPS: TAP TO LOCATE" en la franja de telemetría y
+    concede permiso si el navegador lo pide.
+  - Si no necesitas datos de ubicación —o estás bajo techo o sin conexión sin
+    señal satelital—, puedes dejarlo sin tocar y seguir escribiendo.
+
+Paso 5: Estructura una entrada de intercambio o crédito mutuo (TRADE)
+  - Cuando registres un intercambio de bienes, trabajo, tiempo o crédito
+    mutuo en lugar de una nota simple, toca "TRADE".
+  - Completa los detalles del intercambio con claridad (quiénes participan,
+    qué se intercambia, qué cantidad o unidades, condiciones y fecha o
+    contexto). Usa descripciones claras y sin ambigüedades para que ambas
+    partes lean exactamente el mismo acuerdo.
+
+Paso 6: Conecta o comparte con pares (P2P)
+  - Toca "P2P" cuando quieras conectarte o intercambiar registros o estado con
+    otro par cercano o conectado, o revisar el estado de conexión de pares
+    ("MESH: ...").
+  - Recuerda: si estás completamente fuera de la red sin enlace de pares
+    activo, "MESH: 0" simplemente significa cero pares conectados ahora mismo;
+    tu edición local, guardado y acuñación ("MINT") siguen funcionando en tu
+    dispositivo.
+
+Paso 7: Acuña un registro (MINT) y guarda tu trabajo (Save / Save As)
+  - Cuando tu texto o registro de intercambio esté listo, toca "MINT" para
+    generar la salida acuñada o el resumen con tu búfer actual, marca de
+    tiempo, identidad de clave y datos de verificación SHA-256.
+  - Toca "Save" o "Save As" para escribir el archivo en el almacenamiento de
+    tu dispositivo.
+  - Consejo: Da a los archivos importantes nombres claros y con fecha (por
+    ejemplo, "2026-12-07-libro-bacalar.txt" o "borrador-carta-viva.html") para
+    encontrarlos fácilmente después en tu gestor de archivos.
+
+Paso 8: Usa "Tools" y "Clear" con cuidado
+  - Toca "Tools" para acceder a utilidades o diagnósticos adicionales
+    disponibles en la versión.
+  - Fíjate en que "Clear" está justo al lado de "P2P", "TRADE", "MINT" y
+    "Tools" en la segunda fila de botones. Revisa siempre si ya guardaste tu
+    trabajo antes de tocar "Clear" en una pantalla con texto sin guardar.
+
+
+--------------------------------------------------------------------------------
+4. RECETAS PRÁCTICAS PARA DISTINTOS USOS
+--------------------------------------------------------------------------------
+
+Receta A: Una carta viva para familia o amistades
+  1. Abre una pestaña nueva ("+Tab") y escribe una carta con fecha y
+     secciones claras (qué pasó hoy, en qué estás trabajando, qué preguntas
+     tienes).
+  2. Activa "Wrap" para leer con comodidad en la pantalla del teléfono.
+  3. Guarda una copia ("Save As") antes de hacer cambios grandes para
+     conservar intacto un borrador anterior.
+
+Receta B: Un registro vecinal de intercambio o crédito mutuo
+  1. Empieza con una pestaña limpia o nota, toca "TRADE" y anota las partes,
+     el servicio o artículo, el monto o unidad de crédito acordada y la
+     fecha.
+  2. Toca "MINT" una vez que la entrada esté completa para adjuntar su resumen
+     SHA-256 calculado y metadatos.
+  3. Guarda el archivo resultante y comparte una copia con la otra parte para
+     que ambos conserven un registro idéntico y puedan compararlo después.
+
+Receta C: Una nota de campo sin conexión o escena de historia
+  1. Trabaja sin conexión en tu navegador: no se requiere inicio de sesión ni
+     red.
+  2. Toca "GPS: TAP TO LOCATE" solo si las coordenadas aportan valor real al
+     registro.
+  3. Guarda con regularidad en el almacenamiento local y respalda los
+     archivos importantes en otra carpeta, tarjeta SD o memoria USB cuando
+     te resulte práctico.
+
+
+--------------------------------------------------------------------------------
+5. SOLUCIONES ALTERNATIVAS Y RESOLUCIÓN DE PROBLEMAS (JUSTO CUANDO LO NECESITAS)
+--------------------------------------------------------------------------------
+
+Problema 1: La barra SHA-256 muestra "e3b0c442..."
+  - Qué significa: Ese prefijo hexadecimal es el hash SHA-256 de una cadena
+    vacía (0 bytes). Tu editor está en blanco o estás viendo un estado de búfer
+    vacío.
+  - Solución alternativa / Corrección: Escribe o abre contenido en el editor y
+    comprueba que el hash se actualice. No trates un hash de búfer vacío como
+    prueba de un documento terminado o de una entrada acuñada.
+
+Problema 2: El GPS se queda en "GPS: TAP TO LOCATE" o no logra fijar posición
+  - Qué significa: Aún no se ha activado la ubicación, el permiso de
+    ubicación del navegador fue bloqueado o denegado, o las señales satelitales
+    o de red son débiles o no están disponibles.
+  - Solución alternativa / Corrección: Toca "GPS: TAP TO LOCATE" y permite el
+    acceso a la ubicación en el aviso. Si estás bajo techo, bajo follaje denso
+    o fuera de la red sin fijación GNSS, no te detengas: sigue escribiendo y
+    guardando tu texto manualmente, y escribe las coordenadas o notas de
+    ubicación directo en el texto si hace falta.
+
+Problema 3: Aparece "MESH: 0" en P2P
+  - Qué significa: No hay conexiones activas con pares vinculadas en este
+    momento.
+  - Solución alternativa / Corrección: Trata a EDÍTO como una estación de
+    trabajo local independiente. Guarda tus archivos directo en el
+    almacenamiento y transfiérelos manualmente (cable, gestor de archivos
+    local, SD/USB o "sneaker-net") si no hay un enlace de pares en vivo.
+
+Problema 4: Toque accidental en "Clear" o temor a perder ediciones
+  - Qué significa: "Clear" está justo al lado de "P2P" y "TRADE" en una fila
+    compacta para móvil, lo que facilita toques accidentales en pantallas
+    estrechas.
+  - Solución alternativa / Corrección: Usa "Undo" de inmediato si está
+    disponible y adquiere el hábito de tocar "Save" o "Save As" antes de
+    cambios grandes. Mantén una copia de respaldo de trabajo si el archivo es
+    importante.
+
+Problema 5: "Save" o "Save As" se comporta de forma inesperada en un navegador
+    móvil
+  - Qué significa: A veces los navegadores móviles envían las descargas a una
+    carpeta predeterminada de Descargas (Downloads) o restringen sobrescribir
+    directamente según los permisos y cómo se abrió la página.
+  - Solución alternativa / Corrección: Revisa tu carpeta de Descargas o la
+    carpeta de destino usando tu gestor de archivos local después de tocar
+    "Save" o "Save As". Si sobrescribir está restringido, usa "Save As" con
+    un nombre distinto y mueve o renombra el archivo en tu gestor de
+    archivos.
+
+Problema 6: El modo pantalla completa oculta la navegación o se siente
+    ajustado
+  - Qué significa: La vista a pantalla completa oculta las barras del sistema
+    hasta que haces un gesto o sales del modo.
+  - Solución alternativa / Corrección: Desliza/arrastra desde el borde
+    superior de la pantalla y usa el control de retroceso o navegación de tu
+    dispositivo para salir de pantalla completa cuando lo necesites.
+
+Problema 7: "Find / Replace" no coincide con lo que esperas
+  - Qué significa: Diferencias de mayúsculas/minúsculas, espacios extra o
+    saltos de línea pueden hacer que una búsqueda de texto plano pase por alto
+    una palabra.
+  - Solución alternativa / Corrección: Revisa la ortografía y los espacios en
+    "Find...", prueba "Next" en una coincidencia antes de tocar "Replace All"
+    y guarda una copia primero si harás un reemplazo amplio.
+
+
+--------------------------------------------------------------------------------
+6. BUENOS HÁBITOS PARA LA AUTONOMÍA A LARGO PLAZO
+--------------------------------------------------------------------------------
+
+- Conserva tu archivo único HTML en un lugar fácil de encontrar en tu
+  dispositivo (y mantén una copia de respaldo funcional sin tocar antes de
+  probar ediciones riesgosas).
+- Recuerda qué hacen y qué no hacen los hashes criptográficos: SHA-256
+  detecta alteraciones después del hash; no impide ediciones, no garantiza
+  veracidad ni reemplaza palabras humanas claras ni el acuerdo mutuo.
+- Escribe con la suficiente claridad como para que alguien que lea tu nota o
+  registro de intercambio seis meses después —sin que tú estés a su lado—
+  entienda cada línea.
+
+================================================================================
+Fin de la Tarjeta de Manual de Usuario de EDÍTO v0.6 (.txt)
+================================================================================
