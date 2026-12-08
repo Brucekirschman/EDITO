@@ -1,0 +1,265 @@
+================================================================================
+                        EDÍTO v0.6 — USER'S MANUAL
+       A Narrative Field Guide for All Ages: Offline Writing, Living
+       Letters, Mutual-Credit Ledgers, and Tamper-Evident Receipts
+================================================================================
+
+Document Version:   EDÍTO v0.6 Manual (Companion Card)
+Release Context:  December 7, 2026
+Format:           Plain-Text Field Card (.txt)
+Philosophy:       Single-File, Offline-First, Human-Accountable, Zero Bloat
+
+
+--------------------------------------------------------------------------------
+1. INTRODUCTION: WHAT YOU HOLD IN YOUR HAND
+--------------------------------------------------------------------------------
+
+Imagine holding a tool in your hand that does not demand a monthly subscription,
+a cell tower, a fiber cable, or a corporate server farm just to let you think,
+write, keep score fairly with a neighbor, or leave a verifiable mark in time.
+
+That is the heart of EDÍTO v0.6.
+
+Whether you are ten years old writing your first story or field note, thirty-
+something building and testing tools with family, or seventy years old working
+off-grid where the power comes from sunlight and the signal comes and goes,
+EDÍTO is built to meet you where you stand. It is a single-file offline HTML/
+JavaScript workspace—meaning the whole app lives in one readable file you can
+store on your phone, tablet, laptop, or thumb drive and open right in your
+browser without waiting for the cloud.
+
+Why does that matter? Because real life happens in places with patchy signal,
+sudden storms, shared devices, and everyday trust between people. A tool that
+only works when every server in the world is awake is a fragile tool. A tool
+that puts the workspace, the text, the math, and the cryptographic change-
+detection right in your hands gives you quiet independence.
+
+With EDÍTO v0.6 in your hand, you can:
+- Draft notes, letters, code, stories, and checklists in clean tabs—even with
+  zero internet connection.
+- Switch smoothly between English and Spanish (ENG/ESP) so language never
+  becomes a wall between neighbors or family members.
+- Check location and heading context when you need it, while keeping your work
+  local rather than locked inside someone else's vault.
+- Move from a rough thought to a structured trade or mutual-credit entry, and
+  mint a record with a SHA-256 digest and public key identity (such as your
+  PK badge) so later readers can detect if anything changed after the fact.
+
+A quick, honest word on how change-detection works so there is zero confusion:
+A SHA-256 hash detects changes to data—it does NOT magically prevent someone
+from editing a file, and a hash alone does not prove moral truth or legal
+perfection on its own. Think of it like a tamper-evident seal or a crisp
+fingerprint on a specific set of bytes: if even one character changes later,
+the digest changes too, flagging that the content is no longer identical to
+what was hashed. Honesty about what the math actually does is what makes a
+tool trustworthy.
+
+
+--------------------------------------------------------------------------------
+2. FIRST GLANCE: THE SCREEN LAYOUT (NARRATIVE TOUR)
+--------------------------------------------------------------------------------
+
+When you open EDÍTO v0.6, you are looking at a compact, high-contrast control
+surface designed for clarity on small screens as well as larger ones:
+
+1. Top Status & Identity Strip
+   - Timestamp & Mode Badge: Shows the live/current date-time stamp and mode
+     indicator (such as CRYSTAL).
+   - SHA-256 Readout: Displays the digest of the current buffer. When the
+     editor is completely empty, you will see the standard empty-input hash
+     (e3b0c442...). Once you type or load content, the hash reflects the
+     current buffer state.
+   - Public Key Badge & Language Toggle: Shows your active key identifier
+     (for example, PK: BL7-kET1) alongside the ENG/ESP language switch.
+
+2. Telemetry & Mesh Strip
+   - Left side: GPS status ("GPS: TAP TO LOCATE" until requested/acquired) and
+     heading ("HDG: ---" until compass/orientation data is available).
+   - Right side: Mesh count ("MESH: 0" or active peer/room count when connected).
+
+3. Primary Action Rows
+   - Row 1 (File, Tabs & Editing):
+     Open | +Tab | Save | Save As | Preview | Undo | Redo
+   - Row 2 (View, Buffer & Protocol Actions):
+     Wrap | Clear | P2P | TRADE | MINT | Tools
+
+4. Tab & Search/Replace Bar
+   - Active tab pill (for example, untitled.txt) plus additional tabs as you
+     create or open them.
+   - Search and replace row: "Find..." input, "Replace..." input, and action
+     buttons for Next, Replace, and All.
+
+5. Main Editor Surface
+   - Your writing and drafting canvas ("Start typing, paste code, drop files,
+     or tap Open...").
+
+
+--------------------------------------------------------------------------------
+3. STEP-BY-STEP WALKTHROUGH: FROM BLANK SCREEN TO MINTED RECORD
+--------------------------------------------------------------------------------
+
+Let's walk through a complete cycle so anyone—young or experienced—can follow
+along comfortably.
+
+Step 1: Open & Orient Yourself
+  - Launch EDÍTO v0.6 in your browser (for example, Chrome or Brave on Android,
+    or your desktop browser).
+  - Glance at the ENG/ESP toggle and tap it if you prefer Spanish or want to
+    check bilingual labels.
+  - Check the SHA-256 readout at the top. Seeing e3b0c442... on a blank screen
+    is normal—it simply means zero bytes are currently in the buffer.
+
+Step 2: Start a Draft or Open an Existing File
+  - To write from scratch: Tap inside the main editor area and begin typing
+    or pasting text.
+  - To open a file: Tap "Open" to pick a local text/document file from your
+    device storage, or drag-and-drop a file into the editor area if your
+    device/browser supports dropping files.
+  - To work on multiple pieces at once: Tap "+Tab" to open a new working tab
+    so you don't lose your place in your first draft.
+
+Step 3: Edit, Search, Wrap, and Preview
+  - Long lines running off the side? Tap "Wrap" to toggle line wrapping so
+    sentences stay readable without horizontal scrolling.
+  - Need to fix a word across a long note or story? Type the target word in
+    "Find...", type the replacement in "Replace...", and tap "Next" to step
+    through matches one by one or "Replace All" for batch updates.
+  - Made a mistake? Tap "Undo" to step backward or "Redo" to step forward.
+  - Want to see how formatted or HTML/letter content looks rendered? Tap
+    "Preview" to inspect the rendered view, then return to editing.
+
+Step 4: Capture Location or Heading (Only When Needed)
+  - If your note, field log, or trade benefits from location context, tap
+    "GPS: TAP TO LOCATE" in the telemetry strip and grant permission if your
+    browser asks.
+  - If you do not need location data—or are indoors/offline without a fix—
+    you can leave it untouched and keep writing.
+
+Step 5: Structure a Mutual-Credit / Trade Entry (TRADE)
+  - When recording an exchange of goods, labor, time, or mutual credit rather
+    than a plain note, tap "TRADE".
+  - Fill in the trade details clearly (who, what, how much/units, terms, and
+    date/context). Keep descriptions plain and unambiguous so both parties
+    read the exact same agreement.
+
+Step 6: Connect or Share with Peers (P2P)
+  - Tap "P2P" when you want to connect or exchange records/state with another
+    nearby or connected peer, or inspect peer connection status ("MESH: ...").
+  - Remember: if you are completely off-grid with no peer link active, "MESH: 0"
+    simply means zero connected peers right now—your local editing, saving,
+    and minting still work on your device.
+
+Step 7: Mint a Record (MINT) & Save Your Work (Save / Save As)
+  - Once your text or trade entry is ready, tap "MINT" to generate the minted
+    record/digest output with your current buffer, timestamp, key identity,
+    and SHA-256 verification data.
+  - Tap "Save" or "Save As" to write the file to your device storage.
+  - Tip: Give important files clear, dated names (for example,
+    "2026-12-07-bacalar-ledger.txt" or "living-letter-draft.html") so you can
+    find them easily later in your file manager.
+
+Step 8: Use "Tools" and "Clear" With Care
+  - Tap "Tools" for extra utilities/diagnostics available in the build.
+  - Notice that "Clear" sits right beside "P2P", "TRADE", "MINT", and "Tools"
+    on the second button row. Always check whether you have saved your work
+    before tapping "Clear" on a screen with unsaved text.
+
+
+--------------------------------------------------------------------------------
+4. PRACTICAL RECIPES FOR DIFFERENT USES
+--------------------------------------------------------------------------------
+
+Recipe A: A Living Letter to Family or a Friend
+  1. Open a new tab ("+Tab") and write a dated letter with clear sections
+     (what happened today, what you are working on, questions you have).
+  2. Toggle "Wrap" on for easy reading on a phone screen.
+  3. Save a copy ("Save As") before making big edits so you keep an earlier
+     draft intact.
+
+Recipe B: A Neighborly Mutual-Credit or Trade Log
+  1. Start with a clean tab or note, tap "TRADE", and record the parties,
+     service/item, agreed amount/currency or credit unit, and date.
+  2. Tap "MINT" once the entry is complete so the record has its computed
+     SHA-256 digest and metadata attached.
+  3. Save the resulting file and share a copy with the other party so both
+     sides hold an identical record to compare later.
+
+Recipe C: An Off-Grid Field Note or Story Scene
+  1. Work offline in your browser—no login or network required.
+  2. Tap "GPS: TAP TO LOCATE" only if coordinates add real value to the entry.
+  3. Save regularly to local storage and back up important files to a second
+     folder, SD card, or thumb drive when convenient.
+
+
+--------------------------------------------------------------------------------
+5. FALLBACKS & TROUBLESHOOTING (RIGHT WHEN YOU NEED IT)
+--------------------------------------------------------------------------------
+
+Problem 1: The SHA-256 bar shows "e3b0c442..."
+  - What it means: That exact hex prefix is the SHA-256 hash of an empty string
+    (0 bytes). Either your editor is blank or you are looking at an empty
+    buffer state.
+  - Fallback / Fix: Type or open content in the editor, then check that the
+    hash updates. Do not treat an empty-buffer hash as proof of a completed
+    document or minted entry.
+
+Problem 2: GPS stays on "GPS: TAP TO LOCATE" or fails to get a fix
+  - What it means: Location hasn't been triggered yet, browser location
+    permission was blocked/denied, or satellite/network signals are weak or
+    unavailable.
+  - Fallback / Fix: Tap "GPS: TAP TO LOCATE" and allow location access in the
+    prompt. If indoors, under heavy canopy, or off-grid without a GNSS fix,
+    do not wait around—continue writing and saving your text manually, and
+    type coordinates or location notes directly into the text if needed.
+
+Problem 3: "MESH: 0" appears under P2P
+  - What it means: No active peer connections are currently linked.
+  - Fallback / Fix: Treat EDÍTO as a standalone local workstation. Save your
+    files directly to storage and transfer files manually (cable, local file
+    manager, SD/USB, or sneaker-net) if no live peer link is available.
+
+Problem 4: Accidental tap on "Clear" or worry about losing edits
+  - What it means: "Clear" sits right next to "P2P" and "TRADE" on a compact
+    mobile row, making accidental taps possible on narrow screens.
+  - Fallback / Fix: Use "Undo" immediately if available, and get in the habit
+    of tapping "Save" / "Save As" before major changes. Keep a working backup
+    copy if a file matters.
+
+Problem 5: "Save" or "Save As" behaves unexpectedly in a mobile browser
+  - What it means: Mobile browsers sometimes route downloads to a default
+    Downloads folder or restrict direct overwrite depending on permissions and
+    how the page was opened.
+  - Fallback / Fix: Check your device's Downloads or target folder using your
+    local file manager after tapping "Save" or "Save As". If overwrite is
+    restricted, use "Save As" with a distinct filename and move/rename the
+    file in your file manager.
+
+Problem 6: Full-screen mode hides navigation or feels cramped
+  - What it means: Full-screen display hides system bars until you gesture or
+    toggle out.
+  - Fallback / Fix: Swipe/drag from the top edge of the screen and use your
+    device back/navigation control to exit full screen when needed.
+
+Problem 7: "Find / Replace" doesn't match what you expect
+  - What it means: Case differences, extra spaces, or line breaks can cause a
+    plain text search to miss a word.
+  - Fallback / Fix: Check spelling and spacing in "Find...", test "Next" on
+    one occurrence before tapping "Replace All", and save a copy first if doing
+    a broad replacement.
+
+
+--------------------------------------------------------------------------------
+6. GOOD HABITS FOR LONG-TERM SELF-RELIANCE
+--------------------------------------------------------------------------------
+
+- Keep your single-file HTML build somewhere easy to find on your device (and
+  keep a known-good backup copy untouched before testing risky edits).
+- Remember what cryptographic hashes do and don't do: SHA-256 detects
+  alteration after hashing; it does not prevent edits, guarantee truthfulness,
+  or replace clear human words and mutual agreement.
+- Write clearly enough that someone reading your note or trade record six months
+  from now—without you standing next to them—understands every single line.
+
+================================================================================
+End of EDÍTO v0.6 User's Manual Card (.txt)
+================================================================================

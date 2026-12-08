@@ -1,0 +1,2284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#0b0e12">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>EDÍTO v0.6 — Sovereign Evidence Engine</title>
+<script>
+(function () {
+  try {
+    var manifest = {
+      name: "EDÍTO — Sovereign Evidence Engine",
+      short_name: "EDÍTO",
+      start_url: "./EDITO-v0.6.html",
+      scope: "./",
+      display: "standalone",
+      background_color: "#0b0e12",
+      theme_color: "#3b5998"
+    };
+    var blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+    var link = document.createElement("link");
+    link.rel = "manifest";
+    link.href = URL.createObjectURL(blob);
+    document.head.appendChild(link);
+  } catch (e) {}
+})();
+</script>
+<style>
+:root {
+  --bg: #0b0e12;
+  --panel: #11161f;
+  --panel-alt: #161d29;
+  --border: #25344b;
+  --accent: #3b5998;
+  --accent-hi: #2d9bf0;
+  --ok: #20c997;
+  --warn: #f0ad4e;
+  --err: #e05260;
+  --text: #dce8fa;
+  --dim: #8aa2c2;
+  --code-bg: #080b10;
+  --gutter-bg: #0d121a;
+}
+html.light {
+  --bg: #f5f7fb;
+  --panel: #ffffff;
+  --panel-alt: #eaf0f8;
+  --border: #cbd5e1;
+  --accent: #2b4c8c;
+  --accent-hi: #0a84ff;
+  --ok: #146c43;
+  --warn: #997404;
+  --err: #b02a37;
+  --text: #15202b;
+  --dim: #52657a;
+  --code-bg: #ffffff;
+  --gutter-bg: #eef2f7;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  font-family: system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* Telemetry Header */
+#tele-bar {
+  background: var(--accent);
+  color: #fff;
+  padding: 4px 8px;
+  font-family: ui-monospace, SFMono-Regular, monospace;
+  font-size: 11px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  z-index: 20;
+}
+.tele-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.badge {
+  background: rgba(0, 0, 0, 0.32);
+  padding: 2px 6px;
+  border-radius: 6px;
+  font-weight: 700;
+}
+.badge.ok { background: #146c43; color: #d1e7dd; }
+#sub-tele {
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+  padding: 3px 8px;
+  font-family: ui-monospace, monospace;
+  font-size: 11px;
+  color: var(--dim);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+#sub-tele.on { color: var(--accent-hi); }
+
+/* Primary Toolbar (Clean Startup Screen) */
+#toolbar {
+  background: var(--panel-alt);
+  border-bottom: 1px solid var(--border);
+  padding: 5px 6px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+}
+.btn {
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.btn:active { transform: scale(0.97); }
+.btn.primary { background: var(--accent-hi); color: #fff; border-color: var(--accent-hi); }
+.btn.ok { background: #198754; color: #fff; border-color: #198754; }
+.btn.warn { background: #664d03; color: #ffecb5; border-color: #997404; }
+.btn.peer { background: #3d2c63; color: #e2d9f3; border-color: #59359a; }
+.btn.active-toggle { outline: 2px solid var(--accent-hi); }
+
+/* Tab Strip */
+#tab-strip {
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  padding: 4px 6px 0;
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  align-items: center;
+}
+.tab-item {
+  background: var(--panel);
+  color: var(--dim);
+  border: 1px solid var(--border);
+  border-bottom: none;
+  border-radius: 6px 6px 0 0;
+  padding: 5px 9px;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.tab-item.active {
+  background: var(--panel-alt);
+  color: var(--text);
+  font-weight: 700;
+  border-color: var(--accent-hi);
+}
+.tab-close {
+  opacity: 0.7;
+  font-weight: 700;
+  padding: 0 3px;
+}
+.tab-close:hover { opacity: 1; color: var(--err); }
+
+/* Compact Find & Replace Bar Above Editor */
+#find-bar {
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+  padding: 4px 6px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+}
+.mini-input {
+  background: var(--code-bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 3px 6px;
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+  min-width: 90px;
+  flex: 1 1 100px;
+}
+
+/* Main Workspace Container */
+#workspace {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Editor View with Optional Line Numbers */
+#editor-view {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  position: relative;
+  background: var(--code-bg);
+}
+#line-gutter {
+  display: none;
+  background: var(--gutter-bg);
+  color: var(--dim);
+  border-right: 1px solid var(--border);
+  padding: 10px 6px;
+  font-family: ui-monospace, SFMono-Regular, monospace;
+  font-size: 14px;
+  line-height: 1.45;
+  text-align: right;
+  user-select: none;
+  overflow: hidden;
+  min-width: 38px;
+}
+#line-gutter.on { display: block; }
+#editor-textarea {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: none;
+  outline: none;
+  resize: none;
+  background: var(--code-bg);
+  color: var(--text);
+  padding: 10px;
+  font-family: ui-monospace, SFMono-Regular, monospace;
+  font-size: 14px;
+  line-height: 1.45;
+  tab-size: 2;
+}
+#editor-textarea.nowrap { white-space: pre; overflow-x: auto; }
+
+/* Media & Evidence Strip */
+#media-strip {
+  display: none;
+  background: var(--panel);
+  border-top: 1px solid var(--border);
+  padding: 6px;
+  gap: 8px;
+  overflow-x: auto;
+  max-height: 130px;
+}
+#media-strip.on { display: flex; }
+.media-card {
+  border: 1px solid var(--border);
+  background: var(--panel-alt);
+  border-radius: 6px;
+  padding: 4px;
+  min-width: 110px;
+  max-width: 150px;
+  font-size: 11px;
+  position: relative;
+}
+.media-card img, .media-card video {
+  width: 100%;
+  max-height: 72px;
+  object-fit: cover;
+  border-radius: 4px;
+  display: block;
+}
+.media-del {
+  position: absolute;
+  top: 2px; right: 2px;
+  background: rgba(0, 0, 0, 0.78);
+  color: #fff;
+  border-radius: 8px;
+  padding: 1px 5px;
+  cursor: pointer;
+}
+
+/* Specialized Views: P2P Tab, Sheet (TRADE) Tab, POST Tab */
+.subview {
+  display: none;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 10px;
+  background: var(--bg);
+}
+.subview.active { display: flex; flex-direction: column; gap: 10px; }
+
+.card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px;
+}
+.card h4 {
+  margin: 0 0 8px 0;
+  font-size: 13px;
+  color: var(--accent-hi);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+.row-wrap { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.mono-box {
+  width: 100%;
+  min-height: 64px;
+  background: var(--code-bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-family: ui-monospace, monospace;
+  font-size: 11px;
+  padding: 6px;
+}
+
+/* P2P IRC-style Chat & Room Feed */
+#p2p-feed {
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px;
+  min-height: 150px;
+  max-height: 260px;
+  overflow-y: auto;
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+  line-height: 1.4;
+}
+.chat-line { margin-bottom: 5px; word-break: break-word; }
+.chat-line.sys { color: var(--dim); font-style: italic; }
+.chat-line.tx { color: var(--ok); }
+.chat-line.priv { color: #d6a2ff; }
+#p2p-chat-input {
+  flex: 1;
+  min-height: 44px;
+  max-height: 100px;
+  resize: vertical;
+  background: var(--code-bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px;
+  font-family: system-ui, sans-serif;
+  font-size: 14px;
+}
+
+/* Sheet / TRADE Table */
+.sheet-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.sheet-table th, .sheet-table td {
+  border: 1px solid var(--border);
+  padding: 5px;
+  text-align: left;
+}
+.sheet-table th { background: var(--panel-alt); color: var(--accent-hi); }
+.sheet-table input {
+  width: 100%;
+  background: var(--code-bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 3px 5px;
+  font-size: 12px;
+}
+
+/* Tools Drawer */
+#tools-drawer {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: var(--bg);
+  color: var(--text);
+  overflow-y: auto;
+  padding: 12px 12px 32px;
+}
+#tools-drawer.open { display: block; }
+#event-log {
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px;
+  font-family: ui-monospace, monospace;
+  font-size: 11px;
+  max-height: 140px;
+  overflow-y: auto;
+  margin-bottom: 10px;
+}
+#qr-wrap, #scan-wrap {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  background: #fff;
+  color: #000;
+  padding: 10px;
+  border-radius: 8px;
+  margin-top: 8px;
+}
+#scan-wrap { background: #000; color: #fff; }
+#scan-vid { width: 100%; max-height: 220px; border-radius: 6px; }
+#jserr {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 250;
+  background: #842029;
+  color: #fff;
+  padding: 8px;
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+  white-space: pre-wrap;
+}
+.filepick { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.footer-note {
+  text-align: center;
+  font-size: 11px;
+  color: var(--dim);
+  margin-top: 16px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+</style>
+</head>
+<body>
+
+<!-- Telemetry Header -->
+<div id="tele-bar">
+  <div class="tele-group">
+    <span id="tele-clock">0000-00-00 00:00:00.000</span>
+    <span id="sync-badge" class="badge">CRYSTAL</span>
+    <span id="tele-hash" class="badge">SHA256:e3b0c442...</span>
+  </div>
+  <div class="tele-group">
+    <span id="pubkey-short" class="badge">PK:---</span>
+    <button type="button" class="btn" id="btn-lang" style="padding:2px 7px;font-size:11px;">ENG/ESP</button>
+  </div>
+</div>
+
+<div id="sub-tele" title="Tap to activate GPS & Compass">
+  <span id="tele-sensors">GPS: TAP TO LOCATE | HDG: ---</span>
+  <span id="tele-mesh">MESH: 0</span>
+</div>
+
+<!-- Clean Startup Toolbar -->
+<div id="toolbar">
+  <label for="file-input" class="btn" id="btn-open">Open</label>
+  <input id="file-input" class="filepick" type="file" multiple accept="*/*">
+  <button type="button" class="btn" id="btn-new-tab">+Tab</button>
+  <button type="button" class="btn" id="btn-save">Save</button>
+  <button type="button" class="btn" id="btn-save-as">Save As</button>
+  <button type="button" class="btn" id="btn-preview">Preview</button>
+  <button type="button" class="btn" id="btn-undo">Undo</button>
+  <button type="button" class="btn" id="btn-redo">Redo</button>
+  <button type="button" class="btn" id="btn-wrap">Wrap</button>
+  <button type="button" class="btn" id="btn-clear">Clear</button>
+  <button type="button" class="btn peer" id="btn-p2p-tab">P2P</button>
+  <button type="button" class="btn ok" id="btn-trade-tab">TRADE</button>
+  <button type="button" class="btn primary" id="btn-mint">MINT</button>
+  <button type="button" class="btn" id="btn-tools">Tools</button>
+</div>
+
+<!-- Dynamic Tab Strip -->
+<div id="tab-strip"></div>
+
+<!-- Compact Find & Replace Bar Right Above Editor Input -->
+<div id="find-bar">
+  <input type="text" id="find-input" class="mini-input" placeholder="Find...">
+  <input type="text" id="replace-input" class="mini-input" placeholder="Replace...">
+  <button type="button" class="btn" id="btn-find-next">Next</button>
+  <button type="button" class="btn" id="btn-replace-one">Replace</button>
+  <button type="button" class="btn" id="btn-replace-all">All</button>
+  <span id="find-status" style="font-size:11px;color:var(--dim);"></span>
+</div>
+
+<!-- Main Workspace -->
+<div id="workspace">
+  <!-- Text / Code Editor View -->
+  <div id="editor-view">
+    <div id="line-gutter">1</div>
+    <textarea id="editor-textarea" spellcheck="false" placeholder="Start typing, paste code, drop files, or tap Open..."></textarea>
+  </div>
+
+  <!-- Attached Evidence Media Strip -->
+  <div id="media-strip"></div>
+
+  <!-- Dedicated P2P Tab View (Local + Remote Guide, MEH, Multi-Router p2p2p, IRC-Style Chat & Tab Merge) -->
+  <div id="p2p-view" class="subview">
+    <div class="card">
+      <h4 id="p2p-guide-title">P2P Connection Guide (Local LAN, Remote STUN &amp; Multi-Router p2p2p)</h4>
+      <div id="p2p-guide-body" style="font-size:12px;line-height:1.45;">
+        <b>1. Same House / Hotspot (Local LAN):</b> Tap <b>Unlock LAN IP</b> first so browsers expose local addresses instead of hiding behind <code>.local</code> mDNS. Host taps <b>Create Offer</b> and shares the QR or <code>#offer=</code> link. Peer taps <b>Join Offer</b> and sends back the <code>#answer=</code> link. Host taps <b>Accept Answer</b>.<br>
+        <b>2. Remote / Across Internet (STUN):</b> Uses built-in Google &amp; Cloudflare STUN servers automatically—follow the same Offer &rarr; Answer exchange over WhatsApp, SMS, or QR.<br>
+        <b>3. House + Next Door Multi-Router Mesh (<code>p2p2p</code>):</b> If two routers do not route directly, one device bridges both networks (or joins both rooms) and enables <b>Auto-Relay (p2p2p)</b>. Every packet carries a deduplicated SHA-256 ID so messages hop cleanly across rooms without loops.<br>
+        <b>4. Old-School IRC Channels &amp; Tab Merge:</b> Use <code>/join #channel</code> for private rooms, <code>/all</code> for the main lobby, or <b>Merge Open Tabs</b> to share active document/sheet tabs live with connected peers.
+      </div>
+    </div>
+
+    <div class="card">
+      <h4 id="p2p-irc-title">Live Mesh Channel &amp; Private Rooms (IRC-Style)</h4>
+      <div class="row-wrap" style="margin-bottom:6px;">
+        <span style="font-size:12px;font-weight:700;" id="p2p-room-label">Channel:</span>
+        <input type="text" id="p2p-room-input" class="mini-input" value="#lobby" style="max-width:130px;">
+        <button type="button" class="btn" id="btn-set-room">Set Room</button>
+        <button type="button" class="btn peer" id="btn-merge-tabs">Merge Open Tabs</button>
+        <label style="font-size:12px;display:flex;align-items:center;gap:4px;">
+          <input type="checkbox" id="chk-p2p2p" checked> <span id="lbl-p2p2p">p2p2p Relay</span>
+        </label>
+      </div>
+      <div id="p2p-feed"></div>
+      <div class="row-wrap" style="margin-top:6px;">
+        <textarea id="p2p-chat-input" placeholder="Message room, /join #private, or PAY 0.25 memo..."></textarea>
+        <button type="button" class="btn primary" id="btn-p2p-send">Send</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h4 id="p2p-handshake-title">4-Step WebRTC Handshake, QR &amp; Mesh Emulator Hub (MEH)</h4>
+      <div class="row-wrap" style="margin-bottom:6px;">
+        <button type="button" class="btn warn" id="btn-unlock-lan">1. Unlock LAN IP</button>
+        <button type="button" class="btn peer" id="btn-create-offer">2. Create Offer</button>
+        <button type="button" class="btn peer" id="btn-join-offer">3. Join Offer</button>
+        <button type="button" class="btn peer" id="btn-accept-answer">4. Accept Answer</button>
+      </div>
+      <div class="row-wrap" style="margin-bottom:6px;">
+        <button type="button" class="btn" id="btn-show-qr">Show QR</button>
+        <button type="button" class="btn" id="btn-scan-qr">Scan QR</button>
+        <button type="button" class="btn" id="btn-share-signal">Share Link</button>
+        <button type="button" class="btn" id="btn-copy-signal">Copy Token</button>
+        <button type="button" class="btn ok" id="btn-meh-sim">MEH: Simulate Loopback Peer</button>
+      </div>
+      <textarea id="p2p-signal-out" class="mono-box" readonly placeholder="Compressed Offer/Answer #link appears here..."></textarea>
+      <textarea id="p2p-signal-in" class="mono-box" style="margin-top:6px;" placeholder="Paste peer Offer/Answer #link or raw SDP here..."></textarea>
+
+      <div id="qr-wrap">
+        <canvas id="qr-canvas" width="240" height="240"></canvas>
+        <div id="qr-label" style="font-size:11px;margin-top:4px;word-break:break-all;"></div>
+        <button type="button" class="btn" id="btn-close-qr" style="margin-top:6px;">Hide QR</button>
+      </div>
+      <div id="scan-wrap">
+        <video id="scan-vid" playsinline muted></video>
+        <div id="scan-status" style="font-size:11px;margin-top:4px;">Point camera at peer QR...</div>
+        <button type="button" class="btn" id="btn-stop-scan" style="margin-top:6px;">Stop Camera</button>
+      </div>
+      <div id="incoming-tx-area" style="margin-top:8px;"></div>
+    </div>
+  </div>
+
+  <!-- Dedicated Sheet / TRADE Tab View with Saveable Templates -->
+  <div id="sheet-view" class="subview">
+    <div class="card">
+      <h4 id="sheet-title">TRADE &amp; QC Ledger Sheet</h4>
+      <div class="row-wrap" style="margin-bottom:8px;">
+        <select id="sheet-template-select" class="mini-input" style="max-width:210px;"></select>
+        <button type="button" class="btn" id="btn-load-template">Load Template</button>
+        <button type="button" class="btn" id="btn-save-template">Save As Template</button>
+        <button type="button" class="btn ok" id="btn-add-row">+ Row</button>
+        <button type="button" class="btn" id="btn-export-csv">Export CSV</button>
+        <button type="button" class="btn primary" id="btn-sheet-to-tab">Copy Summary to Tab</button>
+      </div>
+      <div class="row-wrap" style="margin-bottom:8px;font-size:12px;">
+        <label><span id="lbl-mxn-rate">MXN / Solar Day Rate:</span>
+          <input type="number" id="sheet-mxn-rate" class="mini-input" value="1650" step="10" style="width:90px;">
+        </label>
+        <span id="sheet-totals" style="font-weight:700;color:var(--ok);">Totals: 0.00 Units | 0.00 Solar Days | $0.00 MXN</span>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="sheet-table" id="sheet-table">
+          <thead>
+            <tr>
+              <th id="th-col1">Node / Item</th>
+              <th id="th-col2">Spec / Role</th>
+              <th id="th-col3">Qty / Hrs</th>
+              <th id="th-col4">Rate (SD)</th>
+              <th id="th-col5">Subtotal (SD)</th>
+              <th id="th-col6">MXN Equiv</th>
+              <th id="th-col7">Notes</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="sheet-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dedicated POST Tab View (Inside-Out Portable Social Artifact) -->
+  <div id="post-view" class="subview">
+    <div class="card">
+      <h4 id="post-title">POST — Portable Signed Artifact</h4>
+      <div style="font-size:12px;color:var(--dim);margin-bottom:8px;" id="post-desc">
+        Compose a self-contained, SHA-256 &amp; ECDSA-signed post artifact that lives with you first and can be shared peer-to-peer or exported as a standalone file.
+      </div>
+      <input type="text" id="post-subject" class="mini-input" style="width:100%;margin-bottom:6px;" placeholder="Post Title / Headline...">
+      <textarea id="post-body" class="mono-box" style="min-height:140px;font-family:system-ui,sans-serif;font-size:14px;" placeholder="Write your post..."></textarea>
+      <div class="row-wrap" style="margin-top:8px;">
+        <button type="button" class="btn primary" id="btn-post-publish">Sign &amp; Send to Tab / Mesh</button>
+        <button type="button" class="btn ok" id="btn-post-mint">Mint Portable POST ZIP</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Tools Drawer -->
+<div id="tools-drawer">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+    <h3 style="margin:0;" id="tools-header">EDÍTO v0.6 — Tools &amp; Sovereign Evidence Engine</h3>
+    <button type="button" class="btn" id="btn-close-tools">Close</button>
+  </div>
+
+  <div id="event-log"></div>
+
+  <div class="card" style="margin-bottom:10px;">
+    <h4 id="t-sec-workspace">1. Workspace, Editor &amp; Views</h4>
+    <div class="row-wrap">
+      <button type="button" class="btn" id="btn-toggle-lines">Line Numbers: OFF</button>
+      <button type="button" class="btn" id="btn-toggle-theme">Theme: Dark / Light</button>
+      <button type="button" class="btn" id="btn-fullscreen">Fullscreen</button>
+      <button type="button" class="btn" id="btn-open-post">Open POST</button>
+      <button type="button" class="btn" id="btn-live-sync">Live Sync: OFF</button>
+      <button type="button" class="btn" id="btn-standalone-blob">Standalone Blob</button>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:10px;">
+    <h4 id="t-sec-sensors">2. Sensors, UTC Time &amp; Cryptographic Identity</h4>
+    <div class="row-wrap">
+      <button type="button" class="btn" id="btn-gps">Enable GPS</button>
+      <button type="button" class="btn" id="btn-compass">Enable Compass</button>
+      <button type="button" class="btn" id="btn-sync-utc">Sync UTC</button>
+      <button type="button" class="btn" id="btn-verify-chain">Verify Seal / ZIP</button>
+      <button type="button" class="btn warn" id="btn-prune">Prune Storage</button>
+    </div>
+    <div id="tools-pubkey-full" style="font-family:ui-monospace,monospace;font-size:11px;margin-top:6px;word-break:break-all;"></div>
+    <div id="tools-sw-status" style="font-family:ui-monospace,monospace;font-size:11px;margin-top:4px;color:var(--dim);"></div>
+  </div>
+
+  <div class="footer-note" id="tools-footer">© 2026 Sovereign Evidence Engine Developers · AGPL-3.0</div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var VER = "EDITO-v0.6";
+  var ICE_SERVERS = [
+    { urls: "stun:stun.l.google.com:19302" },
+    { urls: "stun:stun1.l.google.com:19302" },
+    { urls: "stun:stun.cloudflare.com:3478" }
+  ];
+
+  // =========================================================================
+  // 1. GLOBAL ERROR GUARD & SAFE STORAGE
+  // =========================================================================
+  window.onerror = function (msg, src, line) {
+    var box = document.getElementById("jserr");
+    if (!box) {
+      box = document.createElement("pre");
+      box.id = "jserr";
+      document.body.appendChild(box);
+    }
+    box.textContent = "JS ERR line " + line + ": " + msg;
+  };
+
+  function safeSet(k, v) {
+    try { localStorage.setItem(k, v); return true; } catch (e) { return false; }
+  }
+  function safeGet(k, fb) {
+    try { var v = localStorage.getItem(k); return v !== null ? v : fb; } catch (e) { return fb; }
+  }
+
+  // =========================================================================
+  // 2. COMPLETE BILINGUAL DICTIONARY (EN / ES)
+  // =========================================================================
+  var LANG = safeGet("edito_lang", "en") === "es" ? "es" : "en";
+  var I18N = {
+    en: {
+      open: "Open", newTab: "+Tab", save: "Save", saveAs: "Save As",
+      preview: "Preview", undo: "Undo", redo: "Redo", wrap: "Wrap",
+      clear: "Clear", p2p: "P2P", trade: "TRADE", mint: "MINT", tools: "Tools",
+      findPh: "Find...", replacePh: "Replace...", next: "Next", replace: "Replace", all: "All",
+      editorPh: "Start typing, paste code, drop files, or tap Open...",
+      crystal: "CRYSTAL", synced: "UTC SYNCED",
+      sensorsIdle: "GPS: TAP TO LOCATE | HDG: ---",
+      p2pGuideTitle: "P2P Connection Guide (Local LAN, Remote STUN & Multi-Router p2p2p)",
+      p2pGuideHtml: "<b>1. Same House / Hotspot (Local LAN):</b> Tap <b>Unlock LAN IP</b> first so browsers expose local addresses instead of hiding behind <code>.local</code> mDNS. Host taps <b>Create Offer</b> and shares the QR or <code>#offer=</code> link. Peer taps <b>Join Offer</b> and sends back the <code>#answer=</code> link. Host taps <b>Accept Answer</b>.<br><b>2. Remote / Across Internet (STUN):</b> Uses built-in Google &amp; Cloudflare STUN servers automatically—follow the same Offer &rarr; Answer exchange over WhatsApp, SMS, or QR.<br><b>3. House + Next Door Multi-Router Mesh (<code>p2p2p</code>):</b> If two routers do not route directly, one device bridges both networks (or joins both rooms) and keeps <b>p2p2p Relay</b> checked. Every packet carries a deduplicated SHA-256 ID so messages hop cleanly across rooms without loops.<br><b>4. Old-School IRC Channels &amp; Tab Merge:</b> Type <code>/join #room</code> for private rooms, <code>/join #lobby</code> for all, or tap <b>Merge Open Tabs</b> to share active tabs live with connected peers.",
+      p2pIrcTitle: "Live Mesh Channel & Private Rooms (IRC-Style)",
+      roomLabel: "Channel:", setRoom: "Set Room", mergeTabs: "Merge Open Tabs",
+      p2p2pLabel: "p2p2p Relay", chatPh: "Message room, /join #private, or PAY 0.25 memo...",
+      send: "Send",
+      p2pHandshakeTitle: "4-Step WebRTC Handshake, QR & Mesh Emulator Hub (MEH)",
+      unlockLan: "1. Unlock LAN IP", createOffer: "2. Create Offer", joinOffer: "3. Join Offer", acceptAnswer: "4. Accept Answer",
+      showQr: "Show QR", scanQr: "Scan QR", shareLink: "Share Link", copyToken: "Copy Token",
+      mehSim: "MEH: Simulate Loopback Peer",
+      sigOutPh: "Compressed Offer/Answer #link appears here...",
+      sigInPh: "Paste peer Offer/Answer #link or raw SDP here...",
+      hideQr: "Hide QR", scanPrompt: "Point camera at peer QR...", stopCam: "Stop Camera",
+      sheetTitle: "TRADE & QC Ledger Sheet",
+      loadTpl: "Load Template", saveTpl: "Save As Template", addRow: "+ Row", exportCsv: "Export CSV",
+      sheetToTab: "Copy Summary to Tab", mxnRate: "MXN / Solar Day Rate:",
+      th1: "Node / Item", th2: "Spec / Role", th3: "Qty / Hrs", th4: "Rate (SD)", th5: "Subtotal (SD)", th6: "MXN Equiv", th7: "Notes",
+      postTitle: "POST — Portable Signed Artifact",
+      postDesc: "Compose a self-contained, SHA-256 & ECDSA-signed post artifact that lives with you first and can be shared peer-to-peer or exported as a standalone file.",
+      postSubjPh: "Post Title / Headline...", postBodyPh: "Write your post...",
+      postPub: "Sign & Send to Tab / Mesh", postMint: "Mint Portable POST ZIP",
+      toolsHeader: "EDÍTO v0.6 — Tools & Sovereign Evidence Engine",
+      close: "Close",
+      secWs: "1. Workspace, Editor & Views",
+      lineNumsOn: "Line Numbers: ON", lineNumsOff: "Line Numbers: OFF",
+      themeBtn: "Theme: Dark / Light", fullscreen: "Fullscreen", openPost: "Open POST",
+      liveSyncOn: "Live Sync: ON", liveSyncOff: "Live Sync: OFF", blobBtn: "Standalone Blob",
+      secSensors: "2. Sensors, UTC Time & Cryptographic Identity",
+      enGps: "Enable GPS", enCompass: "Enable Compass", syncUtc: "Sync UTC",
+      verifyChain: "Verify Seal / ZIP", pruneBtn: "Prune Storage",
+      footer: "© 2026 Sovereign Evidence Engine Developers · AGPL-3.0",
+      tplSolar: "Solar Day / MXN Trade Settlement",
+      tplQc: "Field / Construction QC & Materials",
+      tplBlank: "Blank Custom Ledger",
+      cosignBtn: "CO-SIGN & SETTLE RECEIPT",
+      incomingTx: "INCOMING SOLAR DAY PROPOSAL"
+    },
+    es: {
+      open: "Abrir", newTab: "+Pestaña", save: "Guardar", saveAs: "Guardar Como",
+      preview: "Vista Previa", undo: "Deshacer", redo: "Rehacer", wrap: "Ajustar",
+      clear: "Limpiar", p2p: "P2P", trade: "COMERCIO", mint: "ACUÑAR", tools: "Herramientas",
+      findPh: "Buscar...", replacePh: "Reemplazar...", next: "Sig.", replace: "Reempl.", all: "Todo",
+      editorPh: "Escribe, pega código, suelta archivos o toca Abrir...",
+      crystal: "CRISTAL", synced: "UTC SYNC",
+      sensorsIdle: "GPS: TOCA PARA UBICAR | RUMBO: ---",
+      p2pGuideTitle: "Guía de Conexión P2P (LAN Local, STUN Remoto y Malla Multi-Router p2p2p)",
+      p2pGuideHtml: "<b>1. Misma Casa / Punto de Acceso (LAN Local):</b> Toca primero <b>1. Desbloquear IP LAN</b> para que el navegador exponga direcciones locales en lugar de ocultarlas tras <code>.local</code> mDNS. El anfitrión toca <b>2. Crear Oferta</b> y comparte el QR o enlace <code>#offer=</code>. El par toca <b>3. Unirse a Oferta</b> y devuelve el enlace <code>#answer=</code>. El anfitrión toca <b>4. Aceptar Respuesta</b>.<br><b>2. Remoto / Por Internet (STUN):</b> Usa servidores STUN de Google y Cloudflare automáticamente—sigue el mismo intercambio Oferta &rarr; Respuesta por WhatsApp, SMS o QR.<br><b>3. Casa + Vecino Malla Multi-Router (<code>p2p2p</code>):</b> Si dos routers no se ven directamente, un dispositivo puentea ambas redes (o entra a ambas salas) con <b>Relevo p2p2p</b> activo. Cada paquete lleva un ID SHA-256 único para saltar entre salas sin bucles.<br><b>4. Canales Estilo IRC y Fusión de Pestañas:</b> Escribe <code>/join #sala</code> para salas privadas, <code>/join #lobby</code> para todos, o toca <b>Fusionar Pestañas Abiertas</b> para compartir pestañas en vivo con los pares conectados.",
+      p2pIrcTitle: "Canal de Malla en Vivo y Salas Privadas (Estilo IRC)",
+      roomLabel: "Canal:", setRoom: "Fijar Sala", mergeTabs: "Fusionar Pestañas Abiertas",
+      p2p2pLabel: "Relevo p2p2p", chatPh: "Mensaje a la sala, /join #privada, o PAY 0.25 nota...",
+      send: "Enviar",
+      p2pHandshakeTitle: "Enlace WebRTC de 4 Pasos, QR y Emulador de Malla (MEH)",
+      unlockLan: "1. Desbloquear IP LAN", createOffer: "2. Crear Oferta", joinOffer: "3. Unirse a Oferta", acceptAnswer: "4. Aceptar Respuesta",
+      showQr: "Mostrar QR", scanQr: "Escanear QR", shareLink: "Compartir Enlace", copyToken: "Copiar Token",
+      mehSim: "MEH: Simular Par Local",
+      sigOutPh: "El enlace comprimido Oferta/Respuesta #link aparece aquí...",
+      sigInPh: "Pega aquí el enlace Oferta/Respuesta o SDP del par...",
+      hideQr: "Ocultar QR", scanPrompt: "Apunta la cámara al QR del par...", stopCam: "Detener Cámara",
+      sheetTitle: "Hoja de Comercio y Control de Calidad (TRADE)",
+      loadTpl: "Cargar Plantilla", saveTpl: "Guardar Plantilla", addRow: "+ Fila", exportCsv: "Exportar CSV",
+      sheetToTab: "Copiar Resumen a Pestaña", mxnRate: "Tasa MXN / Día Solar:",
+      th1: "Nodo / Ítem", th2: "Espec. / Rol", th3: "Cant. / Hrs", th4: "Tasa (DS)", th5: "Subtotal (DS)", th6: "Equiv. MXN", th7: "Notas",
+      postTitle: "POST — Artefacto Portátil Firmado",
+      postDesc: "Redacta una publicación autónoma firmada con SHA-256 y ECDSA que vive contigo primero y puede compartirse P2P o exportarse como archivo independiente.",
+      postSubjPh: "Título / Encabezado...", postBodyPh: "Escribe tu publicación...",
+      postPub: "Firmar y Enviar a Pestaña / Malla", postMint: "Acuñar ZIP Portátil POST",
+      toolsHeader: "EDÍTO v0.6 — Herramientas y Motor de Evidencia Soberana",
+      close: "Cerrar",
+      secWs: "1. Espacio de Trabajo, Editor y Vistas",
+      lineNumsOn: "Números de Línea: SÍ", lineNumsOff: "Números de Línea: NO",
+      themeBtn: "Tema: Oscuro / Claro", fullscreen: "Pantalla Completa", openPost: "Abrir POST",
+      liveSyncOn: "Sincronía en Vivo: SÍ", liveSyncOff: "Sincronía en Vivo: NO", blobBtn: "Blob Independiente",
+      secSensors: "2. Sensores, Hora UTC e Identidad Criptográfica",
+      enGps: "Activar GPS", enCompass: "Activar Brújula", syncUtc: "Sincronizar UTC",
+      verifyChain: "Verificar Sello / ZIP", pruneBtn: "Podar Almacenamiento",
+      footer: "© 2026 Desarrolladores de Sovereign Evidence Engine · AGPL-3.0",
+      tplSolar: "Liquidación Día Solar / MXN",
+      tplQc: "Control de Calidad y Materiales",
+      tplBlank: "Hoja Personalizada en Blanco",
+      cosignBtn: "COFIRMAR Y LIQUIDAR RECIBO",
+      incomingTx: "PROPUESTA ENTRANTE DE DÍA SOLAR"
+    }
+  };
+
+  function t(k) {
+    var d = I18N[LANG] || I18N.en;
+    return d[k] !== undefined ? d[k] : (I18N.en[k] || k);
+  }
+
+  // =========================================================================
+  // 3. CRYSTAL-LOCKED MILLISECOND TIMECODE & SENSORS
+  // =========================================================================
+  var clockOffsetMs = Number(safeGet("edito_clock_offset", "0")) || 0;
+  var anchorUtcMs = Date.now() + clockOffsetMs;
+  var anchorPerfMs = performance.now();
+  var utcSynced = false;
+  var curGps = "";
+  var bestAcc = Infinity;
+  var curHeading = null;
+  var curCardinal = "";
+  var gpsWatching = false;
+  var compassActive = false;
+
+  function trueNowMs() {
+    return Math.round(anchorUtcMs + (performance.now() - anchorPerfMs));
+  }
+  function z2(n) { return String(n).padStart(2, "0"); }
+  function z3(n) { return String(n).padStart(3, "0"); }
+  function fmtLocalMs(ms) {
+    var d = new Date(ms);
+    return d.getFullYear() + "-" + z2(d.getMonth() + 1) + "-" + z2(d.getDate()) + " " +
+           z2(d.getHours()) + ":" + z2(d.getMinutes()) + ":" + z2(d.getSeconds()) + "." + z3(d.getMilliseconds());
+  }
+  function fmtUtcMs(ms) {
+    var d = new Date(ms);
+    return z2(d.getUTCHours()) + ":" + z2(d.getUTCMinutes()) + ":" + z2(d.getUTCSeconds()) + "." + z3(d.getUTCMilliseconds()) + "Z";
+  }
+
+  function startClock() {
+    var el = document.getElementById("tele-clock");
+    function tick() {
+      if (el) el.textContent = fmtLocalMs(trueNowMs());
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  async function syncUtc() {
+    try {
+      var t0 = performance.now();
+      var url = location.protocol.startsWith("http") ? location.href.split("#")[0] : "https://github.io";
+      var res = await fetch(url, { method: "HEAD", cache: "no-store" });
+      var dh = res.headers.get("Date");
+      if (dh) {
+        var rtt = performance.now() - t0;
+        var srv = Date.parse(dh) + Math.round(rtt / 2);
+        if (!isNaN(srv)) {
+          clockOffsetMs = srv - Date.now();
+          anchorUtcMs = Date.now() + clockOffsetMs;
+          anchorPerfMs = performance.now();
+          utcSynced = true;
+          safeSet("edito_clock_offset", String(clockOffsetMs));
+          var sb = document.getElementById("sync-badge");
+          if (sb) { sb.textContent = t("synced"); sb.classList.add("ok"); }
+          logEvent("UTC synced (offset " + clockOffsetMs + "ms)");
+          return;
+        }
+      }
+    } catch (e) {}
+    logEvent("Crystal clock active (offset " + clockOffsetMs + "ms)");
+  }
+
+  function updateSensorLine() {
+    var el = document.getElementById("tele-sensors");
+    if (!el) return;
+    var parts = [];
+    if (curGps) parts.push("GPS: " + curGps + " (±" + Math.round(bestAcc) + "m)");
+    if (curHeading !== null) parts.push("HDG: " + curHeading.toFixed(1) + "° " + curCardinal);
+    if (parts.length) {
+      el.textContent = parts.join(" | ");
+      document.getElementById("sub-tele").classList.add("on");
+    } else {
+      el.textContent = t("sensorsIdle");
+    }
+  }
+
+  function enableGps() {
+    if (!navigator.geolocation) { logEvent("Geolocation unavailable"); return; }
+    gpsWatching = true;
+    function onPos(p) {
+      var acc = p.coords.accuracy;
+      if (!curGps || acc <= bestAcc || acc <= 50) {
+        curGps = p.coords.latitude.toFixed(6) + "," + p.coords.longitude.toFixed(6);
+        bestAcc = Math.min(bestAcc, acc);
+        updateSensorLine();
+      }
+    }
+    navigator.geolocation.getCurrentPosition(onPos, function (e) { logEvent("GPS err: " + e.message); }, { enableHighAccuracy: true, timeout: 10000 });
+    navigator.geolocation.watchPosition(onPos, function () {}, { enableHighAccuracy: true, maximumAge: 5000 });
+    logEvent("GPS listener enabled");
+  }
+
+  function enableCompass() {
+    if (compassActive) return;
+    function onOrient(ev) {
+      var h = typeof ev.webkitCompassHeading === "number" ? ev.webkitCompassHeading : (typeof ev.alpha === "number" ? (360 - ev.alpha) % 360 : null);
+      if (h !== null && !isNaN(h)) {
+        curHeading = (h + 360) % 360;
+        var dirs = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
+        curCardinal = dirs[Math.round(curHeading / 45) % 8];
+        updateSensorLine();
+      }
+    }
+    if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
+      DeviceOrientationEvent.requestPermission().then(function (r) {
+        if (r === "granted") {
+          window.addEventListener("deviceorientation", onOrient, true);
+          compassActive = true;
+          logEvent("Compass enabled");
+        }
+      }).catch(function (e) { logEvent("Compass err: " + e.message); });
+    } else {
+      window.addEventListener("deviceorientationabsolute", onOrient, true);
+      window.addEventListener("deviceorientation", onOrient, true);
+      compassActive = true;
+      logEvent("Compass enabled");
+    }
+  }
+
+  // =========================================================================
+  // 4. CRYPTOGRAPHY (SHA-256 & ECDSA P-256)
+  // =========================================================================
+  var nodeKeys = null;
+  var nodePubB64 = "";
+
+  function bufToHex(buf) {
+    return Array.from(new Uint8Array(buf)).map(function (b) { return b.toString(16).padStart(2, "0"); }).join("");
+  }
+  function b64UrlEncode(u8) {
+    var bin = "";
+    for (var i = 0; i < u8.length; i++) bin += String.fromCharCode(u8[i]);
+    return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+  function b64UrlDecode(str) {
+    var b64 = str.replace(/-/g, "+").replace(/_/g, "/");
+    while (b64.length % 4) b64 += "=";
+    var bin = atob(b64);
+    var out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  async function sha256Str(s) {
+    if (!crypto || !crypto.subtle) return "0".repeat(64);
+    return bufToHex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)));
+  }
+  async function sha256Bytes(u8) {
+    if (!crypto || !crypto.subtle) return "0".repeat(64);
+    return bufToHex(await crypto.subtle.digest("SHA-256", u8));
+  }
+
+  async function initIdentity() {
+    try {
+      if (!crypto || !crypto.subtle) throw new Error("HTTPS/localhost needed for WebCrypto");
+      var sp = safeGet("see_ecdsa_priv", "");
+      var su = safeGet("see_ecdsa_pub", "");
+      if (sp && su) {
+        var priv = await crypto.subtle.importKey("jwk", JSON.parse(sp), { name: "ECDSA", namedCurve: "P-256" }, true, ["sign"]);
+        var pub = await crypto.subtle.importKey("jwk", JSON.parse(su), { name: "ECDSA", namedCurve: "P-256" }, true, ["verify"]);
+        nodeKeys = { privateKey: priv, publicKey: pub };
+        nodePubB64 = b64UrlEncode(new Uint8Array(await crypto.subtle.exportKey("raw", pub)));
+      } else {
+        nodeKeys = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
+        safeSet("see_ecdsa_priv", JSON.stringify(await crypto.subtle.exportKey("jwk", nodeKeys.privateKey)));
+        safeSet("see_ecdsa_pub", JSON.stringify(await crypto.subtle.exportKey("jwk", nodeKeys.publicKey)));
+        nodePubB64 = b64UrlEncode(new Uint8Array(await crypto.subtle.exportKey("raw", nodeKeys.publicKey)));
+      }
+      document.getElementById("pubkey-short").textContent = "PK:" + nodePubB64.slice(0, 8);
+      document.getElementById("tools-pubkey-full").textContent = "ECDSA P-256 PubKey: " + nodePubB64;
+    } catch (e) {
+      logEvent("Identity note: " + e.message);
+    }
+  }
+
+  async function signText(txt) {
+    if (!nodeKeys || !nodeKeys.privateKey) return "";
+    var sig = await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, nodeKeys.privateKey, new TextEncoder().encode(txt));
+    return b64UrlEncode(new Uint8Array(sig));
+  }
+
+  async function verifyTextSig(pubB64, sigB64, txt) {
+    if (!pubB64 || !sigB64 || !crypto || !crypto.subtle) return false;
+    try {
+      var pub = await crypto.subtle.importKey("raw", b64UrlDecode(pubB64), { name: "ECDSA", namedCurve: "P-256" }, false, ["verify"]);
+      return await crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, pub, b64UrlDecode(sigB64), new TextEncoder().encode(txt));
+    } catch (e) { return false; }
+  }
+
+  // =========================================================================
+  // 5. LOGGING, MULTI-TAB WORKSPACE, LINE NUMBERS & FIND/REPLACE
+  // =========================================================================
+  var tabs = [];
+  var activeTabId = null;
+  var evidenceFiles = [];
+  var showLineNumbers = safeGet("edito_lines", "0") === "1";
+  var liveSyncEnabled = false;
+  var hashTimer = null;
+
+  function logEvent(msg) {
+    var box = document.getElementById("event-log");
+    if (!box) return;
+    var row = document.createElement("div");
+    row.textContent = "[" + fmtUtcMs(trueNowMs()) + "] " + msg;
+    box.appendChild(row);
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function escHtml(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c];
+    });
+  }
+
+  function getActiveTab() {
+    return tabs.find(function (tb) { return tb.id === activeTabId; }) || null;
+  }
+
+  function createTab(opts) {
+    opts = opts || {};
+    if (opts.singletonType) {
+      var existing = tabs.find(function (tb) { return tb.type === opts.singletonType; });
+      if (existing) { switchTab(existing.id); return existing; }
+    }
+    var id = "tab_" + Math.random().toString(36).slice(2, 8);
+    var tab = {
+      id: id,
+      title: opts.title || ("note-" + (tabs.length + 1) + ".txt"),
+      type: opts.type || "editor", // "editor" | "p2p" | "sheet" | "post"
+      content: opts.content || "",
+      undoStack: [],
+      redoStack: []
+    };
+    tabs.push(tab);
+    switchTab(id);
+    return tab;
+  }
+
+  function closeTab(id) {
+    if (tabs.length <= 1) return;
+    var idx = tabs.findIndex(function (tb) { return tb.id === id; });
+    if (idx < 0) return;
+    tabs.splice(idx, 1);
+    if (activeTabId === id) {
+      var next = tabs[Math.max(0, idx - 1)];
+      switchTab(next.id);
+    } else {
+      renderTabStrip();
+    }
+    saveWorkspace();
+  }
+
+  function switchTab(id) {
+    var cur = getActiveTab();
+    var ta = document.getElementById("editor-textarea");
+    if (cur && cur.type === "editor" && ta) cur.content = ta.value;
+
+    activeTabId = id;
+    var next = getActiveTab();
+    if (!next) return;
+
+    var edView = document.getElementById("editor-view");
+    var findBar = document.getElementById("find-bar");
+    var p2pView = document.getElementById("p2p-view");
+    var sheetView = document.getElementById("sheet-view");
+    var postView = document.getElementById("post-view");
+
+    edView.style.display = next.type === "editor" ? "flex" : "none";
+    findBar.style.display = next.type === "editor" ? "flex" : "none";
+    p2pView.classList.toggle("active", next.type === "p2p");
+    sheetView.classList.toggle("active", next.type === "sheet");
+    postView.classList.toggle("active", next.type === "post");
+
+    if (next.type === "editor" && ta) {
+      ta.value = next.content;
+      updateLineGutter();
+    }
+    renderTabStrip();
+    scheduleHashUpdate();
+    saveWorkspace();
+  }
+
+  function renderTabStrip() {
+    var strip = document.getElementById("tab-strip");
+    strip.innerHTML = "";
+    tabs.forEach(function (tb) {
+      var div = document.createElement("div");
+      div.className = "tab-item" + (tb.id === activeTabId ? " active" : "");
+      var label = document.createElement("span");
+      label.textContent = tb.title;
+      label.onclick = function () {
+        if (tb.id === activeTabId && tb.type === "editor") {
+          var nn = prompt("Rename tab:", tb.title);
+          if (nn && nn.trim()) { tb.title = nn.trim(); renderTabStrip(); saveWorkspace(); }
+        } else {
+          switchTab(tb.id);
+        }
+      };
+      div.appendChild(label);
+
+      if (tabs.length > 1) {
+        var x = document.createElement("span");
+        x.className = "tab-close";
+        x.textContent = "×";
+        x.onclick = function (e) { e.stopPropagation(); closeTab(tb.id); };
+        div.appendChild(x);
+      }
+      strip.appendChild(div);
+    });
+  }
+
+  function updateLineGutter() {
+    var gutter = document.getElementById("line-gutter");
+    var ta = document.getElementById("editor-textarea");
+    if (!gutter || !ta) return;
+    gutter.classList.toggle("on", showLineNumbers);
+    if (!showLineNumbers) return;
+    var count = ta.value.split("\n").length;
+    var nums = [];
+    for (var i = 1; i <= count; i++) nums.push(i);
+    gutter.textContent = nums.join("\n");
+    gutter.scrollTop = ta.scrollTop;
+  }
+
+  function scheduleHashUpdate() {
+    clearTimeout(hashTimer);
+    hashTimer = setTimeout(async function () {
+      var tb = getActiveTab();
+      var payload = tb ? (tb.type === "editor" ? document.getElementById("editor-textarea").value : JSON.stringify(tb)) : "";
+      var h = await sha256Str(payload);
+      var el = document.getElementById("tele-hash");
+      if (el) el.textContent = "SHA256:" + h.slice(0, 8) + "...";
+      if (liveSyncEnabled && tb && tb.type === "editor") {
+        broadcastMesh({ type: "tab_sync", title: tb.title, content: payload });
+      }
+    }, 180);
+  }
+
+  function saveWorkspace() {
+    var serialTabs = tabs.map(function (tb) {
+      return { id: tb.id, title: tb.title, type: tb.type, content: tb.content };
+    });
+    safeSet("edito_v06_tabs", JSON.stringify(serialTabs));
+    safeSet("edito_v06_active", activeTabId || "");
+  }
+
+  // Find & Replace Actions
+  function findNext() {
+    var ta = document.getElementById("editor-textarea");
+    var q = document.getElementById("find-input").value;
+    var st = document.getElementById("find-status");
+    if (!q || !ta) return;
+    var text = ta.value;
+    var start = ta.selectionEnd || 0;
+    var idx = text.indexOf(q, start);
+    if (idx < 0 && start > 0) idx = text.indexOf(q, 0);
+    if (idx >= 0) {
+      ta.focus();
+      ta.setSelectionRange(idx, idx + q.length);
+      st.textContent = "Match @ " + idx;
+    } else {
+      st.textContent = "0 matches";
+    }
+  }
+
+  function replaceOne() {
+    var ta = document.getElementById("editor-textarea");
+    var q = document.getElementById("find-input").value;
+    var r = document.getElementById("replace-input").value;
+    if (!q || !ta) return;
+    var sel = ta.value.slice(ta.selectionStart, ta.selectionEnd);
+    if (sel === q) {
+      var before = ta.value.slice(0, ta.selectionStart);
+      var after = ta.value.slice(ta.selectionEnd);
+      ta.value = before + r + after;
+      ta.setSelectionRange(before.length + r.length, before.length + r.length);
+      var tb = getActiveTab();
+      if (tb) tb.content = ta.value;
+      updateLineGutter();
+      scheduleHashUpdate();
+    }
+    findNext();
+  }
+
+  function replaceAll() {
+    var ta = document.getElementById("editor-textarea");
+    var q = document.getElementById("find-input").value;
+    var r = document.getElementById("replace-input").value;
+    var st = document.getElementById("find-status");
+    if (!q || !ta) return;
+    var parts = ta.value.split(q);
+    var count = parts.length - 1;
+    if (count > 0) {
+      var tb = getActiveTab();
+      if (tb) tb.undoStack.push(ta.value);
+      ta.value = parts.join(r);
+      if (tb) tb.content = ta.value;
+      updateLineGutter();
+      scheduleHashUpdate();
+    }
+    st.textContent = count + " replaced";
+  }
+
+  // =========================================================================
+  // 6. CRC-32 & DEFLATE ZIP ENGINE (FULL see-0.0.29 ARCHIVAL COMPATIBILITY)
+  // =========================================================================
+  var crcTable = null;
+  function crc32(data) {
+    if (!crcTable) {
+      crcTable = new Uint32Array(256);
+      for (var n = 0; n < 256; n++) {
+        var c = n;
+        for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+        crcTable[n] = c >>> 0;
+      }
+    }
+    var crc = 0xFFFFFFFF;
+    for (var i = 0; i < data.length; i++) crc = crcTable[(crc ^ data[i]) & 255] ^ (crc >>> 8);
+    return (crc ^ 0xFFFFFFFF) >>> 0;
+  }
+  function u16(n) { return Uint8Array.of(n & 255, (n >>> 8) & 255); }
+  function u32(n) { return Uint8Array.of(n & 255, (n >>> 8) & 255, (n >>> 16) & 255, (n >>> 24) & 255); }
+  function catBytes(arrs) {
+    var total = arrs.reduce(function (a, b) { return a + b.length; }, 0);
+    var out = new Uint8Array(total);
+    var off = 0;
+    arrs.forEach(function (a) { out.set(a, off); off += a.length; });
+    return out;
+  }
+
+  function makeZip(files) {
+    var locals = [], centrals = [], off = 0;
+    var now = new Date(trueNowMs());
+    var dosT = ((now.getHours() & 0x1f) << 11) | ((now.getMinutes() & 0x3f) << 5) | ((now.getSeconds() >> 1) & 0x1f);
+    var dosD = (((Math.max(1980, now.getFullYear()) - 1980) & 0x7f) << 9) | (((now.getMonth() + 1) & 0x0f) << 5) | (now.getDate() & 0x1f);
+
+    files.forEach(function (f) {
+      var nb = new TextEncoder().encode(f.name);
+      var crc = crc32(f.data);
+      var loc = catBytes([u32(0x04034b50), u16(20), u16(0), u16(0), u16(dosT), u16(dosD), u32(crc), u32(f.data.length), u32(f.data.length), u16(nb.length), u16(0), nb, f.data]);
+      locals.push(loc);
+      centrals.push(catBytes([u32(0x02014b50), u16(20), u16(20), u16(0), u16(0), u16(dosT), u16(dosD), u32(crc), u32(f.data.length), u32(f.data.length), u16(nb.length), u16(0), u16(0), u16(0), u16(0), u32(0), u32(off), nb]));
+      off += loc.length;
+    });
+    var cen = catBytes(centrals);
+    var end = catBytes([u32(0x06054b50), u16(0), u16(0), u16(files.length), u16(files.length), u32(cen.length), u32(off), u16(0)]);
+    return catBytes(locals.concat([cen, end]));
+  }
+
+  async function deflateRaw(u8) {
+    if (typeof CompressionStream !== "function") return u8;
+    var cs = new CompressionStream("deflate-raw");
+    var w = cs.writable.getWriter();
+    await w.write(u8);
+    await w.close();
+    return new Uint8Array(await new Response(cs.readable).arrayBuffer());
+  }
+
+  async function inflateRaw(u8) {
+    if (typeof DecompressionStream !== "function") throw new Error("DecompressionStream unsupported");
+    var ds = new DecompressionStream("deflate-raw");
+    var w = ds.writable.getWriter();
+    await w.write(u8);
+    await w.close();
+    return new Uint8Array(await new Response(ds.readable).arrayBuffer());
+  }
+
+  async function loadZip(u8) {
+    var e = -1;
+    for (var i = u8.length - 22; i >= Math.max(0, u8.length - 65557); i--) {
+      if (u8[i] === 0x50 && u8[i + 1] === 0x4B && u8[i + 2] === 0x05 && u8[i + 3] === 0x06) { e = i; break; }
+    }
+    if (e < 0) throw new Error("Invalid ZIP");
+    var dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+    var count = dv.getUint16(e + 10, true);
+    var off = dv.getUint32(e + 16, true);
+    var entries = [];
+    for (var n = 0; n < count; n++) {
+      if (off + 46 > u8.length || dv.getUint32(off, true) !== 0x02014b50) break;
+      var method = dv.getUint16(off + 10, true);
+      var cSize = dv.getUint32(off + 20, true);
+      var nLen = dv.getUint16(off + 28, true);
+      var exLen = dv.getUint16(off + 30, true);
+      var cmLen = dv.getUint16(off + 32, true);
+      var lOff = dv.getUint32(off + 42, true);
+      var name = new TextDecoder().decode(u8.subarray(off + 46, off + 46 + nLen));
+      var lnLen = dv.getUint16(lOff + 26, true);
+      var lexLen = dv.getUint16(lOff + 28, true);
+      var start = lOff + 30 + lnLen + lexLen;
+      var data = u8.slice(start, start + cSize);
+      if (method === 8) data = await inflateRaw(data);
+      entries.push({ name: name, data: data });
+      off += 46 + nLen + exLen + cmLen;
+    }
+    return entries;
+  }
+
+  async function mintArchive(customTitle, customBody) {
+    var tb = getActiveTab();
+    var title = customTitle || (tb ? tb.title : "edito-archive");
+    var bodyText = customBody !== undefined ? customBody : (tb && tb.type === "editor" ? document.getElementById("editor-textarea").value : JSON.stringify(sheetRows, null, 2));
+    var prev = safeGet("see_prev", "GENESIS");
+    var ts = trueNowMs();
+    var chainStr = title + "|" + ts + "|" + bodyText + "|" + prev + "|" + curGps + "|" + VER;
+    var hash = await sha256Str(chainStr);
+    var sig = await signText(hash);
+
+    var manifest = {
+      ver: VER,
+      title: title,
+      ts: ts,
+      utc: fmtUtcMs(ts),
+      gps: curGps,
+      hdg: curHeading !== null ? (curHeading.toFixed(1) + " deg " + curCardinal) : "",
+      hash: hash,
+      prev: prev,
+      chainStr: chainStr,
+      nodePub: nodePubB64,
+      sig: sig,
+      files: evidenceFiles.map(function (f) { return { name: f.name, sha: f.sha, size: f.size }; })
+    };
+
+    var reportHtml = "<!doctype html><html><head><meta charset='utf-8'><title>" + escHtml(title) +
+      "</title><style>body{font-family:system-ui,sans-serif;max-width:760px;margin:20px auto;padding:0 12px;line-height:1.5}pre{background:#f4f6f9;padding:12px;border-radius:6px;white-space:pre-wrap;word-break:break-word}</style></head><body>" +
+      "<h2>" + escHtml(title) + "</h2><p><b>Version:</b> " + VER + " | <b>UTC:</b> " + fmtUtcMs(ts) + "<br><b>SHA-256:</b> <code>" + hash + "</code><br><b>Prev:</b> <code>" + prev + "</code></p><pre>" + escHtml(bodyText) + "</pre><hr><small>M0=0 · k1m=0 · AGPL-3.0</small></body></html>";
+
+    var zipEntries = [
+      { name: "index.html", data: new TextEncoder().encode(reportHtml) },
+      { name: "manifest.json", data: new TextEncoder().encode(JSON.stringify(manifest, null, 2)) },
+      { name: "SEIGNIORAGE.txt", data: new TextEncoder().encode("k1m=0\nM0=0\nPEG=1_SOLAR_DAY_86400S\nAGPL-3.0\n") }
+    ];
+    evidenceFiles.forEach(function (ef) { zipEntries.push({ name: "evidence/" + ef.name, data: ef.data }); });
+
+    var blob = new Blob([makeZip(zipEntries)], { type: "application/zip" });
+    var fileName = "SEE-" + hash.slice(0, 4).toUpperCase() + "-" + ts + ".zip";
+    var fileObj = new File([blob], fileName, { type: "application/zip" });
+
+    safeSet("see_prev", hash);
+    safeSet("see_last_hash", hash);
+
+    try {
+      if (navigator.canShare && navigator.canShare({ files: [fileObj] })) {
+        await navigator.share({ files: [fileObj], title: fileName });
+      } else {
+        throw new Error("fallback");
+      }
+    } catch (e) {
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+    logEvent("Minted " + fileName + " (" + hash.slice(0, 12) + "...)");
+  }
+
+  async function handleIncomingFiles(fileList) {
+    for (var i = 0; i < fileList.length; i++) {
+      var f = fileList[i];
+      var raw = new Uint8Array(await f.arrayBuffer());
+      if (/\.zip$/i.test(f.name)) {
+        try {
+          var entries = await loadZip(raw);
+          var manEntry = entries.find(function (en) { return /(^|\/)manifest\.json$/i.test(en.name); });
+          if (manEntry) {
+            var man = JSON.parse(new TextDecoder().decode(manEntry.data));
+            var check = await sha256Str(man.chainStr || "");
+            logEvent(check === man.hash ? "ZIP SEAL VERIFIED: " + man.hash.slice(0, 12) : "ZIP HASH MISMATCH");
+            createTab({ title: man.title || f.name, content: JSON.stringify(man, null, 2) });
+          } else {
+            logEvent("Opened ZIP (" + entries.length + " files)");
+          }
+        } catch (err) {
+          logEvent("ZIP error: " + err.message);
+        }
+        continue;
+      }
+      if (/^text\/|\.(txt|md|html|htm|js|json|csv|css|py|sh)$/i.test(f.type + f.name)) {
+        var txt = new TextDecoder().decode(raw);
+        createTab({ title: f.name, content: txt });
+        logEvent("Opened text file: " + f.name);
+      } else {
+        var sha = await sha256Bytes(raw);
+        var url = URL.createObjectURL(f);
+        var rec = { name: f.name, data: raw, size: raw.length, sha: sha, url: url, type: f.type };
+        evidenceFiles.push(rec);
+        renderMediaStrip();
+        logEvent("Attached media: " + f.name + " [" + sha.slice(0, 10) + "]");
+      }
+    }
+  }
+
+  function renderMediaStrip() {
+    var strip = document.getElementById("media-strip");
+    strip.innerHTML = "";
+    strip.classList.toggle("on", evidenceFiles.length > 0);
+    evidenceFiles.forEach(function (ef, idx) {
+      var card = document.createElement("div");
+      card.className = "media-card";
+      if (/^image\//.test(ef.type)) {
+        var img = document.createElement("img");
+        img.src = ef.url;
+        card.appendChild(img);
+      } else if (/^video\//.test(ef.type)) {
+        var vid = document.createElement("video");
+        vid.src = ef.url;
+        vid.controls = true;
+        card.appendChild(vid);
+      }
+      var cap = document.createElement("div");
+      cap.textContent = ef.name + " (" + Math.round(ef.size / 1024) + "KB)";
+      card.appendChild(cap);
+      var del = document.createElement("span");
+      del.className = "media-del";
+      del.textContent = "×";
+      del.onclick = function () {
+        URL.revokeObjectURL(ef.url);
+        evidenceFiles.splice(idx, 1);
+        renderMediaStrip();
+      };
+      card.appendChild(del);
+      strip.appendChild(card);
+    });
+  }
+
+  // =========================================================================
+  // 7. P2P MESH (STUN + LAN + IRC CHANNELS + p2p2p MULTI-ROUTER RELAY + MEH)
+  // =========================================================================
+  var peers = new Map();
+  var seenMsgIds = new Set();
+  var activeOfferPc = null;
+  var activeOfferId = null;
+  var currentRoom = "#lobby";
+
+  function updateMeshCounter() {
+    var open = 0;
+    peers.forEach(function (p) { if (p.dc && p.dc.readyState === "open") open++; });
+    var el = document.getElementById("tele-mesh");
+    if (el) el.textContent = "MESH: " + open + " (" + currentRoom + ")";
+  }
+
+  function appendP2pFeed(text, cls) {
+    var feed = document.getElementById("p2p-feed");
+    if (!feed) return;
+    var row = document.createElement("div");
+    row.className = "chat-line " + (cls || "");
+    row.textContent = "[" + fmtUtcMs(trueNowMs()) + "] " + text;
+    feed.appendChild(row);
+    feed.scrollTop = feed.scrollHeight;
+  }
+
+  async function broadcastMesh(payload, targetRoom) {
+    var room = targetRoom || currentRoom;
+    var envelope = {
+      id: await sha256Str(JSON.stringify(payload) + "|" + trueNowMs() + "|" + Math.random()),
+      room: room,
+      hops: 0,
+      from: (nodePubB64 || "node").slice(0, 8),
+      payload: payload
+    };
+    seenMsgIds.add(envelope.id);
+    var raw = JSON.stringify(envelope);
+    var sent = 0;
+    peers.forEach(function (p) {
+      if (p.dc && p.dc.readyState === "open") {
+        p.dc.send(raw);
+        sent++;
+      }
+    });
+    return sent;
+  }
+
+  function handleMeshPacket(peerId, rawStr) {
+    var env;
+    try { env = JSON.parse(rawStr); } catch (e) { appendP2pFeed("[" + peerId + "] " + rawStr); return; }
+    if (!env || !env.id || !env.payload) return;
+    if (seenMsgIds.has(env.id)) return;
+    seenMsgIds.add(env.id);
+
+    // Multi-router p2p2p relay forwarding (max 6 hops, deduplicated by SHA-256 id)
+    var relayOn = document.getElementById("chk-p2p2p") && document.getElementById("chk-p2p2p").checked;
+    if (relayOn && (env.hops || 0) < 6) {
+      env.hops = (env.hops || 0) + 1;
+      var fwd = JSON.stringify(env);
+      peers.forEach(function (other, oid) {
+        if (oid !== peerId && other.dc && other.dc.readyState === "open") {
+          other.dc.send(fwd);
+        }
+      });
+    }
+
+    var p = env.payload;
+    var msgRoom = env.room || "#lobby";
+    if (p.type === "chat") {
+      if (msgRoom === currentRoom || msgRoom === "#lobby") {
+        var prefix = msgRoom !== "#lobby" ? "[" + msgRoom + "] " : "";
+        appendP2pFeed(prefix + "<" + (env.from || peerId) + "> " + p.text, msgRoom !== "#lobby" ? "priv" : "");
+      }
+    } else if (p.type === "tab_merge" && Array.isArray(p.tabs)) {
+      appendP2pFeed("Peer <" + env.from + "> merged " + p.tabs.length + " tab(s) into workspace.", "sys");
+      p.tabs.forEach(function (rt) {
+        if (rt.type === "editor") {
+          createTab({ title: "[P2P] " + rt.title, content: rt.content || "" });
+        }
+      });
+    } else if (p.type === "tab_sync" && liveSyncEnabled) {
+      var cur = getActiveTab();
+      if (cur && cur.type === "editor") {
+        cur.content = p.content || "";
+        document.getElementById("editor-textarea").value = cur.content;
+        updateLineGutter();
+      }
+    } else if (p.type === "tx_proposal" && p.tx) {
+      appendP2pFeed("Incoming Solar Day proposal: " + p.tx.amount + " SD (" + p.tx.memo + ")", "tx");
+      renderIncomingTx(p.tx);
+    } else if (p.type === "tx_cosigned" && p.tx) {
+      appendP2pFeed("Co-signed Solar Day receipt settled: " + p.tx.amount + " SD!", "tx");
+    }
+  }
+
+  function wireDataChannel(peerId, dc) {
+    dc.onopen = function () {
+      appendP2pFeed("Connected to peer [" + peerId + "] in " + currentRoom, "sys");
+      logEvent("Peer [" + peerId + "] DataChannel OPEN");
+      updateMeshCounter();
+    };
+    dc.onmessage = function (ev) { handleMeshPacket(peerId, String(ev.data || "")); };
+    dc.onclose = function () {
+      peers.delete(peerId);
+      appendP2pFeed("Peer [" + peerId + "] disconnected", "sys");
+      updateMeshCounter();
+    };
+  }
+
+  function createPeerConn(peerId) {
+    var pc = new RTCPeerConnection({ iceServers: ICE_SERVERS });
+    var entry = { pc: pc, dc: null };
+    peers.set(peerId, entry);
+    pc.oniceconnectionstatechange = function () {
+      logEvent("Peer [" + peerId + "] ICE: " + pc.iceConnectionState);
+      if (pc.iceConnectionState === "failed" || pc.iceConnectionState === "closed") {
+        peers.delete(peerId);
+        updateMeshCounter();
+      }
+    };
+    return entry;
+  }
+
+  function waitIce(pc) {
+    return new Promise(function (resolve) {
+      var hasHost = false, hasSrflx = false, hasMdns = false;
+      pc.onicecandidate = function (ev) {
+        if (ev.candidate && ev.candidate.candidate) {
+          var c = ev.candidate.candidate;
+          if (c.indexOf("typ host") >= 0) hasHost = true;
+          if (c.indexOf("typ srflx") >= 0) hasSrflx = true;
+          if (c.indexOf(".local") >= 0) hasMdns = true;
+        }
+      };
+      function done() {
+        logEvent("ICE candidates -> host:" + hasHost + ", STUN(srflx):" + hasSrflx + ", mDNS:" + hasMdns);
+        if (!hasSrflx && hasMdns) appendP2pFeed("Tip: .local mDNS detected. Tap '1. Unlock LAN IP' for offline router/hotspot.", "sys");
+        resolve();
+      }
+      if (pc.iceGatheringState === "complete") return done();
+      var timer = setTimeout(done, 3200);
+      pc.addEventListener("icegatheringstatechange", function () {
+        if (pc.iceGatheringState === "complete") { clearTimeout(timer); done(); }
+      });
+    });
+  }
+
+  async function unlockLanIp() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      appendP2pFeed("getUserMedia unavailable in this context.", "sys");
+      return;
+    }
+    try {
+      var s = await navigator.mediaDevices.getUserMedia({ audio: true });
+      s.getTracks().forEach(function (tr) { tr.stop(); });
+      appendP2pFeed("LAN IP unlocked (mDNS obfuscation lifted).", "sys");
+      logEvent("LAN IP unlocked");
+    } catch (e) {
+      appendP2pFeed("LAN IP unlock note: " + e.message, "sys");
+    }
+  }
+
+  async function encodeSignalLink(kind, sdp) {
+    var raw = new TextEncoder().encode(JSON.stringify({ t: kind, sdp: sdp }));
+    var zipped = await deflateRaw(raw);
+    return location.href.split("#")[0] + "#" + kind + "=" + b64UrlEncode(zipped);
+  }
+
+  async function decodeSignalInput(str) {
+    var clean = String(str || "").trim();
+    var m = /#(offer|answer)=([A-Za-z0-9\-_]+)/.exec(clean);
+    if (m) {
+      var raw = b64UrlDecode(m[2]);
+      try { return JSON.parse(new TextDecoder().decode(await inflateRaw(raw))); }
+      catch (e) { return JSON.parse(new TextDecoder().decode(raw)); }
+    }
+    return { sdp: clean };
+  }
+
+  async function createOffer() {
+    var pid = "p" + Math.random().toString(36).slice(2, 6);
+    var entry = createPeerConn(pid);
+    entry.dc = entry.pc.createDataChannel("edito-mesh");
+    wireDataChannel(pid, entry.dc);
+    var offer = await entry.pc.createOffer();
+    await entry.pc.setLocalDescription(offer);
+    await waitIce(entry.pc);
+    activeOfferPc = entry.pc;
+    activeOfferId = pid;
+    var link = await encodeSignalLink("offer", entry.pc.localDescription.sdp);
+    document.getElementById("p2p-signal-out").value = link;
+    appendP2pFeed("Offer ready (" + link.length + " chars). Share QR or link with peer.", "sys");
+  }
+
+  async function joinOffer() {
+    var rawIn = document.getElementById("p2p-signal-in").value;
+    if (!rawIn.trim()) { appendP2pFeed("Paste peer Offer link first.", "sys"); return; }
+    var parsed = await decodeSignalInput(rawIn);
+    var pid = "p" + Math.random().toString(36).slice(2, 6);
+    var entry = createPeerConn(pid);
+    entry.pc.ondatachannel = function (ev) { entry.dc = ev.channel; wireDataChannel(pid, entry.dc); };
+    await entry.pc.setRemoteDescription({ type: "offer", sdp: parsed.sdp });
+    var ans = await entry.pc.createAnswer();
+    await entry.pc.setLocalDescription(ans);
+    await waitIce(entry.pc);
+    var link = await encodeSignalLink("answer", entry.pc.localDescription.sdp);
+    document.getElementById("p2p-signal-out").value = link;
+    appendP2pFeed("Answer ready (" + link.length + " chars). Send back to host.", "sys");
+  }
+
+  async function acceptAnswer() {
+    var rawIn = document.getElementById("p2p-signal-in").value;
+    if (!activeOfferPc || !rawIn.trim()) { appendP2pFeed("Create an Offer first, then paste Answer.", "sys"); return; }
+    var parsed = await decodeSignalInput(rawIn);
+    await activeOfferPc.setRemoteDescription({ type: "answer", sdp: parsed.sdp });
+    appendP2pFeed("Answer accepted for [" + activeOfferId + "] — linking...", "sys");
+    activeOfferPc = null;
+  }
+
+  // MEH: Loopback Dual-Peer Emulator for Single-Device Testing
+  async function simulateMehLoopback() {
+    var pcA = new RTCPeerConnection({ iceServers: [] });
+    var pcB = new RTCPeerConnection({ iceServers: [] });
+    var dcA = pcA.createDataChannel("meh-loop");
+    pcB.ondatachannel = function (ev) {
+      wireDataChannel("MEH-B", ev.channel);
+    };
+    wireDataChannel("MEH-A", dcA);
+    peers.set("MEH-A", { pc: pcA, dc: dcA });
+    peers.set("MEH-B", { pc: pcB, dc: null });
+
+    pcA.onicecandidate = function (e) { if (e.candidate) pcB.addIceCandidate(e.candidate); };
+    pcB.onicecandidate = function (e) { if (e.candidate) pcA.addIceCandidate(e.candidate); };
+
+    var off = await pcA.createOffer();
+    await pcA.setLocalDescription(off);
+    await pcB.setRemoteDescription(off);
+    var ans = await pcB.createAnswer();
+    await pcB.setLocalDescription(ans);
+    await pcA.setRemoteDescription(ans);
+    appendP2pFeed("MEH Loopback Hub active — local multi-peer routing & p2p2p ready.", "sys");
+  }
+
+  function renderIncomingTx(tx) {
+    var box = document.getElementById("incoming-tx-area");
+    box.innerHTML = "";
+    var card = document.createElement("div");
+    card.className = "card";
+    card.style.borderColor = "var(--ok)";
+    card.innerHTML = "<b>" + escHtml(t("incomingTx")) + "</b><br>Amount: <b>" + escHtml(tx.amount) + " Solar Days</b> (" + escHtml(tx.memo) + ")<br>";
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "btn ok";
+    btn.style.marginTop = "6px";
+    btn.textContent = t("cosignBtn");
+    btn.onclick = async function () {
+      var core = JSON.stringify({ amount: tx.amount, memo: tx.memo, ts: tx.ts, from: tx.from_pub });
+      await verifyTextSig(tx.from_pub, tx.sig_a, core);
+      tx.to_pub = nodePubB64;
+      tx.sig_b = await signText(core + "|" + tx.sig_a + "|" + tx.to_pub);
+      await broadcastMesh({ type: "tx_cosigned", tx: tx });
+      appendP2pFeed("Co-signed +" + tx.amount + " Solar Days: " + tx.memo, "tx");
+      box.innerHTML = "";
+    };
+    card.appendChild(btn);
+    box.appendChild(card);
+  }
+
+  async function sendP2pChat() {
+    var inp = document.getElementById("p2p-chat-input");
+    var txt = inp.value.trim();
+    if (!txt) return;
+    inp.value = "";
+
+    // IRC-style /join #room command
+    var joinM = /^\/join\s+(#[a-zA-Z0-9_\-]+)$/i.exec(txt);
+    if (joinM) {
+      currentRoom = joinM[1].toLowerCase();
+      document.getElementById("p2p-room-input").value = currentRoom;
+      updateMeshCounter();
+      appendP2pFeed("Switched active channel to " + currentRoom, "sys");
+      return;
+    }
+
+    // Solar Day PAY proposal inside P2P chat
+    var payM = /^PAY\s+([0-9]+(?:\.[0-9]+)?)\s*(.*)$/i.exec(txt);
+    if (payM) {
+      var amt = parseFloat(payM[1]);
+      var memo = payM[2] || "Solar Day exchange";
+      var ts = trueNowMs();
+      var core = JSON.stringify({ amount: amt, memo: memo, ts: ts, from: nodePubB64 });
+      var tx = { amount: amt, memo: memo, ts: ts, from_pub: nodePubB64, sig_a: await signText(core), to_pub: null, sig_b: null };
+      await broadcastMesh({ type: "tx_proposal", tx: tx });
+      appendP2pFeed("Proposed " + amt + " Solar Days (" + memo + ")", "tx");
+      return;
+    }
+
+    var n = await broadcastMesh({ type: "chat", text: txt }, currentRoom);
+    appendP2pFeed("[" + currentRoom + "] <me> " + txt + (n === 0 ? " (local)" : ""), currentRoom !== "#lobby" ? "priv" : "");
+  }
+
+  // =========================================================================
+  // 8. PURE-JS QR GENERATOR & CAMERA SCANNER
+  // =========================================================================
+  var QRGen = (function () {
+    var EXP = new Uint8Array(512), LOG = new Uint8Array(256), x = 1;
+    for (var i = 0; i < 255; i++) { EXP[i] = x; LOG[x] = i; x <<= 1; if (x & 0x100) x ^= 0x11d; }
+    for (var j = 255; j < 512; j++) EXP[j] = EXP[j - 255];
+    function gfMul(a, b) { return (a === 0 || b === 0) ? 0 : EXP[LOG[a] + LOG[b]]; }
+    function rsEncode(data, ecLen) {
+      var poly = [1];
+      for (var i = 0; i < ecLen; i++) {
+        var next = new Array(poly.length + 1).fill(0);
+        for (var j = 0; j < poly.length; j++) { next[j] ^= poly[j]; next[j + 1] ^= gfMul(poly[j], EXP[i]); }
+        poly = next;
+      }
+      var res = data.concat(new Array(ecLen).fill(0));
+      for (var i = 0; i < data.length; i++) {
+        var c = res[i];
+        if (c) for (var j = 0; j < poly.length; j++) res[i + j] ^= gfMul(poly[j], c);
+      }
+      return res.slice(data.length);
+    }
+    var VERS = [
+      [1, 19, 7, 1], [2, 34, 10, 1], [3, 55, 15, 1], [4, 80, 20, 1],
+      [5, 108, 26, 1], [6, 136, 18, 2], [7, 156, 20, 2], [8, 194, 24, 2],
+      [9, 232, 30, 2], [10, 274, 18, 4], [11, 324, 20, 4], [12, 370, 24, 4],
+      [13, 428, 26, 4], [14, 461, 30, 4], [15, 523, 22, 6], [16, 589, 24, 6],
+      [17, 647, 28, 6], [18, 721, 30, 6], [19, 795, 28, 7], [20, 861, 28, 8]
+    ];
+    function draw(canvas, text) {
+      var bytes = new TextEncoder().encode(text);
+      var spec = VERS.find(function (v) { return bytes.length + (v[0] >= 10 ? 3 : 2) <= v[1]; });
+      if (!spec) throw new Error("Token too large for QR (" + bytes.length + "B); use Share Link or Copy");
+      var ver = spec[0], cap = spec[1], ec = spec[2], blks = spec[3], size = ver * 4 + 17;
+      var bits = [];
+      function push(val, len) { for (var b = len - 1; b >= 0; b--) bits.push((val >>> b) & 1); }
+      push(4, 4); push(bytes.length, ver >= 10 ? 16 : 8);
+      bytes.forEach(function (b) { push(b, 8); });
+      push(0, Math.min(4, cap * 8 - bits.length));
+      while (bits.length % 8) bits.push(0);
+      var cw = [];
+      for (var i = 0; i < bits.length; i += 8) {
+        var v = 0; for (var b = 0; b < 8; b++) v = (v << 1) | bits[i + b]; cw.push(v);
+      }
+      var pIdx = 0; while (cw.length < cap) cw.push([0xec, 0x11][pIdx++ % 2]);
+      var sLen = Math.floor(cap / blks), lBlks = cap % blks, dBlks = [], eBlks = [], ptr = 0;
+      for (var b = 0; b < blks; b++) {
+        var len = sLen + (b >= blks - lBlks ? 1 : 0);
+        var blk = cw.slice(ptr, ptr + len); ptr += len;
+        dBlks.push(blk); eBlks.push(rsEncode(blk, ec));
+      }
+      var stream = [];
+      for (var i = 0; i < sLen + 1; i++) for (var b = 0; b < blks; b++) if (i < dBlks[b].length) stream.push(dBlks[b][i]);
+      for (var i = 0; i < ec; i++) for (var b = 0; b < blks; b++) stream.push(eBlks[b][i]);
+
+      var mod = Array.from({ length: size }, function () { return new Int8Array(size); });
+      var res = Array.from({ length: size }, function () { return new Uint8Array(size); });
+      function setF(r, c, d) { if (r >= 0 && r < size && c >= 0 && c < size) { mod[r][c] = d ? 1 : -1; res[r][c] = 1; } }
+      function finder(r0, c0) {
+        for (var r = -1; r <= 7; r++) for (var c = -1; c <= 7; c++) {
+          var inB = r >= 0 && r <= 6 && c >= 0 && c <= 6;
+          setF(r0 + r, c0 + c, inB && (r === 0 || r === 6 || c === 0 || c === 6 || (r >= 2 && r <= 4 && c >= 2 && c <= 4)));
+        }
+      }
+      finder(0, 0); finder(0, size - 7); finder(size - 7, 0);
+      for (var i = 8; i < size - 8; i++) { setF(6, i, i % 2 === 0); setF(i, 6, i % 2 === 0); }
+      for (var i = 0; i < 9; i++) if (i !== 6) { setF(8, i, false); setF(i, 8, false); }
+      for (var i = 0; i < 8; i++) { setF(8, size - 1 - i, false); setF(size - 1 - i, 8, false); }
+      setF(size - 8, 8, true);
+
+      var bIdx = 0, tBits = stream.length * 8, up = true;
+      for (var right = size - 1; right >= 1; right -= 2) {
+        if (right === 6) right = 5;
+        for (var sr = 0; sr < size; sr++) {
+          var r = up ? (size - 1 - sr) : sr;
+          for (var dx = 0; dx < 2; dx++) {
+            var c = right - dx;
+            if (!res[r][c]) {
+              var bit = bIdx < tBits ? ((stream[bIdx >>> 3] >>> (7 - (bIdx & 7))) & 1) : 0;
+              bIdx++;
+              if ((r + c) % 2 === 0) bit ^= 1;
+              mod[r][c] = bit ? 1 : -1;
+            }
+          }
+        }
+        up = !up;
+      }
+      var fmt = 0x77c4;
+      for (var i = 0; i < 15; i++) {
+        var bv = ((fmt >>> i) & 1) === 1;
+        if (i < 6) mod[i][8] = bv ? 1 : -1;
+        else if (i < 8) mod[i + 1][8] = bv ? 1 : -1;
+        else mod[size - 15 + i][8] = bv ? 1 : -1;
+        if (i < 8) mod[8][size - 1 - i] = bv ? 1 : -1;
+        else if (i < 9) mod[8][15 - i] = bv ? 1 : -1;
+        else mod[8][14 - i] = bv ? 1 : -1;
+      }
+      var scale = Math.max(3, Math.floor(240 / (size + 8)));
+      canvas.width = (size + 8) * scale;
+      canvas.height = (size + 8) * scale;
+      var ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#000";
+      for (var r = 0; r < size; r++) for (var c = 0; c < size; c++) if (mod[r][c] === 1) ctx.fillRect((c + 4) * scale, (r + 4) * scale, scale, scale);
+    }
+    return { draw: draw };
+  })();
+
+  // =========================================================================
+  // 9. SHEET / TRADE TAB WITH SAVEABLE TEMPLATES
+  // =========================================================================
+  var BUILTIN_TEMPLATES = {
+    solar: {
+      nameKey: "tplSolar",
+      rows: [
+        { col1: "Node A", col2: "Field Work", col3: 4, col4: 0.125, notes: "Solar Day parity" },
+        { col1: "Node B", col2: "Materials", col3: 1, col4: 0.50, notes: "Local exchange" }
+      ]
+    },
+    qc: {
+      nameKey: "tplQc",
+      rows: [
+        { col1: "Transformer Bay 1", col2: "Torque & Megger QC", col3: 6, col4: 0.25, notes: "Passed inspection" },
+        { col1: "Conduit Run B", col2: "Grounding Check", col3: 3, col4: 0.20, notes: "Verified" }
+      ]
+    },
+    blank: {
+      nameKey: "tplBlank",
+      rows: [{ col1: "", col2: "", col3: 1, col4: 0, notes: "" }]
+    }
+  };
+
+  var sheetRows = JSON.parse(safeGet("edito_sheet_rows", "null")) || JSON.parse(JSON.stringify(BUILTIN_TEMPLATES.solar.rows));
+
+  function populateTemplateSelect() {
+    var sel = document.getElementById("sheet-template-select");
+    if (!sel) return;
+    sel.innerHTML = "";
+    Object.keys(BUILTIN_TEMPLATES).forEach(function (k) {
+      var opt = document.createElement("option");
+      opt.value = "builtin:" + k;
+      opt.textContent = t(BUILTIN_TEMPLATES[k].nameKey);
+      sel.appendChild(opt);
+    });
+    var custom = JSON.parse(safeGet("edito_custom_templates", "{}"));
+    Object.keys(custom).forEach(function (name) {
+      var opt = document.createElement("option");
+      opt.value = "custom:" + name;
+      opt.textContent = "★ " + name;
+      sel.appendChild(opt);
+    });
+  }
+
+  function renderSheet() {
+    var tbody = document.getElementById("sheet-tbody");
+    if (!tbody) return;
+    var rate = parseFloat(document.getElementById("sheet-mxn-rate").value) || 0;
+    tbody.innerHTML = "";
+    var sumQty = 0, sumSd = 0, sumMxn = 0;
+
+    sheetRows.forEach(function (r, idx) {
+      var qty = parseFloat(r.col3) || 0;
+      var sdRate = parseFloat(r.col4) || 0;
+      var subSd = qty * sdRate;
+      var subMxn = subSd * rate;
+      sumQty += qty;
+      sumSd += subSd;
+      sumMxn += subMxn;
+
+      var tr = document.createElement("tr");
+      tr.innerHTML =
+        '<td><input type="text" value="' + escHtml(r.col1) + '" data-i="' + idx + '" data-f="col1"></td>' +
+        '<td><input type="text" value="' + escHtml(r.col2) + '" data-i="' + idx + '" data-f="col2"></td>' +
+        '<td><input type="number" step="any" value="' + qty + '" data-i="' + idx + '" data-f="col3"></td>' +
+        '<td><input type="number" step="any" value="' + sdRate + '" data-i="' + idx + '" data-f="col4"></td>' +
+        '<td><b>' + subSd.toFixed(4) + '</b></td>' +
+        '<td>$' + subMxn.toFixed(2) + '</td>' +
+        '<td><input type="text" value="' + escHtml(r.notes) + '" data-i="' + idx + '" data-f="notes"></td>' +
+        '<td><button type="button" class="btn" data-del="' + idx + '">×</button></td>';
+      tbody.appendChild(tr);
+    });
+
+    document.getElementById("sheet-totals").textContent =
+      "Totals: " + sumQty.toFixed(2) + " Units | " + sumSd.toFixed(4) + " Solar Days | $" + sumMxn.toFixed(2) + " MXN";
+    safeSet("edito_sheet_rows", JSON.stringify(sheetRows));
+  }
+
+  // =========================================================================
+  // 10. LANGUAGE APPLICATION & EVENT WIRING
+  // =========================================================================
+  function applyLanguage() {
+    document.documentElement.lang = LANG;
+    var map = {
+      "btn-open": "open", "btn-new-tab": "newTab", "btn-save": "save", "btn-save-as": "saveAs",
+      "btn-preview": "preview", "btn-undo": "undo", "btn-redo": "redo", "btn-wrap": "wrap",
+      "btn-clear": "clear", "btn-p2p-tab": "p2p", "btn-trade-tab": "trade", "btn-mint": "mint",
+      "btn-tools": "tools", "btn-find-next": "next", "btn-replace-one": "replace", "btn-replace-all": "all",
+      "p2p-guide-title": "p2pGuideTitle", "p2p-irc-title": "p2pIrcTitle", "p2p-room-label": "roomLabel",
+      "btn-set-room": "setRoom", "btn-merge-tabs": "mergeTabs", "lbl-p2p2p": "p2p2pLabel",
+      "btn-p2p-send": "send", "p2p-handshake-title": "p2pHandshakeTitle",
+      "btn-unlock-lan": "unlockLan", "btn-create-offer": "createOffer", "btn-join-offer": "joinOffer",
+      "btn-accept-answer": "acceptAnswer", "btn-show-qr": "showQr", "btn-scan-qr": "scanQr",
+      "btn-share-signal": "shareLink", "btn-copy-signal": "copyToken", "btn-meh-sim": "mehSim",
+      "btn-close-qr": "hideQr", "scan-status": "scanPrompt", "btn-stop-scan": "stopCam",
+      "sheet-title": "sheetTitle", "btn-load-template": "loadTpl", "btn-save-template": "saveTpl",
+      "btn-add-row": "addRow", "btn-export-csv": "exportCsv", "btn-sheet-to-tab": "sheetToTab",
+      "lbl-mxn-rate": "mxnRate", "th-col1": "th1", "th-col2": "th2", "th-col3": "th3",
+      "th-col4": "th4", "th-col5": "th5", "th-col6": "th6", "th-col7": "th7",
+      "post-title": "postTitle", "post-desc": "postDesc", "btn-post-publish": "postPub",
+      "btn-post-mint": "postMint", "tools-header": "toolsHeader", "btn-close-tools": "close",
+      "t-sec-workspace": "secWs", "btn-toggle-theme": "themeBtn", "btn-fullscreen": "fullscreen",
+      "btn-open-post": "openPost", "btn-standalone-blob": "blobBtn", "t-sec-sensors": "secSensors",
+      "btn-gps": "enGps", "btn-compass": "enCompass", "btn-sync-utc": "syncUtc",
+      "btn-verify-chain": "verifyChain", "btn-prune": "pruneBtn", "tools-footer": "footer"
+    };
+    Object.keys(map).forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.textContent = t(map[id]);
+    });
+    document.getElementById("p2p-guide-body").innerHTML = t("p2pGuideHtml");
+    document.getElementById("find-input").placeholder = t("findPh");
+    document.getElementById("replace-input").placeholder = t("replacePh");
+    document.getElementById("editor-textarea").placeholder = t("editorPh");
+    document.getElementById("p2p-chat-input").placeholder = t("chatPh");
+    document.getElementById("p2p-signal-out").placeholder = t("sigOutPh");
+    document.getElementById("p2p-signal-in").placeholder = t("sigInPh");
+    document.getElementById("post-subject").placeholder = t("postSubjPh");
+    document.getElementById("post-body").placeholder = t("postBodyPh");
+    document.getElementById("btn-toggle-lines").textContent = showLineNumbers ? t("lineNumsOn") : t("lineNumsOff");
+    document.getElementById("btn-live-sync").textContent = liveSyncEnabled ? t("liveSyncOn") : t("liveSyncOff");
+    populateTemplateSelect();
+    updateSensorLine();
+  }
+
+  function wireEvents() {
+    var ta = document.getElementById("editor-textarea");
+
+    // Language button: tap = EN/ES, 2-second hold = Light/Dark theme
+    var langBtn = document.getElementById("btn-lang");
+    var holdTimer = null, held = false;
+    langBtn.addEventListener("pointerdown", function () {
+      held = false;
+      holdTimer = setTimeout(function () {
+        held = true;
+        document.documentElement.classList.toggle("light");
+        safeSet("edito_light", document.documentElement.classList.contains("light") ? "1" : "0");
+      }, 2000);
+    });
+    langBtn.addEventListener("pointerup", function () {
+      clearTimeout(holdTimer);
+      if (!held) {
+        LANG = LANG === "en" ? "es" : "en";
+        safeSet("edito_lang", LANG);
+        applyLanguage();
+      }
+    });
+
+    document.getElementById("sub-tele").onclick = function () {
+      if (!gpsWatching) enableGps();
+      if (!compassActive) enableCompass();
+    };
+
+    // Editor input & scrolling
+    ta.addEventListener("input", function () {
+      var tb = getActiveTab();
+      if (tb && tb.type === "editor") tb.content = ta.value;
+      updateLineGutter();
+      scheduleHashUpdate();
+      saveWorkspace();
+    });
+    ta.addEventListener("scroll", function () {
+      document.getElementById("line-gutter").scrollTop = ta.scrollTop;
+    });
+
+    // File Open & Drag-Drop
+    document.getElementById("file-input").addEventListener("change", function (e) {
+      if (e.target.files.length) handleIncomingFiles(e.target.files);
+      e.target.value = "";
+    });
+    var ws = document.getElementById("workspace");
+    ws.addEventListener("dragover", function (e) { e.preventDefault(); });
+    ws.addEventListener("drop", function (e) {
+      e.preventDefault();
+      if (e.dataTransfer && e.dataTransfer.files.length) handleIncomingFiles(e.dataTransfer.files);
+    });
+
+    // Primary Toolbar
+    document.getElementById("btn-new-tab").onclick = function () { createTab({}); };
+    document.getElementById("btn-save").onclick = function () {
+      var tb = getActiveTab();
+      if (!tb) return;
+      var data = tb.type === "editor" ? ta.value : JSON.stringify(sheetRows, null, 2);
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([data], { type: "text/plain" }));
+      a.download = tb.title;
+      document.body.appendChild(a); a.click(); a.remove();
+    };
+    document.getElementById("btn-save-as").onclick = function () {
+      var tb = getActiveTab();
+      if (!tb) return;
+      var nn = prompt("Save as filename:", tb.title);
+      if (nn && nn.trim()) { tb.title = nn.trim(); renderTabStrip(); document.getElementById("btn-save").click(); }
+    };
+    document.getElementById("btn-preview").onclick = function () {
+      var w = window.open("", "_blank");
+      if (w) { w.document.write(ta.value); w.document.close(); }
+    };
+    document.getElementById("btn-undo").onclick = function () { document.execCommand("undo"); };
+    document.getElementById("btn-redo").onclick = function () { document.execCommand("redo"); };
+    document.getElementById("btn-wrap").onclick = function () { ta.classList.toggle("nowrap"); };
+    document.getElementById("btn-clear").onclick = function () {
+      if (confirm("Clear active tab?")) {
+        ta.value = "";
+        var tb = getActiveTab();
+        if (tb) tb.content = "";
+        updateLineGutter();
+        scheduleHashUpdate();
+      }
+    };
+    document.getElementById("btn-p2p-tab").onclick = function () {
+      createTab({ title: "P2P Mesh", type: "p2p", singletonType: "p2p" });
+    };
+    document.getElementById("btn-trade-tab").onclick = function () {
+      createTab({ title: "TRADE Sheet", type: "sheet", singletonType: "sheet" });
+      renderSheet();
+    };
+    document.getElementById("btn-mint").onclick = function () { mintArchive(); };
+    document.getElementById("btn-tools").onclick = function () {
+      document.getElementById("tools-drawer").classList.add("open");
+    };
+    document.getElementById("btn-close-tools").onclick = function () {
+      document.getElementById("tools-drawer").classList.remove("open");
+    };
+
+    // Find & Replace
+    document.getElementById("btn-find-next").onclick = findNext;
+    document.getElementById("btn-replace-one").onclick = replaceOne;
+    document.getElementById("btn-replace-all").onclick = replaceAll;
+
+    // Tools Drawer Controls
+    document.getElementById("btn-toggle-lines").onclick = function () {
+      showLineNumbers = !showLineNumbers;
+      safeSet("edito_lines", showLineNumbers ? "1" : "0");
+      this.textContent = showLineNumbers ? t("lineNumsOn") : t("lineNumsOff");
+      updateLineGutter();
+    };
+    document.getElementById("btn-toggle-theme").onclick = function () {
+      document.documentElement.classList.toggle("light");
+      safeSet("edito_light", document.documentElement.classList.contains("light") ? "1" : "0");
+    };
+    document.getElementById("btn-fullscreen").onclick = function () {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(function () {});
+      else document.exitFullscreen().catch(function () {});
+    };
+    document.getElementById("btn-open-post").onclick = function () {
+      document.getElementById("tools-drawer").classList.remove("open");
+      createTab({ title: "POST", type: "post", singletonType: "post" });
+    };
+    document.getElementById("btn-live-sync").onclick = function () {
+      liveSyncEnabled = !liveSyncEnabled;
+      this.textContent = liveSyncEnabled ? t("liveSyncOn") : t("liveSyncOff");
+    };
+    document.getElementById("btn-standalone-blob").onclick = function () {
+      var url = URL.createObjectURL(new Blob([document.documentElement.outerHTML], { type: "text/html" }));
+      window.open(url, "_blank");
+    };
+    document.getElementById("btn-gps").onclick = enableGps;
+    document.getElementById("btn-compass").onclick = enableCompass;
+    document.getElementById("btn-sync-utc").onclick = syncUtc;
+    document.getElementById("btn-verify-chain").onclick = function () {
+      var last = safeGet("see_last_hash", "");
+      logEvent(last ? "Last minted anchor: " + last : "No minted anchor recorded yet.");
+    };
+    document.getElementById("btn-prune").onclick = function () {
+      localStorage.removeItem("edito_v06_tabs");
+      logEvent("Cleared cached tab history; identity & chain anchor preserved.");
+    };
+
+    // P2P Controls
+    document.getElementById("btn-set-room").onclick = function () {
+      var val = document.getElementById("p2p-room-input").value.trim() || "#lobby";
+      if (!val.startsWith("#")) val = "#" + val;
+      currentRoom = val.toLowerCase();
+      document.getElementById("p2p-room-input").value = currentRoom;
+      updateMeshCounter();
+      appendP2pFeed("Joined channel " + currentRoom, "sys");
+    };
+    document.getElementById("btn-merge-tabs").onclick = async function () {
+      var edTabs = tabs.filter(function (tb) { return tb.type === "editor"; });
+      var n = await broadcastMesh({ type: "tab_merge", tabs: edTabs });
+      appendP2pFeed("Broadcast " + edTabs.length + " open tab(s) to " + n + " peer(s).", "sys");
+    };
+    document.getElementById("btn-p2p-send").onclick = sendP2pChat;
+    document.getElementById("p2p-chat-input").addEventListener("keydown", function (e) {
+      if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendP2pChat(); }
+    });
+    document.getElementById("btn-unlock-lan").onclick = unlockLanIp;
+    document.getElementById("btn-create-offer").onclick = function () { createOffer().catch(function (e) { appendP2pFeed("Offer err: " + e.message, "sys"); }); };
+    document.getElementById("btn-join-offer").onclick = function () { joinOffer().catch(function (e) { appendP2pFeed("Join err: " + e.message, "sys"); }); };
+    document.getElementById("btn-accept-answer").onclick = function () { acceptAnswer().catch(function (e) { appendP2pFeed("Answer err: " + e.message, "sys"); }); };
+    document.getElementById("btn-meh-sim").onclick = function () { simulateMehLoopback().catch(function (e) { appendP2pFeed("MEH err: " + e.message, "sys"); }); };
+
+    document.getElementById("btn-show-qr").onclick = function () {
+      var v = document.getElementById("p2p-signal-out").value.trim();
+      if (!v) return;
+      try {
+        QRGen.draw(document.getElementById("qr-canvas"), v);
+        document.getElementById("qr-label").textContent = v.slice(0, 44) + "... (" + v.length + " chars)";
+        document.getElementById("qr-wrap").style.display = "flex";
+      } catch (e) { appendP2pFeed(e.message, "sys"); }
+    };
+    document.getElementById("btn-close-qr").onclick = function () { document.getElementById("qr-wrap").style.display = "none"; };
+    document.getElementById("btn-copy-signal").onclick = function () {
+      var box = document.getElementById("p2p-signal-out");
+      if (!box.value) return;
+      navigator.clipboard.writeText(box.value).catch(function () { box.select(); document.execCommand("copy"); });
+      appendP2pFeed("Copied signal token.", "sys");
+    };
+    document.getElementById("btn-share-signal").onclick = function () {
+      var v = document.getElementById("p2p-signal-out").value.trim();
+      if (v && navigator.share) navigator.share({ title: "EDÍTO P2P Signal", text: v }).catch(function () {});
+    };
+
+    var scanStream = null, scanTimer = null;
+    document.getElementById("btn-scan-qr").onclick = async function () {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { appendP2pFeed("Camera unavailable", "sys"); return; }
+      try {
+        scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+        var vid = document.getElementById("scan-vid");
+        vid.srcObject = scanStream;
+        await vid.play();
+        document.getElementById("scan-wrap").style.display = "flex";
+        if ("BarcodeDetector" in window) {
+          var det = new BarcodeDetector({ formats: ["qr_code"] });
+          scanTimer = setInterval(async function () {
+            var codes = await det.detect(vid);
+            if (codes && codes.length && codes[0].rawValue) {
+              document.getElementById("p2p-signal-in").value = codes[0].rawValue;
+              document.getElementById("btn-stop-scan").click();
+              appendP2pFeed("Scanned QR signal!", "sys");
+            }
+          }, 350);
+        }
+      } catch (e) { appendP2pFeed("Scan err: " + e.message, "sys"); }
+    };
+    document.getElementById("btn-stop-scan").onclick = function () {
+      clearInterval(scanTimer);
+      if (scanStream) { scanStream.getTracks().forEach(function (tr) { tr.stop(); }); scanStream = null; }
+      document.getElementById("scan-wrap").style.display = "none";
+    };
+
+    // Sheet / TRADE Controls
+    document.getElementById("sheet-tbody").addEventListener("input", function (e) {
+      var idx = e.target.getAttribute("data-i");
+      var field = e.target.getAttribute("data-f");
+      if (idx !== null && field && sheetRows[idx]) {
+        sheetRows[idx][field] = e.target.value;
+        renderSheet();
+      }
+    });
+    document.getElementById("sheet-tbody").addEventListener("click", function (e) {
+      var del = e.target.getAttribute("data-del");
+      if (del !== null) { sheetRows.splice(Number(del), 1); renderSheet(); }
+    });
+    document.getElementById("sheet-mxn-rate").addEventListener("input", renderSheet);
+    document.getElementById("btn-add-row").onclick = function () {
+      sheetRows.push({ col1: "", col2: "", col3: 1, col4: 0, notes: "" });
+      renderSheet();
+    };
+    document.getElementById("btn-load-template").onclick = function () {
+      var val = document.getElementById("sheet-template-select").value;
+      if (val.startsWith("builtin:")) {
+        var k = val.split(":")[1];
+        sheetRows = JSON.parse(JSON.stringify(BUILTIN_TEMPLATES[k].rows));
+      } else if (val.startsWith("custom:")) {
+        var name = val.slice(7);
+        var custom = JSON.parse(safeGet("edito_custom_templates", "{}"));
+        if (custom[name]) sheetRows = JSON.parse(JSON.stringify(custom[name]));
+      }
+      renderSheet();
+    };
+    document.getElementById("btn-save-template").onclick = function () {
+      var name = prompt("Template name:");
+      if (!name || !name.trim()) return;
+      var custom = JSON.parse(safeGet("edito_custom_templates", "{}"));
+      custom[name.trim()] = JSON.parse(JSON.stringify(sheetRows));
+      safeSet("edito_custom_templates", JSON.stringify(custom));
+      populateTemplateSelect();
+    };
+    document.getElementById("btn-export-csv").onclick = function () {
+      var rate = parseFloat(document.getElementById("sheet-mxn-rate").value) || 0;
+      var lines = ["Node/Item,Spec/Role,Qty/Hrs,Rate(SD),Subtotal(SD),MXN,Notes"];
+      sheetRows.forEach(function (r) {
+        var sub = (parseFloat(r.col3) || 0) * (parseFloat(r.col4) || 0);
+        lines.push([r.col1, r.col2, r.col3, r.col4, sub.toFixed(4), (sub * rate).toFixed(2), r.notes].map(function (v) {
+          return '"' + String(v || "").replace(/"/g, '""') + '"';
+        }).join(","));
+      });
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/csv" }));
+      a.download = "trade-sheet-" + trueNowMs() + ".csv";
+      document.body.appendChild(a); a.click(); a.remove();
+    };
+    document.getElementById("btn-sheet-to-tab").onclick = function () {
+      var summary = document.getElementById("sheet-totals").textContent + "\n\n" + JSON.stringify(sheetRows, null, 2);
+      createTab({ title: "trade-summary.txt", content: summary });
+    };
+
+    // POST Controls
+    document.getElementById("btn-post-publish").onclick = async function () {
+      var subj = document.getElementById("post-subject").value.trim() || "Untitled Post";
+      var body = document.getElementById("post-body").value.trim();
+      var ts = trueNowMs();
+      var payload = subj + "\n" + fmtUtcMs(ts) + "\n\n" + body;
+      var h = await sha256Str(payload);
+      var sig = await signText(h);
+      var fullPost = "# " + subj + "\nUTC: " + fmtUtcMs(ts) + " | SHA-256: " + h + "\nPubKey: " + nodePubB64 + "\nSig: " + sig + "\n\n" + body;
+      createTab({ title: subj.slice(0, 24) + ".post.txt", content: fullPost });
+      await broadcastMesh({ type: "chat", text: "[POST] " + subj + " (" + h.slice(0, 10) + ")" });
+    };
+    document.getElementById("btn-post-mint").onclick = function () {
+      var subj = document.getElementById("post-subject").value.trim() || "portable-post";
+      var body = document.getElementById("post-body").value;
+      mintArchive(subj, body);
+    };
+  }
+
+  // =========================================================================
+  // 11. BOOTSTRAP
+  // =========================================================================
+  (async function boot() {
+    if (safeGet("edito_light", "0") === "1") document.documentElement.classList.add("light");
+    startClock();
+    syncUtc();
+    await initIdentity();
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js", { scope: "./" }).then(function () {
+        document.getElementById("tools-sw-status").textContent = "Offline PWA: Service Worker registered";
+      }).catch(function () {
+        document.getElementById("tools-sw-status").textContent = "Offline PWA: local/direct mode";
+      });
+    }
+
+    wireEvents();
+    applyLanguage();
+
+    // Restore saved tabs or initialize default tab
+    try {
+      var savedTabs = JSON.parse(safeGet("edito_v06_tabs", "[]"));
+      if (Array.isArray(savedTabs) && savedTabs.length) {
+        savedTabs.forEach(function (st) {
+          tabs.push({ id: st.id, title: st.title, type: st.type || "editor", content: st.content || "", undoStack: [], redoStack: [] });
+        });
+        var act = safeGet("edito_v06_active", tabs[0].id);
+        switchTab(tabs.some(function (t) { return t.id === act; }) ? act : tabs[0].id);
+      } else {
+        createTab({ title: "untitled.txt", content: "" });
+      }
+    } catch (e) {
+      createTab({ title: "untitled.txt", content: "" });
+    }
+
+    // Handle incoming #offer= or #answer= URL hash automatically
+    var hMatch = /^#(offer|answer)=([A-Za-z0-9\-_]+)/.exec(location.hash || "");
+    if (hMatch) {
+      createTab({ title: "P2P Mesh", type: "p2p", singletonType: "p2p" });
+      document.getElementById("p2p-signal-in").value = location.href;
+      appendP2pFeed("Detected #" + hMatch[1] + " in URL hash.", "sys");
+    }
+
+    logEvent(VER + " booted cleanly (M0=0 · k1m=0 · AGPL-3.0)");
+  })();
+})();
+</script>
+</body>
+</html>
