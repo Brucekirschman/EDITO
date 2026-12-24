@@ -1,9 +1,6 @@
-const CACHE_NAME = "edito-v0-2-cache";
+const CACHE_NAME = "edito-v0-7-cache";
 const ASSETS = [
   "./",
-  "./EDITO-v0.2.html"
-  "./EDITO-v0.4-OG.html"
-  "./EDITO-v0.4-OG-FIXED-3.html"
   "./EDITO-v0.6.html"
 ];
 
