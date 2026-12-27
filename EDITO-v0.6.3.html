@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -331,189 +331,6 @@ async function initKeys() {
     state.pubRaw = "PK:" + hex.slice(0, 8).toUpperCase();
     $("tele-pk").textContent = state.pubRaw;    var b64 = btoa(String.fromCharCode.apply(null, new Uint8Array(spki))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
     if ($("full-pubkey-box")) $("full-pubkey-box").textContent = "ECDSA P-256 PubKey: " + b64;
-  } catch (e) { $("tele-pk").textContent = "PK:LOCAL"; }
-}
-function getActiveTab() {
-  return state.tabs.find(function (t) { return t.id === state.activeTabId; }) || state.tabs[0];
-}
-function renderTabs() {
-  var bar = $("ta="button" class="btn" id="btn-p2p-qr">Show QR / Link</button>
-        <button type="button" class="btn ok" id="btn-p2p-merge">Merge Open Tabs</button>
-        <button type="button" class="btn" id="btn-p2p-beam">Beam Living Letter</button>
-      </div>
-      <div id="qr-box"><canvas id="qr-canvas" width="220" height="220"></canvas><div id="qr-url-out" style="color:#0b0e12;font-family:monospace;font-size:10px;word-break:break-all;margin-top:4px;"></div></div>
-    </div>
-    <div class="card">
-      <div class="card-hdr"><span>Mesh Chat, IRC (/join #room) &amp; Bilateral Co-Sign (PAY 0.25 memo)</span></div>
-      <div id="chat-feed" class="mono-box" style="min-height:130px;max-height:220px;overflow-y:auto;white-space:pre-wrap;font-size:12px;"></div>
-      <div class="row-wrap" style="margin-top:6px;">
-        <input type="text" id="chat-input" class="mini-input" placeholder="Message, /join #solar, or PAY 0.25 cable pull...">
-        <button type="button" class="btn primary" id="btn-chat-send">Send</button>
-      </div>
-    </div>
-  </div>
-
-  <div id="view-trade" class="subview">
-    <div class="card">
-      <div class="card-hdr">
-        <span>TRADE — Mutual Credit &amp; Solar Day Ledger (M0=0, k1m=0)</span>
-        <div class="row-wrap">
-          <button type="button" class="btn" id="btn-tpl-solar">Solar QC Tpl</button>
-          <button type="button" class="btn" id="btn-tpl-trueque">Trueque Tpl</button>
-          <button type="button" class="btn ok" id="btn-trade-add">+ Row</button>
-        </div>
-      </div>
-      <div style="overflow-x:auto;">
-        <table id="trade-table">
-          <thead><tr><th>Item / Work</th><th>Qty</th><th>Solar Days</th><th>MXN Equiv</th><th>Status</th><th></th></tr></thead>
-          <tbody id="trade-body"></tbody>
-        </table>
-      </div>
-      <div id="trade-summary" style="margin-top:8px;font-family:monospace;font-size:12px;color:var(--ok);">Total: 0.0000 SD | 0.00 MXN</div>
-    </div>
-  </div>
-
-  <div id="view-post" class="subview">
-    <div class="card">
-      <div class="card-hdr">
-        <span>POST — Field Dispatch &amp; Clean Print / PDF Sheet</span>
-        <button type="button" class="btn primary" onclick="window.print()">Print / Save PDF</button>
-      </div>
-      <div id="post-preview" style="white-space:pre-wrap;line-height:1.55;"></div>
-    </div>
-  </div>
-
-  <div id="view-ai" class="subview">
-    <div class="card">
-      <div class="card-hdr">
-        <span>Sovereign AI Workbench (Multi-Provider Vault &amp; Critic)</span>
-        <label style="font-size:11px;color:var(--txt);"><input type="checkbox" id="ai-critic"> Multi-Agent Critic Pass</label>
-      </div>
-      <div class="row-wrap" style="margin-bottom:6px;">
-        <select id="ai-prov" class="mini-input" style="max-width:140px;">
-          <option value="gemini">Gemini</option>
-          <option value="groq">Groq</option>
-          <option value="openrouter">OpenRouter</option>
-          <option value="nullclaw">NullClaw WS</option>
-        </select>
-        <input id="ai-model" list="ai-model-list" class="mini-input" placeholder="Editable Model ID...">
-        <datalist id="ai-model-list">
-          <option value="gemini-3.5-flash-lite">
-          <option value="openai/gpt-oss-20b">
-          <option value="meta-llama/llama-3.1-8b-instruct:free">
-        </datalist>
-      </div>
-      <div class="row-wrap" style="margin-bottom:6px;">
-        <input type="password" id="ai-key" class="mini-input" placeholder="API Key or ws://127.0.0.1:8765">
-        <button type="button" class="btn ok" id="btn-ai-save">Save Key</button>
-      </div>
-      <div class="row-wrap" style="margin-bottom:6px;">
-        <button type="button" class="btn" data-seed="critter">Seed: Critter Island</button>
-        <button type="button" class="btn" data-seed="quant">Seed: TradingView Lab</button>
-        <button type="button" class="btn" data-seed="qc">Seed: Solar QC</button>
-      </div>
-      <textarea id="ai-prompt" class="mono-box" style="min-height:80px;" placeholder="Describe an app, TradingView calculator, or code edit..."></textarea>
-      <div class="row-wrap" style="margin-top:6px;">
-        <button type="button" class="btn primary" id="btn-ai-run">Run AI</button>
-        <button type="button" class="btn warn" id="btn-ai-stop">Stop</button>
-        <button type="button" class="btn ok" id="btn-ai-apply">Apply to Active Tab</button>
-        <button type="button" class="btn primary" id="btn-ai-apply-prev">Apply &amp; Preview</button>
-      </div>
-      <pre id="ai-out" class="mono-box" style="margin-top:8px;min-height:110px;white-space:pre-wrap;"></pre>
-    </div>
-  </div>
-  <div id="view-mint" class="subview">
-    <div class="card">
-      <div class="card-hdr">
-        <span>3-Way MINT Hub — Living Letter, Termux Manifest &amp; ZIP</span>
-        <span class="pill ok" id="mint-assay-badge">ASSAY: ----</span>
-      </div>
-      <div id="mint-seal-info" class="mono-box" style="font-size:11px;margin-bottom:8px;word-break:break-all;min-height:68px;"></div>
-      <div class="row-wrap">
-        <button type="button" class="btn primary" id="btn-mint-letter">Mint Living Letter (.html)</button>
-        <button type="button" class="btn" id="btn-mint-manifest">Export manifest.json</button>
-        <button type="button" class="btn ok" id="btn-mint-zip">Mint Evidence Archive (.zip)</button>
-        <button type="button" class="btn warn" id="btn-mint-tx">Export Air-Gap TX ZIP</button>
-      </div>
-    </div>
-    <div class="card">
-      <div class="card-hdr"><span>Independent Seal &amp; ZIP Verifier (Termux-Compatible)</span></div>
-      <div class="row-wrap">
-        <button type="button" class="btn" id="btn-verify-live">Verify Live Screen vs Anchor</button>
-        <button type="button" class="btn ok" id="btn-verify-file">Verify External ZIP / JSON / Letter</button>
-        <input type="file" id="verify-picker" accept=".zip,.json,.html" style="display:none;">
-      </div>
-      <pre id="verify-out" class="mono-box" style="margin-top:6px;min-height:60px;font-size:11px;white-space:pre-wrap;"></pre>
-    </div>
-  </div>
-
-    <div id="view-tools" class="subview">
-    <div class="card">
-      <div class="card-hdr">
-        <span>EDÍTO v0.6.3 — Tools &amp; Sovereign Evidence Engine</span>
-        <button type="button" class="btn" id="btn-tools-close">Close</button>
-      </div>
-      <pre id="event-log" class="mono-box" style="min-height:95px;font-size:11px;white-space:pre-wrap;"></pre>
-    </div>
-    <div class="card">
-      <div class="card-hdr"><span>1. WORKSPACE, EDITOR &amp; VIEWS</span></div>
-      <div class="row-wrap">
-        <button type="button" class="btn" id="btn-theme-toggle">Theme: Dark / Light</button>
-        <button type="button" class="btn" id="btn-fullscreen">Fullscreen</button>
-        <button type="button" class="btn" id="btn-standalone-blob">Standalone Blob</button>
-      </div>
-    </div>
-    <div class="card">
-      <div class="card-hdr"><span>2. SENSORS, UTC TIME &amp; CRYPTOGRAPHIC IDENTITY</span></div>
-      <div class="row-wrap" style="margin-bottom:8px;">
-        <button type="button" class="btn" id="btn-tool-gps">Enable GPS</button>
-        <button type="button" class="btn" id="btn-tool-compass">Enable Compass</button>
-        <button type="button" class="btn" id="btn-tool-utc">Sync UTC</button>
-        <button type="button" class="btn" id="btn-export-pub">Copy Public Key</button>
-        <button type="button" class="btn warn" id="btn-reset-chain">Reset GENESIS</button>
-        <button type="button" class="btn danger" id="btn-prune-storage">Prune Storage</button>
-      </div>
-      <div id="full-pubkey-box" style="font-family:monospace;font-size:11px;word-break:break-all;color:var(--ok);">ECDSA P-256 PubKey: initializing...</div>
-      <div style="font-size:11px;color:var(--muted);margin-top:6px;">© 2026 Sovereign Evidence Engine Developers · AGPL-3.0 · M0=0 · k1m=0</div>
-    </div>
-  </div>
-
-</div>
-
-<script>
-window.onerror = function (m, u, l) {
-  var el = document.getElementById("jserr");
-  if (el) { el.style.display = "block"; el.textContent = "JS ERR line " + l + ": " + m; }
-};
-var VER = "EDITO-v0.6.2";
-var state = {
-  tabs: [], activeTabId: null, evidence: [], tradeRows: [],
-  gps: "", lang: "EN", room: "#lobby", peers: new Map(), seenIds: new Set(),
-  ecdsa: null, pubRaw: "", aiCtrl: null
-};
-function $(id) { return document.getElementById(id); }
-function safeGet(k, d) { try { var v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } }
-function safeSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
-function logEvent(msg) {
-  var el = $("event-log");
-  if (el) el.textContent = "[" + new Date().toISOString().slice(11, 23) + "] " + msg + "\n" + el.textContent;
-}
-async function sha256Hex(bufOrStr) {
-  var data = typeof bufOrStr === "string" ? new TextEncoder().encode(bufOrStr) : bufOrStr;
-  var hash = await crypto.subtle.digest("SHA-256", data);
-  return Array.from(new Uint8Array(hash)).map(function (b) { return b.toString(16).padStart(2, "0"); }).join("");
-}
-function goldAssay(hex) {
-  return (parseInt(hex.slice(0, 4), 16) / 65535).toFixed(4) + " g Au";
-}
-async function initKeys() {
-  try {
-    var kp = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
-    state.ecdsa = kp;
-    var spki = await crypto.subtle.exportKey("spki", kp.publicKey);
-    var hex = await sha256Hex(spki);
-    state.pubRaw = "PK:" + hex.slice(0, 8).toUpperCase();
-    $("tele-pk").textContent = state.pubRaw;
   } catch (e) { $("tele-pk").textContent = "PK:LOCAL"; }
 }
 function getActiveTab() {
@@ -1112,4 +929,9 @@ window.addEventListener("DOMContentLoaded", function () {
 </script>
 </body>
 </html>
+
+
+ 
+
+
 
