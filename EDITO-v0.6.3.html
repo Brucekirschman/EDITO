@@ -208,13 +208,16 @@
       <div class="row-wrap" style="margin-bottom:6px;">
         <select id="ai-prov" class="mini-input" style="max-width:140px;">
           <option value="gemini">Gemini</option>
+          <option value="claude">Claude (Anthropic)</option>
           <option value="groq">Groq</option>
           <option value="openrouter">OpenRouter</option>
           <option value="nullclaw">NullClaw WS</option>
         </select>
         <input id="ai-model" list="ai-model-list" class="mini-input" placeholder="Editable Model ID...">
-        <datalist id="ai-model-list">
-          <option value="gemini-3.5-flash-lite">
+        <datalist id="ai-model-list">  
+          <option value="gemini-3.5-flash-lite">          
+          <option value="claude-sonnet-4-6">
+          <option value="claude-haiku-4-5-20251001">
           <option value="openai/gpt-oss-20b">
           <option value="meta-llama/llama-3.1-8b-instruct:free">
         </datalist>
@@ -498,7 +501,7 @@ function runMehLoopback() {
   pc1.createOffer().then(function (o) { pc1.setLocalDescription(o); pc2.setRemoteDescription(o); return pc2.createAnswer(); })
     .then(function (a) { pc2.setLocalDescription(a); pc1.setRemoteDescription(a); });
 }
-var AI_DEFAULTS = { gemini: "gemini-3.5-flash-lite", groq: "openai/gpt-oss-20b", openrouter: "meta-llama/llama-3.1-8b-instruct:free", nullclaw: "local-agent" };
+var AI_DEFAULTS = { gemini: "gemini-3.5-flash-lite", claude: "claude-sonnet-4-6", groq: "openai/gpt-oss-20b", openrouter: "meta-llama/llama-3.1-8b-instruct:free", nullclaw: "local-agent" };
 var AI_SEEDS = {
   critter: "<!doctype html><html><body style='font-family:sans-serif;text-align:center;background:#132a1c;color:#fff;padding:24px'><h2>Pocket Critter Island</h2><div id='p' style='font-size:72px'>🐣</div><p id='s'>Mood: Happy</p><button onclick=\"p.textContent='🐉';s.textContent='Level 2 Dragon!'\">Feed Berry</button></body></html>",
   quant: "<!doctype html><html><body style='font-family:monospace;background:#0b0e12;color:#20c997;padding:20px'><h3>TradingView Position Size & Risk Lab</h3>Account ($): <input id='a' value='1000'><br>Risk (%): <input id='r' value='1'><br>Stop (%): <input id='s' value='2'><br><button onclick=\"out.textContent='Size: $'+((+a.value*(+r.value/100))/(+s.value/100)).toFixed(2)\">Compute</button><pre id='out'></pre></body></html>",
@@ -527,6 +530,27 @@ async function runAiPrompt(prompt) {
     var j1 = await r1.json();
     return (j1.candidates && j1.candidates[0].content.parts[0].text) || JSON.stringify(j1);
   }
+   if (p === "claude") {
+    var hc = "api." + "anthropic.com";
+    var rc = await fetch("https://" + hc + "/v1/messages", {
+      method: "POST",
+      signal: state.aiCtrl.signal,
+      headers: {
+        "Content-Type": "application/json",
+        "x-api-key": k,
+        "anthropic-version": "2023-06-01",
+        "anthropic-dangerous-direct-browser-access": "true"
+      },
+      body: JSON.stringify({
+        model: m,
+        max_tokens: 4096,
+        messages: [{ role: "user", content: prompt }]
+      })
+    });
+    var jc = await rc.json();
+    return (jc.content && jc.content[0] && jc.content[0].text) || JSON.stringify(jc);
+   }
+ 
   var h2 = p === "groq" ? ("api." + "groq.com") : ("openrouter." + "ai/api");
   var u2 = "https://" + h2 + "/v1/chat/completions";
   var r2 = await fetch(u2, { method: "POST", signal: state.aiCtrl.signal, headers: { "Content-Type": "application/json", "Authorization": "Bearer " + k }, body: JSON.stringify({ model: m, messages: [{ role: "user", content: prompt }] }) });
