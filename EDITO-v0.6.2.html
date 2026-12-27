@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5">
+<title>EDÍTO v0.6.2 — Sovereign P2P Workspace &amp; Living Letter Engine</title>
+<style>
+  :root {
+    --bg: #0b0e12; --panel: #11161f; --panel-alt: #161d29;
+    --border: #25344b; --accent: #1e6fba; --accent-hi: #2d9bf0;
+    --ok: #20c997; --warn: #f59f00; --danger: #ff6b6b;
+    --txt: #dce8fa; --muted: #8aa2c2;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; height: 100%; background: var(--bg); color: var(--txt); font-family: system-ui, -apple-system, sans-serif; font-size: 14px; }
+  body { display: flex; flex-direction: column; overflow: hidden; }
+  #tele-header { background: linear-gradient(135deg, #0d2137, #133152); border-bottom: 1px solid var(--border); padding: 6px 10px; flex-shrink: 0; }
+  .tele-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; font-size: 11px; }
+  .pill { background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.14); border-radius: 999px; padding: 2px 8px; font-family: monospace; color: #b8dcff; cursor: pointer; }
+  .pill.ok { border-color: var(--ok); color: var(--ok); }
+  #jserr { display: none; background: #5c1414; color: #ffd6d6; padding: 6px 10px; font-size: 12px; font-family: monospace; border-bottom: 1px solid var(--danger); }
+  #toolbar { display: flex; flex-wrap: wrap; gap: 5px; padding: 6px 8px; background: var(--panel); border-bottom: 1px solid var(--border); flex-shrink: 0; }
+  .btn { background: var(--panel-alt); color: var(--txt); border: 1px solid var(--border); border-radius: 6px; padding: 5px 9px; font-size: 12px; font-weight: 600; cursor: pointer; }
+  .btn:active { transform: scale(0.97); }
+  .btn.primary { background: var(--accent); border-color: var(--accent-hi); color: #fff; }
+  .btn.ok { background: #14533e; border-color: var(--ok); color: #d3f9ec; }
+  .btn.warn { background: #573a08; border-color: var(--warn); color: #fff0c2; }
+  .btn.danger { background: #541818; border-color: var(--danger); color: #ffd6d6; }
+  #tab-bar { display: flex; overflow-x: auto; gap: 4px; padding: 5px 8px; background: #0d1219; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+  .tab { display: inline-flex; align-items: center; gap: 6px; background: var(--panel); border: 1px solid var(--border); border-radius: 6px; padding: 4px 9px; font-size: 12px; color: var(--muted); cursor: pointer; white-space: nowrap; }
+  .tab.active { background: var(--panel-alt); border-color: var(--accent-hi); color: #fff; }
+  .tab-x { color: var(--danger); font-weight: 700; padding-left: 4px; }
+  #find-bar { display: flex; flex-wrap: wrap; gap: 5px; padding: 5px 8px; background: var(--panel); border-bottom: 1px solid var(--border); flex-shrink: 0; }
+  .mini-input { background: #080b10; color: var(--txt); border: 1px solid var(--border); border-radius: 6px; padding: 5px 8px; font-size: 12px; flex: 1; min-width: 90px; }
+  #workspace { flex: 1; min-height: 0; overflow-y: auto; padding: 8px; display: flex; flex-direction: column; gap: 10px; }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 10px; }
+  .card-hdr { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid var(--border); font-weight: 700; color: var(--accent-hi); }
+  .row-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  #editor-textarea, .mono-box { width: 100%; background: #080b10; color: #e2eeff; border: 1px solid var(--border); border-radius: 8px; padding: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; line-height: 1.45; resize: vertical; }
+  #editor-textarea { min-height: 240px; }
+  #editor-textarea.nowrap { white-space: pre; overflow-x: auto; }
+  .subview { display: none; flex-direction: column; gap: 10px; }
+  .subview.active { display: flex; }
+  #media-strip { display: flex; flex-direction: column; gap: 10px; }
+  .media-card { background: #080b10; border: 1px solid var(--border); border-radius: 8px; padding: 8px; }
+  .media-card img, .media-card video { width: 100%; height: auto; max-height: none; object-fit: contain; border-radius: 6px; display: block; margin-top: 6px; }
+  #preview-card { display: none; }
+  #preview-card.on { display: block; }
+  #preview-frame { width: 100%; height: 380px; border: 1px solid var(--border); border-radius: 8px; background: #fff; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th, td { border: 1px solid var(--border); padding: 5px 6px; text-align: left; }
+  th { background: var(--panel-alt); color: var(--accent-hi); }
+  #living-banner { display: none; background: #103d2e; border: 1px solid var(--ok); color: #d3f9ec; border-radius: 8px; padding: 10px; font-size: 12px; }
+  #living-banner.on { display: block; }
+  @media print { #tele-header, #toolbar, #tab-bar, #find-bar, .no-print { display: none !important; } body, #workspace { overflow: visible; height: auto; } }
+</style>
+</head>
+
+<body>
+<div id="tele-header">
+  <div class="tele-row">
+    <span class="pill" id="tele-clock">UTC: --:--:--.---</span>
+    <span class="pill ok" id="tele-pk">PK: ----</span>
+    <span class="pill" id="tele-lang">ENG / ESP</span>
+    <span class="pill" id="tele-mesh">MESH: 0 (#lobby)</span>
+  </div>
+  <div class="tele-row" style="margin-top:4px;">
+    <span class="pill" id="tele-gps">GPS: TAP TO LOCATE</span>
+    <span class="pill" id="tele-hash">SHA256: ----</span>
+    <span class="pill" id="tele-assay">ASSAY: ---- g Au</span>
+  </div>
+</div>
+<div id="jserr"></div>
+
+<div id="toolbar">
+  <button type="button" class="btn" id="btn-open">Open</button>
+  <button type="button" class="btn" id="btn-new-tab">+Tab</button>
+  <button type="button" class="btn" id="btn-save">Save</button>
+  <button type="button" class="btn" id="btn-save-as">Save As</button>
+  <button type="button" class="btn" id="btn-preview">Preview</button>
+  <button type="button" class="btn" id="btn-undo">Undo</button>
+  <button type="button" class="btn" id="btn-redo">Redo</button>
+  <button type="button" class="btn" id="btn-wrap">Wrap</button>
+  <button type="button" class="btn danger" id="btn-clear">Clear</button>
+  <button type="button" class="btn primary" id="btn-tab-edit">Edit</button>
+  <button type="button" class="btn" id="btn-tab-p2p">P2P</button>
+  <button type="button" class="btn" id="btn-tab-trade">TRADE</button>
+  <button type="button" class="btn" id="btn-tab-post">POST</button>
+  <button type="button" class="btn primary" id="btn-tab-ai">AI</button>
+  <button type="button" class="btn ok" id="btn-tab-mint">MINT</button>
+  <button type="button" class="btn" id="btn-tab-tools">Tools</button>
+  <input type="file" id="file-picker" multiple style="display:none;">
+</div>
+
+<div id="tab-bar"></div>
+
+<div id="find-bar">
+  <input type="text" id="find-input" class="mini-input" placeholder="Find...">
+  <input type="text" id="replace-input" class="mini-input" placeholder="Replace...">
+  <button type="button" class="btn" id="btn-find-next">Next</button>
+  <button type="button" class="btn" id="btn-replace">Replace</button>
+  <button type="button" class="btn" id="btn-replace-all">All</button>
+</div>
+
+<div id="workspace">
+  <div id="living-banner"></div>
+
+  <div class="card" id="preview-card">
+    <div class="card-hdr">
+      <span>Sandboxed Live Preview (Isolated Origin)</span>
+      <div class="row-wrap">
+        <button type="button" class="btn" id="btn-open-blob">Open Isolated Tab</button>
+        <button type="button" class="btn danger" id="btn-close-preview">Close</button>
+      </div>
+    </div>
+    <iframe id="preview-frame" sandbox="allow-scripts allow-forms allow-modals"></iframe>
+  </div>
+
+  <div id="view-edit" class="subview active">
+    <div class="card">
+      <div class="card-hdr">
+        <span id="active-doc-label">Document / Code Editor</span>
+        <div class="row-wrap">
+          <button type="button" class="btn" id="btn-rename-tab">Rename Tab</button>
+          <button type="button" class="btn" id="btn-bcast-note">Broadcast Note</button>
+        </div>
+      </div>
+      <textarea id="editor-textarea" placeholder="Start typing, paste code, drop files, or tap Open..."></textarea>
+    </div>
+
+    <div class="card" id="media-card-wrap">
+      <div class="card-hdr">
+        <span id="media-count-label">Attached Evidence &amp; Full-Height JPEGs (0)</span>
+        <button type="button" class="btn" id="btn-add-media">+ Attach Photo / File</button>
+      </div>
+      <div id="media-strip"></div>
+    </div>
+  </div>
+  <div id="view-p2p" class="subview">
+    <div class="card">
+      <div class="card-hdr">
+        <span>Serverless WebRTC Mesh (p2p2p) &amp; Peer Roster</span>
+        <div class="row-wrap">
+          <button type="button" class="btn ok" id="btn-unlock-lan">1. Unlock LAN IP</button>
+          <button type="button" class="btn primary" id="btn-p2p-offer">2. Create Offer</button>
+          <button type="button" class="btn" id="btn-p2p-meh">MEH Loopback</button>
+        </div>
+      </div>
+      <div id="peer-roster" style="font-family:monospace;font-size:11px;color:var(--ok);margin-bottom:6px;">Peers: None connected yet</div>
+      <textarea id="p2p-signal-box" class="mono-box" style="min-height:70px;font-size:11px;" placeholder="Paste peer Offer or Answer token/URL here..."></textarea>
+      <div class="row-wrap" style="margin-top:6px;">
+        <button type="button" class="btn primary" id="btn-p2p-accept">Accept Token / Connect</button>
+        <button type="button" class="btn" id="btn-p2p-copy">Copy Signal Token</button>
+        <button type="button" class="btn ok" id="btn-p2p-merge">Merge Open Tabs</button>
+        <button type="button" class="btn" id="btn-p2p-beam">Beam Living Letter</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-hdr"><span>Mesh Chat, IRC (/join #room) &amp; Bilateral Co-Sign (PAY 0.25 memo)</span></div>
+      <div id="chat-feed" class="mono-box" style="min-height:130px;max-height:220px;overflow-y:auto;white-space:pre-wrap;font-size:12px;"></div>
+      <div class="row-wrap" style="margin-top:6px;">
+        <input type="text" id="chat-input" class="mini-input" placeholder="Message, /join #solar, or PAY 0.25 cable pull...">
+        <button type="button" class="btn primary" id="btn-chat-send">Send</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="view-trade" class="subview">
+    <div class="card">
+      <div class="card-hdr">
+        <span>TRADE — Mutual Credit &amp; Solar Day Ledger (M0=0, k1m=0)</span>
+        <div class="row-wrap">
+          <button type="button" class="btn" id="btn-tpl-solar">Solar QC Tpl</button>
+          <button type="button" class="btn" id="btn-tpl-trueque">Trueque Tpl</button>
+          <button type="button" class="btn ok" id="btn-trade-add">+ Row</button>
+        </div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table id="trade-table">
+          <thead><tr><th>Item / Work</th><th>Qty</th><th>Solar Days</th><th>MXN Equiv</th><th>Status</th><th></th></tr></thead>
+          <tbody id="trade-body"></tbody>
+        </table>
+      </div>
+      <div id="trade-summary" style="margin-top:8px;font-family:monospace;font-size:12px;color:var(--ok);">Total: 0.0000 SD | 0.00 MXN</div>
+    </div>
+  </div>
+
+  <div id="view-post" class="subview">
+    <div class="card">
+      <div class="card-hdr">
+        <span>POST — Field Dispatch &amp; Clean Print / PDF Sheet</span>
+        <button type="button" class="btn primary" onclick="window.print()">Print / Save PDF</button>
+      </div>
+      <div id="post-preview" style="white-space:pre-wrap;line-height:1.55;"></div>
+    </div>
+  </div>
+
+  <div id="view-ai" class="subview">
+    <div class="card">
+      <div class="card-hdr">
+        <span>Sovereign AI Workbench (Multi-Provider Vault &amp; Critic)</span>
+        <label style="font-size:11px;color:var(--txt);"><input type="checkbox" id="ai-critic"> Multi-Agent Critic Pass</label>
+      </div>
+      <div class="row-wrap" style="margin-bottom:6px;">
+        <select id="ai-prov" class="mini-input" style="max-width:140px;">
+          <option value="gemini">Gemini</option>
+          <option value="groq">Groq</option>
+          <option value="openrouter">OpenRouter</option>
+          <option value="nullclaw">NullClaw WS</option>
+        </select>
+        <input id="ai-model" list="ai-model-list" class="mini-input" placeholder="Editable Model ID...">
+        <datalist id="ai-model-list">
+          <option value="gemini-3.5-flash-lite">
+          <option value="openai/gpt-oss-20b">
+          <option value="meta-llama/llama-3.1-8b-instruct:free">
+        </datalist>
+      </div>
+      <div class="row-wrap" style="margin-bottom:6px;">
+        <input type="password" id="ai-key" class="mini-input" placeholder="API Key or ws://127.0.0.1:8765">
+        <button type="button" class="btn ok" id="btn-ai-save">Save Key</button>
+      </div>
+      <div class="row-wrap" style="margin-bottom:6px;">
+        <button type="button" class="btn" data-seed="critter">Seed: Critter Island</button>
+        <button type="button" class="btn" data-seed="quant">Seed: TradingView Lab</button>
+        <button type="button" class="btn" data-seed="qc">Seed: Solar QC</button>
+      </div>
+      <textarea id="ai-prompt" class="mono-box" style="min-height:80px;" placeholder="Describe an app, TradingView calculator, or code edit..."></textarea>
+      <div class="row-wrap" style="margin-top:6px;">
+        <button type="button" class="btn primary" id="btn-ai-run">Run AI</button>
+        <button type="button" class="btn warn" id="btn-ai-stop">Stop</button>
+        <button type="button" class="btn ok" id="btn-ai-apply">Apply to Active Tab</button>
+        <button type="button" class="btn primary" id="btn-ai-apply-prev">Apply &amp; Preview</button>
+      </div>
+      <pre id="ai-out" class="mono-box" style="margin-top:8px;min-height:110px;white-space:pre-wrap;"></pre>
+    </div>
+  </div>
+  <div id="view-mint" class="subview">
+    <div class="card">
+      <div class="card-hdr">
+        <span>3-Way MINT Hub — Living Letter, Termux Manifest &amp; ZIP</span>
+        <span class="pill ok" id="mint-assay-badge">ASSAY: ----</span>
+      </div>
+      <div id="mint-seal-info" class="mono-box" style="font-size:11px;margin-bottom:8px;word-break:break-all;min-height:68px;"></div>
+      <div class="row-wrap">
+        <button type="button" class="btn primary" id="btn-mint-letter">Mint Living Letter (.html)</button>
+        <button type="button" class="btn" id="btn-mint-manifest">Export manifest.json</button>
+        <button type="button" class="btn ok" id="btn-mint-zip">Mint Evidence Archive (.zip)</button>
+        <button type="button" class="btn warn" id="btn-mint-tx">Export Air-Gap TX ZIP</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-hdr"><span>Independent Seal &amp; ZIP Verifier (Termux-Compatible)</span></div>
+      <div class="row-wrap">
+        <button type="button" class="btn" id="btn-verify-live">Verify Live Screen vs Anchor</button>
+        <button type="button" class="btn ok" id="btn-verify-file">Verify External ZIP / JSON / Letter</button>
+        <input type="file" id="verify-picker" accept=".zip,.json,.html" style="display:none;">
+      </div>
+      <pre id="verify-out" class="mono-box" style="margin-top:6px;min-height:60px;font-size:11px;white-space:pre-wrap;"></pre>
+    </div>
+  </div>
+
+  <div id="view-tools" class="subview">
+    <div class="card">
+      <div class="card-hdr"><span>Chain Anchor, Keypair &amp; Telemetry Diagnostics</span></div>
+      <div class="row-wrap" style="margin-bottom:8px;">
+        <button type="button" class="btn warn" id="btn-reset-chain">Reset Chain to GENESIS</button>
+        <button type="button" class="btn" id="btn-export-pub">Copy Public Key</button>
+      </div>
+      <pre id="event-log" class="mono-box" style="min-height:140px;font-size:11px;white-space:pre-wrap;"></pre>
+    </div>
+  </div>
+</div>
+
+<script>
+window.onerror = function (m, u, l) {
+  var el = document.getElementById("jserr");
+  if (el) { el.style.display = "block"; el.textContent = "JS ERR line " + l + ": " + m; }
+};
+var VER = "EDITO-v0.6.2";
+var state = {
+  tabs: [], activeTabId: null, evidence: [], tradeRows: [],
+  gps: "", lang: "EN", room: "#lobby", peers: new Map(), seenIds: new Set(),
+  ecdsa: null, pubRaw: "", aiCtrl: null
+};
+function $(id) { return document.getElementById(id); }
+function safeGet(k, d) { try { var v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } }
+function safeSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+function logEvent(msg) {
+  var el = $("event-log");
+  if (el) el.textContent = "[" + new Date().toISOString().slice(11, 23) + "] " + msg + "\n" + el.textContent;
+}
+async function sha256Hex(bufOrStr) {
+  var data = typeof bufOrStr === "string" ? new TextEncoder().encode(bufOrStr) : bufOrStr;
+  var hash = await crypto.subtle.digest("SHA-256", data);
+  return Array.from(new Uint8Array(hash)).map(function (b) { return b.toString(16).padStart(2, "0"); }).join("");
+}
+function goldAssay(hex) {
+  return (parseInt(hex.slice(0, 4), 16) / 65535).toFixed(4) + " g Au";
+}
+async function initKeys() {
+  try {
+    var kp = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
+    state.ecdsa = kp;
+    var spki = await crypto.subtle.exportKey("spki", kp.publicKey);
+    var hex = await sha256Hex(spki);
+    state.pubRaw = "PK:" + hex.slice(0, 8).toUpperCase();
+    $("tele-pk").textContent = state.pubRaw;
+  } catch (e) { $("tele-pk").textContent = "PK:LOCAL"; }
+}
+function getActiveTab() {
+  return state.tabs.find(function (t) { return t.id === state.activeTabId; }) || state.tabs[0];
+}
+function renderTabs() {
+  var bar = $("tab-bar"); bar.innerHTML = "";
+  state.tabs.forEach(function (t) {
+    var d = document.createElement("div");
+    d.className = "tab" + (t.id === state.activeTabId ? " active" : "");
+    d.textContent = t.name;
+    d.onclick = function () { switchTab(t.id); };
+    if (state.tabs.length > 1) {
+      var x = document.createElement("span");
+      x.className = "tab-x"; x.textContent = "×";
+      x.onclick = function (ev) { ev.stopPropagation(); closeTab(t.id); };
+      d.appendChild(x);
+    }
+    bar.appendChild(d);
+  });
+}
+function createTab(name, content) {
+  var id = "tab_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+  state.tabs.push({ id: id, name: name || "note-" + (state.tabs.length + 1) + ".txt", content: content || "", undo: [], redo: [] });
+  switchTab(id);
+}
+function switchTab(id) {
+  var cur = getActiveTab();
+  if (cur && $("editor-textarea")) cur.content = $("editor-textarea").value;
+  state.activeTabId = id;
+  var next = getActiveTab();
+  $("editor-textarea").value = next ? next.content : "";
+  $("active-doc-label").textContent = "Document: " + (next ? next.name : "");
+  renderTabs(); refreshLiveHash();
+}
+function closeTab(id) {
+  state.tabs = state.tabs.filter(function (t) { return t.id !== id; });
+  if (state.activeTabId === id) switchTab(state.tabs[0].id);
+  else renderTabs();
+}
+function pushUndo(tab) {
+  if (!tab) return;
+  tab.undo.push($("editor-textarea").value);
+  if (tab.undo.length > 40) tab.undo.shift();
+}
+function renderMedia() {
+  var strip = $("media-strip"); strip.innerHTML = "";
+  $("media-count-label").textContent = "Attached Evidence & Full-Height JPEGs (" + state.evidence.length + ")";
+  state.evidence.forEach(function (ev, idx) {
+    var card = document.createElement("div"); card.className = "media-card";
+    var hdr = document.createElement("div"); hdr.className = "row-wrap"; hdr.style.justifyContent = "space-between";
+    hdr.innerHTML = "<span style='font-family:monospace;font-size:11px;color:var(--ok);'>" + ev.name + " (" + ev.size + " B) · SHA:" + ev.sha.slice(0, 12) + "...</span>";
+    var rm = document.createElement("button"); rm.className = "btn danger"; rm.textContent = "Remove";
+    rm.onclick = function () { state.evidence.splice(idx, 1); renderMedia(); refreshLiveHash(); };
+    hdr.appendChild(rm); card.appendChild(hdr);
+    if (ev.type.indexOf("image/") === 0) {
+      var img = document.createElement("img"); img.src = ev.dataUrl; card.appendChild(img);
+    }
+    strip.appendChild(card);
+  });
+}
+function renderTrade() {
+  var tb = $("trade-body"); tb.innerHTML = "";
+  var totSd = 0;
+  state.tradeRows.forEach(function (r, idx) {
+    totSd += Number(r.sd) || 0;
+    var tr = document.createElement("tr");
+    tr.innerHTML = "<td><input class='mini-input' value='" + r.item.replace(/'/g, "&#39;") + "'></td>" +
+      "<td><input class='mini-input' style='width:55px' value='" + r.qty + "'></td>" +
+      "<td><input class='mini-input' style='width:70px' value='" + r.sd + "'></td>" +
+      "<td>" + ((Number(r.sd) || 0) * 1800).toFixed(2) + "</td>" +
+      "<td>" + r.status + "</td>";
+    var inputs = tr.querySelectorAll("input");
+    inputs[0].oninput = function () { r.item = this.value; };
+    inputs[1].oninput = function () { r.qty = this.value; };
+    inputs[2].oninput = function () { r.sd = parseFloat(this.value) || 0; renderTrade(); };
+    var tdDel = document.createElement("td");
+    var bDel = document.createElement("button"); bDel.className = "btn danger"; bDel.textContent = "×";
+    bDel.onclick = function () { state.tradeRows.splice(idx, 1); renderTrade(); };
+    tdDel.appendChild(bDel); tr.appendChild(tdDel); tb.appendChild(tr);
+  });
+  $("trade-summary").textContent = "Total: " + totSd.toFixed(4) + " SD | " + (totSd * 1800).toFixed(2) + " MXN (M0=0, k1m=0)";
+}
+function showView(name) {
+  document.querySelectorAll(".subview").forEach(function (v) { v.classList.remove("active"); });
+  $("view-" + name).classList.add("active");
+  if (name === "post") $("post-preview").textContent = $("editor-textarea").value;
+  if (name === "mint") updateMintCard();
+}
+function appendChat(line) {
+  var f = $("chat-feed");
+  f.textContent += "[" + new Date().toISOString().slice(11, 19) + " " + state.room + "] " + line + "\n";
+  f.scrollTop = f.scrollHeight;
+}
+function broadcastPacket(pkt) {
+  pkt.id = pkt.id || (Date.now() + "_" + Math.random().toString(36).slice(2, 8));
+  pkt.hops = (pkt.hops || 0) + 1;
+  if (state.seenIds.has(pkt.id) || pkt.hops > 6) return;
+  state.seenIds.add(pkt.id);
+  state.peers.forEach(function (p) {
+    if (p.dc && p.dc.readyState === "open") p.dc.send(JSON.stringify(pkt));
+  });
+}
+function handleIncomingPacket(raw, fromLabel) {
+  try {
+    var pkt = JSON.parse(raw);
+    if (state.seenIds.has(pkt.id)) return;
+    broadcastPacket(pkt);
+    if (pkt.type === "chat" && (pkt.room || "#lobby") === state.room) appendChat(fromLabel + ": " + pkt.text);
+    if (pkt.type === "tab") { createTab("peer-" + pkt.name, pkt.content); appendChat("Merged tab: " + pkt.name); }
+    if (pkt.type === "capsule") { loadLivingCapsule(pkt.capsule); appendChat("Received Living Letter over Mesh!"); }
+  } catch (e) {}
+}
+function updateRoster() {
+  var arr = []; state.peers.forEach(function (v, k) { if (v.dc && v.dc.readyState === "open") arr.push(k); });
+  $("tele-mesh").textContent = "MESH: " + arr.length + " (" + state.room + ")";
+  $("peer-roster").textContent = arr.length ? ("Connected Peers: " + arr.join(", ")) : "Peers: None connected yet";
+}
+async function createWebRtcOffer() {
+  var pc = new RTCPeerConnection({ iceServers: [{ urls: "stun:google.com" }] });
+  var dc = pc.createDataChannel("edito-mesh");
+  var pid = "PEER-" + Math.random().toString(36).slice(2, 6).toUpperCase();
+  dc.onopen = function () { state.peers.set(pid, { pc: pc, dc: dc }); updateRoster(); appendChat("Connected " + pid); };
+  dc.onmessage = function (e) { handleIncomingPacket(e.data, pid); };
+  var offer = await pc.createOffer(); await pc.setLocalDescription(offer);
+  await new Promise(function (r) { setTimeout(r, 700); });
+  window._pendingPc = pc;
+  $("p2p-signal-box").value = JSON.stringify(pc.localDescription);
+  logEvent("Created WebRTC Offer for " + pid);
+}
+async function acceptWebRtcToken() {
+  var raw = $("p2p-signal-box").value.trim();
+  if (!raw) return;
+  var desc = JSON.parse(raw);
+  if (desc.type === "offer") {
+    var pc = new RTCPeerConnection({ iceServers: [{ urls: "stun:google.com" }] });
+    var pid = "PEER-" + Math.random().toString(36).slice(2, 6).toUpperCase();
+    pc.ondatachannel = function (ev) {
+      var dc = ev.channel;
+      dc.onopen = function () { state.peers.set(pid, { pc: pc, dc: dc }); updateRoster(); appendChat("Joined " + pid); };
+      dc.onmessage = function (e) { handleIncomingPacket(e.data, pid); };
+    };
+    await pc.setRemoteDescription(desc);
+    var ans = await pc.createAnswer(); await pc.setLocalDescription(ans);
+    await new Promise(function (r) { setTimeout(r, 700); });
+    $("p2p-signal-box").value = JSON.stringify(pc.localDescription);
+    logEvent("Generated Answer — copy & send back to peer");
+  } else if (desc.type === "answer" && window._pendingPc) {
+    await window._pendingPc.setRemoteDescription(desc);
+    logEvent("WebRTC Answer accepted!");
+  }
+}
+function runMehLoopback() {
+  var pc1 = new RTCPeerConnection(), pc2 = new RTCPeerConnection();
+  var dc1 = pc1.createDataChannel("meh");
+  pc1.onicecandidate = function (e) { if (e.candidate) pc2.addIceCandidate(e.candidate); };
+  pc2.onicecandidate = function (e) { if (e.candidate) pc1.addIceCandidate(e.candidate); };
+  dc1.onopen = function () { state.peers.set("MEH-A", { pc: pc1, dc: dc1 }); updateRoster(); appendChat("MEH Loopback online!"); };
+  dc1.onmessage = function (e) { handleIncomingPacket(e.data, "MEH-B"); };
+  pc2.ondatachannel = function (ev) {
+    var dc2 = ev.channel;
+    dc2.onopen = function () { state.peers.set("MEH-B", { pc: pc2, dc: dc2 }); updateRoster(); };
+    dc2.onmessage = function (e) { handleIncomingPacket(e.data, "MEH-A"); };
+  };
+  pc1.createOffer().then(function (o) { pc1.setLocalDescription(o); pc2.setRemoteDescription(o); return pc2.createAnswer(); })
+    .then(function (a) { pc2.setLocalDescription(a); pc1.setRemoteDescription(a); });
+}
+var AI_DEFAULTS = { gemini: "gemini-3.5-flash-lite", groq: "openai/gpt-oss-20b", openrouter: "meta-llama/llama-3.1-8b-instruct:free", nullclaw: "local-agent" };
+var AI_SEEDS = {
+  critter: "<!doctype html><html><body style='font-family:sans-serif;text-align:center;background:#132a1c;color:#fff;padding:24px'><h2>Pocket Critter Island</h2><div id='p' style='font-size:72px'>🐣</div><p id='s'>Mood: Happy</p><button onclick=\"p.textContent='🐉';s.textContent='Level 2 Dragon!'\">Feed Berry</button></body></html>",
+  quant: "<!doctype html><html><body style='font-family:monospace;background:#0b0e12;color:#20c997;padding:20px'><h3>TradingView Position Size & Risk Lab</h3>Account ($): <input id='a' value='1000'><br>Risk (%): <input id='r' value='1'><br>Stop (%): <input id='s' value='2'><br><button onclick=\"out.textContent='Size: $'+((+a.value*(+r.value/100))/(+s.value/100)).toFixed(2)\">Compute</button><pre id='out'></pre></body></html>",
+  qc: "SOLAR QC FIELD AUDIT\nArray Block: \nInverter Serial: \nTorque & Ground Check: PASS\nInspector Notes: "
+};
+function loadAiVault() { try { return JSON.parse(safeGet("edito_ai_vault", "{}")); } catch (e) { return {}; } }
+function syncAiUi() {
+  var p = $("ai-prov").value, v = loadAiVault()[p] || {};
+  $("ai-key").value = v.key || ""; $("ai-model").value = v.model || AI_DEFAULTS[p] || "";
+}
+async function runAiPrompt(prompt) {
+  var p = $("ai-prov").value, k = $("ai-key").value.trim(), m = $("ai-model").value.trim() || AI_DEFAULTS[p];
+  state.aiCtrl = new AbortController();
+  if (p === "nullclaw") {
+    return await new Promise(function (res, rej) {
+      var ws = new WebSocket(k || "ws://127.0.0.1:8765");
+      ws.onopen = function () { ws.send(JSON.stringify({ model: m, prompt: prompt })); };
+      ws.onmessage = function (e) { res(e.data); ws.close(); };
+      ws.onerror = function () { rej(new Error("NullClaw WS unreachable")); };
+    });
+  }
+  if (p === "gemini") {
+    var h1 = "generativelanguage." + "googleapis.com";
+    var u1 = "https://" + h1 + "/v1beta/models/" + encodeURIComponent(m) + ":generateContent?key=" + encodeURIComponent(k);
+    var r1 = await fetch(u1, { method: "POST", signal: state.aiCtrl.signal, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }) });
+    var j1 = await r1.json();
+    return (j1.candidates && j1.candidates[0].content.parts[0].text) || JSON.stringify(j1);
+  }
+  var h2 = p === "groq" ? ("api." + "groq.com") : ("openrouter." + "ai/api");
+  var u2 = "https://" + h2 + "/v1/chat/completions";
+  var r2 = await fetch(u2, { method: "POST", signal: state.aiCtrl.signal, headers: { "Content-Type": "application/json", "Authorization": "Bearer " + k }, body: JSON.stringify({ model: m, messages: [{ role: "user", content: prompt }] }) });
+  var j2 = await r2.json();
+  return (j2.choices && j2.choices[0].message.content) || JSON.stringify(j2);
+}
+async function buildTermuxManifest() {
+  var tab = getActiveTab();
+  var body = $("editor-textarea").value;
+  var ts = Date.now();
+  var prev = safeGet("see_prev", "GENESIS");
+  var items = [{ t: body, ts: ts, gps: state.gps }];
+  var files = state.evidence.map(function (ev, i) {
+    return { name: "evidence/img_" + ev.ts + "_" + ev.name.replace(/[^a-zA-Z0-9._-]/g, "_"), sha: ev.sha, size: ev.size, ts: ev.ts };
+  });
+  var chainStr = items.map(function (i) { return i.ts + "|" + i.t + "|" + i.gps; }).join("|||") +
+    "|||" + files.map(function (f) { return f.name + "|" + f.size + "|" + f.ts + "|" + f.sha; }).join("||") +
+    "||" + prev + "||" + state.gps + "||" + VER;
+  var hash = await sha256Hex(chainStr);
+  var sigHex = "";
+  if (state.ecdsa) {
+    var sigBuf = await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, state.ecdsa.privateKey, new TextEncoder().encode(hash));
+    sigHex = Array.from(new Uint8Array(sigBuf)).map(function (b) { return b.toString(16).padStart(2, "0"); }).join("");
+  }
+  return { ver: VER, title: tab ? tab.name : "note.txt", ts: ts, utc: new Date(ts).toISOString(), hash: hash, prev: prev, assay: goldAssay(hash), pub: state.pubRaw, sig: sigHex, chainStr: chainStr, gps: state.gps, items: items, files: files, trade: state.tradeRows };
+}
+async function refreshLiveHash() {
+  var m = await buildTermuxManifest();
+  $("tele-hash").textContent = "SHA256: " + m.hash.slice(0, 10);
+  $("tele-assay").textContent = "ASSAY: " + m.assay;
+}
+async function updateMintCard() {
+  var m = await buildTermuxManifest();
+  $("mint-assay-badge").textContent = "ASSAY: " + m.assay;
+  $("mint-seal-info").textContent = "NEXT SHA-256: " + m.hash + "\nPREV ANCHOR:  " + m.prev + "\nGOLD ASSAY:   " + m.assay + " (1.0 SD = 86,400s)\nEVIDENCE:     " + m.files.length + " file(s) byte-bound in chainStr\nCOVENANT:     k1m=0, M0=0, VERI SUMUS";
+}
+function crc32(bytes) {
+  var c = ~0;
+  for (var i = 0; i < bytes.length; i++) {
+    c ^= bytes[i];
+    for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+  }
+  return (~c) >>> 0;
+}
+function makeStoreZip(entries) {
+  var parts = [], dir = [], offset = 0, enc = new TextEncoder();
+  entries.forEach(function (ent) {
+    var nameBytes = enc.encode(ent.name);
+    var data = ent.bytes instanceof Uint8Array ? ent.bytes : enc.encode(String(ent.bytes));
+    var crc = crc32(data);
+    var lh = new Uint8Array(30 + nameBytes.length);
+    var dv = new DataView(lh.buffer);
+    dv.setUint32(0, 0x04034b50, true); dv.setUint16(4, 20, true);
+    dv.setUint32(14, crc, true); dv.setUint32(18, data.length, true); dv.setUint32(22, data.length, true);
+    dv.setUint16(26, nameBytes.length, true); lh.set(nameBytes, 30);
+    parts.push(lh, data);
+    var cd = new Uint8Array(46 + nameBytes.length);
+    var cdv = new DataView(cd.buffer);
+    cdv.setUint32(0, 0x02014b50, true); cdv.setUint16(4, 20, true); cdv.setUint16(6, 20, true);
+    cdv.setUint32(16, crc, true); cdv.setUint32(20, data.length, true); cdv.setUint32(24, data.length, true);
+    cdv.setUint16(28, nameBytes.length, true); cdv.setUint32(42, offset, true); cd.set(nameBytes, 46);
+    dir.push(cd); offset += lh.length + data.length;
+  });
+  var dirSize = dir.reduce(function (s, b) { return s + b.length; }, 0);
+  var eocd = new Uint8Array(22), edv = new DataView(eocd.buffer);
+  edv.setUint32(0, 0x06054b50, true); edv.setUint16(8, entries.length, true); edv.setUint16(10, entries.length, true);
+  edv.setUint32(12, dirSize, true); edv.setUint32(16, offset, true);
+  return new Blob(parts.concat(dir, [eocd]), { type: "application/zip" });
+}
+function triggerDownload(filename, blob) {
+  var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+}
+function loadLivingCapsule(cap) {
+  if (!cap || !cap.manifest) return;
+  sha256Hex(cap.manifest.chainStr).then(function (recomputed) {
+    var valid = recomputed === cap.manifest.hash;
+    var b = $("living-banner"); b.classList.add("on");
+    b.innerHTML = "<b>" + (valid ? "VERIFIED LIVING LETTER" : "HASH MISMATCH WARNING") + "</b> · Assay: <b>" + cap.manifest.assay + "</b> · Author: " + (cap.manifest.pub || "Unknown") + "<br>SHA-256: <code>" + recomputed + "</code>";
+    if (cap.manifest.items && cap.manifest.items[0]) {
+      $("editor-textarea").value = cap.manifest.items[0].t || "";
+      getActiveTab().content = $("editor-textarea").value;
+    }
+    if (Array.isArray(cap.trade)) { state.tradeRows = cap.trade; renderTrade(); }
+    if (Array.isArray(cap.mediaData)) { state.evidence = cap.mediaData; renderMedia(); }
+    refreshLiveHash();
+  });
+}
+window.addEventListener("DOMContentLoaded", async function () {
+  await initKeys();
+  createTab("notes.txt", "");
+  setInterval(function () { $("tele-clock").textContent = "UTC: " + new Date().toISOString().replace("T", " ").slice(0, 23); }, 250);
+  $("tele-gps").onclick = function () {
+    if (!navigator.geolocation) return;
+    navigator.geolocation.getCurrentPosition(function (p) {
+      state.gps = p.coords.latitude.toFixed(6) + "," + p.coords.longitude.toFixed(6);
+      $("tele-gps").textContent = "GPS: " + state.gps; refreshLiveHash();
+    }, function () { $("tele-gps").textContent = "GPS: DENIED"; });
+  };
+  $("tele-lang").onclick = function () {
+    state.lang = state.lang === "EN" ? "ES" : "EN";
+    $("tele-lang").textContent = state.lang === "EN" ? "ENG / ESP" : "ESP / ENG";
+  };
+  $("editor-textarea").oninput = function () { getActiveTab().content = this.value; refreshLiveHash(); };
+  $("btn-new-tab").onclick = function () { createTab(); };
+  $("btn-rename-tab").onclick = function () { var t = getActiveTab(), n = prompt("Tab name:", t.name); if (n) { t.name = n; $("active-doc-label").textContent = "Document: " + n; renderTabs(); } };
+  $("btn-bcast-note").onclick = function () { broadcastPacket({ type: "tab", name: getActiveTab().name, content: $("editor-textarea").value }); appendChat("Broadcasted note to mesh"); };
+  $("btn-save").onclick = function () { triggerDownload(getActiveTab().name, new Blob([$("editor-textarea").value], { type: "text/plain" })); };
+  $("btn-save-as").onclick = function () { var n = prompt("Save file as:", getActiveTab().name); if (n) { getActiveTab().name = n; renderTabs(); triggerDownload(n, new Blob([$("editor-textarea").value], { type: "text/plain" })); } };
+  $("btn-wrap").onclick = function () { $("editor-textarea").classList.toggle("nowrap"); };
+  $("btn-clear").onclick = function () { pushUndo(getActiveTab()); $("editor-textarea").value = ""; getActiveTab().content = ""; refreshLiveHash(); };
+  $("btn-undo").onclick = function () { var t = getActiveTab(); if (t.undo.length) { t.redo.push($("editor-textarea").value); $("editor-textarea").value = t.undo.pop(); t.content = $("editor-textarea").value; } };
+  $("btn-redo").onclick = function () { var t = getActiveTab(); if (t.redo.length) { t.undo.push($("editor-textarea").value); $("editor-textarea").value = t.redo.pop(); t.content = $("editor-textarea").value; } };
+  $("btn-find-next").onclick = function () { var ta = $("editor-textarea"), q = $("find-input").value; if (!q) return; var idx = ta.value.indexOf(q, ta.selectionEnd); if (idx < 0) idx = ta.value.indexOf(q, 0); if (idx >= 0) { ta.focus(); ta.setSelectionRange(idx, idx + q.length); } };
+  $("btn-replace").onclick = function () { var ta = $("editor-textarea"), q = $("find-input").value, r = $("replace-input").value; if (q && ta.value.slice(ta.selectionStart, ta.selectionEnd) === q) { pushUndo(getActiveTab()); ta.setRangeText(r, ta.selectionStart, ta.selectionEnd, "end"); getActiveTab().content = ta.value; } };
+  $("btn-replace-all").onclick = function () { var ta = $("editor-textarea"), q = $("find-input").value, r = $("replace-input").value; if (q) { pushUndo(getActiveTab()); ta.value = ta.value.split(q).join(r); getActiveTab().content = ta.value; } };
+  $("btn-preview").onclick = function () { $("preview-card").classList.add("on"); $("preview-frame").srcdoc = $("editor-textarea").value; };
+  $("btn-close-preview").onclick = function () { $("preview-card").classList.remove("on"); };
+  $("btn-open-blob").onclick = function () { window.open(URL.createObjectURL(new Blob([$("editor-textarea").value], { type: "text/html" })), "_blank", "noopener,noreferrer"); };
+  $("btn-open").onclick = $("btn-add-media").onclick = function () { $("file-picker").click(); };
+  $("file-picker").onchange = function (e) {
+    Array.from(e.target.files).forEach(function (f) {
+      var r = new FileReader();
+      r.onload = async function () {
+        var buf = new Uint8Array(r.result);
+        var sha = await sha256Hex(buf);
+        if (f.type.indexOf("image/") === 0) {
+          var dr = new FileReader();
+          dr.onload = function () { state.evidence.push({ name: f.name, type: f.type, size: f.size, ts: Date.now(), sha: sha, bytes: buf, dataUrl: dr.result }); renderMedia(); refreshLiveHash(); };
+          dr.readAsDataURL(f);
+        } else {
+          createTab(f.name, new TextDecoder().decode(buf));
+        }
+      };
+      r.readAsArrayBuffer(f);
+    });
+    e.target.value = "";
+  };
+  $("btn-tab-edit").onclick = function () { showView("edit"); };
+  $("btn-tab-p2p").onclick = function () { showView("p2p"); };
+  $("btn-tab-trade").onclick = function () { showView("trade"); };
+  $("btn-tab-post").onclick = function () { showView("post"); };
+  $("btn-tab-ai").onclick = function () { showView("ai"); };
+  $("btn-tab-mint").onclick = function () { showView("mint"); };
+  $("btn-tab-tools").onclick = function () { showView("tools"); };
+  $("btn-unlock-lan").onclick = async function () { try { var s = await navigator.mediaDevices.getUserMedia({ audio: true }); s.getTracks().forEach(function (t) { t.stop(); }); logEvent("LAN IP mDNS unlocked"); } catch (e) { logEvent("Mic denied; STUN fallback active"); } };
+  $("btn-p2p-offer").onclick = createWebRtcOffer;
+  $("btn-p2p-accept").onclick = acceptWebRtcToken;
+  $("btn-p2p-copy").onclick = function () { navigator.clipboard.writeText($("p2p-signal-box").value); logEvent("Copied signal token"); };
+  $("btn-p2p-meh").onclick = runMehLoopback;
+  $("btn-p2p-merge").onclick = function () { state.tabs.forEach(function (t) { broadcastPacket({ type: "tab", name: t.name, content: t.content }); }); appendChat("Sent all tabs to mesh"); };
+  $("btn-p2p-beam").onclick = async function () { var m = await buildTermuxManifest(); broadcastPacket({ type: "capsule", capsule: { manifest: m, trade: state.tradeRows, mediaData: state.evidence.map(function (ev) { return { name: ev.name, type: ev.type, size: ev.size, ts: ev.ts, sha: ev.sha, dataUrl: ev.dataUrl }; }) } }); appendChat("Beamed Living Letter to mesh!"); };
+  $("btn-chat-send").onclick = function () {
+    var msg = $("chat-input").value.trim(); if (!msg) return; $("chat-input").value = "";
+    if (msg.indexOf("/join ") === 0) { state.room = msg.slice(6).trim() || "#lobby"; updateRoster(); appendChat("Joined room"); return; }
+    appendChat("Me: " + msg); broadcastPacket({ type: "chat", room: state.room, text: msg });
+  };
+  $("btn-trade-add").onclick = function () { state.tradeRows.push({ item: "Work / Item", qty: "1", sd: 0.1, status: "PENDING" }); renderTrade(); };
+  $("btn-tpl-solar").onclick = function () { state.tradeRows.push({ item: "Solar Array QC Sign-off", qty: "1", sd: 0.25, status: "VERIFIED" }); renderTrade(); };
+  $("btn-tpl-trueque").onclick = function () { state.tradeRows.push({ item: "Trueque Exchange (1:1)", qty: "1", sd: 0.5, status: "CO-SIGNED" }); renderTrade(); };
+  syncAiUi(); $("ai-prov").onchange = syncAiUi;
+  $("btn-ai-save").onclick = function () { var v = loadAiVault(), p = $("ai-prov").value; v[p] = { key: $("ai-key").value.trim(), model: $("ai-model").value.trim() }; safeSet("edito_ai_vault", JSON.stringify(v)); $("ai-out").textContent = "Saved " + p + " key & model."; };
+  document.querySelectorAll("[data-seed]").forEach(function (b) { b.onclick = function () { $("ai-out").textContent = AI_SEEDS[b.getAttribute("data-seed")] || ""; }; });
+  $("btn-ai-run").onclick = async function () {
+    $("ai-out").textContent = "Thinking...";
+    try {
+      var res = await runAiPrompt($("ai-prompt").value);
+      if ($("ai-critic").checked) res = await runAiPrompt("Review and refine this code/output, returning clean final result only:\n\n" + res);
+      $("ai-out").textContent = res;
+    } catch (e) { $("ai-out").textContent = "AI Error: " + e.message; }
+  };
+  $("btn-ai-stop").onclick = function () { if (state.aiCtrl) state.aiCtrl.abort(); };
+  $("btn-ai-apply").onclick = function () { var code = $("ai-out").textContent.replace(/^```[a-z]*\n?|```$/gi, ""); pushUndo(getActiveTab()); $("editor-textarea").value = code; getActiveTab().content = code; refreshLiveHash(); showView("edit"); };
+  $("btn-ai-apply-prev").onclick = function () { $("btn-ai-apply").click(); $("btn-preview").click(); };
+  $("btn-mint-manifest").onclick = async function () {
+    var m = await buildTermuxManifest(); safeSet("see_prev", m.hash); updateMintCard();
+    triggerDownload("manifest-" + m.hash.slice(0, 6) + ".json", new Blob([JSON.stringify(m, null, 2)], { type: "application/json" }));
+  };
+  $("btn-mint-letter").onclick = async function () {
+    var m = await buildTermuxManifest(); safeSet("see_prev", m.hash); updateMintCard();
+    var cap = { manifest: m, trade: state.tradeRows, mediaData: state.evidence.map(function (ev) { return { name: ev.name, type: ev.type, size: ev.size, ts: ev.ts, sha: ev.sha, dataUrl: ev.dataUrl }; }) };
+    var clone = document.documentElement.cloneNode(true);
+    var oldCap = clone.querySelector("#edito-living-capsule"); if (oldCap) oldCap.remove();
+    clone.querySelector("#editor-textarea").textContent = "";
+    clone.querySelector("#media-strip").innerHTML = "";
+    var sc = document.createElement("script"); sc.id = "edito-living-capsule"; sc.type = "application/json"; sc.textContent = JSON.stringify(cap);
+    clone.querySelector("body").appendChild(sc);
+    triggerDownload("LETTER-" + m.hash.slice(0, 6) + ".html", new Blob(["<!DOCTYPE html>\n" + clone.outerHTML], { type: "text/html" }));
+  };
+  $("btn-mint-zip").onclick = async function () {
+    var m = await buildTermuxManifest(); safeSet("see_prev", m.hash); updateMintCard();
+    var entries = [
+      { name: "manifest.json", bytes: JSON.stringify(m, null, 2) },
+      { name: "SEIGNIORAGE.txt", bytes: "k1m=0\nM0=0\n1 SD=86400s\nVERI SUMUS\n" },
+      { name: "index.html", bytes: "<!DOCTYPE html><html><meta charset='utf-8'><body><h2>EDÍTO Sealed Report (" + m.hash.slice(0, 12) + ")</h2><p>Assay: " + m.assay + "</p><pre>" + m.items[0].t.replace(/</g, "&lt;") + "</pre></body></html>" }
+    ];
+    state.evidence.forEach(function (ev, i) { if (ev.bytes) entries.push({ name: m.files[i].name, bytes: ev.bytes }); });
+    triggerDownload("SEE-" + m.hash.slice(0, 6) + "-" + m.ts + ".zip", makeStoreZip(entries));
+  };
+  $("btn-mint-tx").onclick = async function () {
+    var m = await buildTermuxManifest();
+    var tx = { type: "AIRGAP-SOLAR-TX", ver: VER, hash: m.hash, assay: m.assay, pub: m.pub, sig: m.sig, trade: state.tradeRows, covenant: "M0=0, k1m=0" };
+    triggerDownload("TX-" + m.hash.slice(0, 6) + ".zip", makeStoreZip([{ name: "tx-receipt.json", bytes: JSON.stringify(tx, null, 2) }]));
+  };
+  $("btn-verify-live").onclick = async function () {
+    var m = await buildTermuxManifest(), prev = safeGet("see_prev", "GENESIS");
+    $("verify-out").textContent = "Live SHA-256: " + m.hash + "\nLast Anchor:  " + prev + "\nStatus:       " + (m.hash === prev ? "MATCHES LAST MINT" : "NEW UNMINTED STATE");
+  };
+  $("btn-verify-file").onclick = function () { $("verify-picker").click(); };
+  $("verify-picker").onchange = function (e) {
+    var f = e.target.files[0]; if (!f) return;
+    var r = new FileReader();
+    r.onload = async function () {
+      var txt = String(r.result || "");
+      var mObj = null;
+      if (f.name.endsWith(".json")) { mObj = JSON.parse(txt); }
+      else if (f.name.endsWith(".html")) { var doc = new DOMParser().parseFromString(txt, "text/html"); var el = doc.querySelector("#edito-living-capsule"); if (el) mObj = JSON.parse(el.textContent).manifest; }
+      if (mObj && mObj.chainStr) {
+        var h = await sha256Hex(mObj.chainStr);
+        $("verify-out").textContent = "File: " + f.name + "\nExpected: " + mObj.hash + "\nComputed: " + h + "\nResult:   " + (h === mObj.hash ? "PASS (VERI SUMUS)" : "FAIL (TAMPERED)");
+      } else { $("verify-out").textContent = "Loaded " + f.name + " (" + txt.length + " bytes). Use Termux python hashlib to verify ZIP bytes."; }
+    };
+    r.readAsText(f); e.target.value = "";
+  };
+  $("btn-reset-chain").onclick = function () { safeSet("see_prev", "GENESIS"); updateMintCard(); logEvent("Reset see_prev to GENESIS"); };
+  $("btn-export-pub").onclick = function () { navigator.clipboard.writeText(state.pubRaw); logEvent("Copied Public Key: " + state.pubRaw); };
+  var bootCap = document.querySelector("#edito-living-capsule");
+  if (bootCap) { try { loadLivingCapsule(JSON.parse(bootCap.textContent)); } catch (e) {} }
+  refreshLiveHash();
+});
+</script>
+</body>
+</html>
+
+
+
