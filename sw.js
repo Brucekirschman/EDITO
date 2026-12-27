@@ -1,7 +1,8 @@
-const CACHE_NAME = "edito-v0-7-cache";
+const CACHE_NAME = "edito";
 const ASSETS = [
   "./",
   "./EDITO-v0.6.html"
+  "./EDITO-v0.6.3.html"
 ];
 
 self.addEventListener("install", (event) => {
