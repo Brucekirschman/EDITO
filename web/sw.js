@@ -6,7 +6,9 @@ const ASSETS = [
   "./EDITO-v0.6.3-MANUAL.html",
   "./EDITO-v0.6.3-MANUAL-ESP.html",
   "./EDITO-v0.6.3-OPERATIONS.html",
-  "./EDITO-v0.6.3-OPERATIONS-ESP.html"
+  "./EDITO-v0.6.3-OPERATIONS-ESP.html",
+  "./EDITO-FREEBUFF-GUIDE.html",
+  "./EDITO-FREEBUFF-GUIDE-ESP.html"
 ];
 
 self.addEventListener("install", (event) => {

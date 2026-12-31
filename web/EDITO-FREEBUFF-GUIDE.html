@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Make your own web app with Freebuff — A Family Guide</title>
+<style>
+  :root { --ink:#1c2430; --muted:#5b6b7f; --paper:#fbf8f1; --card:#ffffff; --line:#e3dccd; --accent:#125a9c; --warn:#8a3b12; --soft:#f1ece0; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink); font-family: Georgia, "Times New Roman", serif; line-height:1.6; font-size:17px; }
+  main { max-width: 760px; margin: 0 auto; padding: 40px 22px 64px; }
+  header { border-bottom: 3px double var(--line); padding-bottom: 18px; margin-bottom: 20px; }
+  h1 { font-size: 2rem; margin: 0 0 4px; letter-spacing: .3px; }
+  .sub { color: var(--muted); font-style: italic; margin: 0; }
+  h2 { font-size: 1.3rem; margin: 38px 0 8px; color: var(--accent); border-bottom: 1px solid var(--line); padding-bottom: 4px; }
+  h3 { font-size: 1.05rem; margin: 22px 0 6px; }
+  p, li { margin: 8px 0; }
+  ol, ul { padding-left: 24px; }
+  ol li { margin: 10px 0; }
+  a { color: var(--accent); }
+  .topnav { font-family: system-ui, sans-serif; font-size: .92rem; margin: 0 0 18px; }
+  .topnav a { margin-right: 14px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 18px; margin:14px 0; }
+  .note { background:#fff7e6; border-left: 4px solid #c98a1b; padding: 10px 14px; margin: 12px 0; border-radius: 0 8px 8px 0; }
+  .warnbox { background:#fdeee7; border-left: 4px solid var(--warn); padding: 10px 14px; margin: 12px 0; border-radius: 0 8px 8px 0; }
+  .steps { background:var(--card); border:1px solid var(--line); border-radius:10px; padding: 10px 18px 10px 20px; }
+  code { font-family: ui-monospace, Menlo, monospace; font-size:.88em; background:var(--soft); padding:1px 5px; border-radius:4px; }
+  .say { font-style: italic; }
+  footer { margin-top: 44px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: .9rem; }
+  @media print { body { background:#fff; font-size: 11.5pt; } .topnav { display:none; } main { padding: 0; max-width: none; } h2 { page-break-after: avoid; } .card, .steps, .note, .warnbox { page-break-inside: avoid; } }
+</style>
+</head>
+<body>
+<main>
+
+<div class="topnav">
+  <a href="index.html">&larr; Family page</a>
+  <a href="EDITO-FREEBUFF-GUIDE-ESP.html">Leer en Español</a>
+</div>
+
+<header>
+  <h1>Make your own web app with Freebuff</h1>
+  <p class="sub">A short family guide — for everyone, with no coding needed.</p>
+</header>
+
+<p>Freebuff is a helper in a chat. You tell it what you want, and it writes the computer code and builds a small <strong>web app</strong> for you. A web app is a page or a small tool that opens in a browser, like a calculator or a list. You do not need to know how to program. You need only to say what you want, in your own words.</p>
+
+<h2>1. Before you start</h2>
+<ul>
+  <li>Use Freebuff on your phone (the Freebuff app), or on the web or a desktop computer. A computer is easier for bigger apps; a phone is fine for small ones.</li>
+  <li>Some steps, like keeping your work on GitHub, use a free GitHub account. Freebuff can tell you what to do.</li>
+  <li>Keep your idea small at first. A page with a list is a good first app.</li>
+</ul>
+
+<h2>2. Make your first app</h2>
+<ol class="steps">
+  <li>Open Freebuff and start a new chat.</li>
+  <li>Tell it what you want, in your own words. For example: <span class="say">"Make a simple web page with a list of our family birthdays."</span> Or: <span class="say">"Make a small calculator for the cost of solar panels."</span></li>
+  <li>Answer its questions. If you are not sure what to pick, say: <span class="say">"You choose the simple option."</span></li>
+  <li>Wait. Freebuff writes the files and builds the app. This can take a few minutes.</li>
+  <li>Look at the preview to see the app. If the preview is not on your screen, ask: <span class="say">"Show me the preview."</span></li>
+  <li>Try the buttons and the text. Does it do what you wanted?</li>
+</ol>
+
+<h2>3. Ask for changes</h2>
+<ol class="steps">
+  <li>Stay in the same chat. Freebuff remembers what it made.</li>
+  <li>Ask for one change at a time, in plain words. For example: <span class="say">"Make the title bigger."</span> <span class="say">"Change the blue to green."</span> <span class="say">"Add a button that clears the list."</span></li>
+  <li>Look at the preview again after each change.</li>
+  <li>If something breaks, tell Freebuff what you see: <span class="say">"The page is blank. Please fix it."</span> Or: <span class="say">"The Save button does nothing."</span></li>
+</ol>
+
+<h2>4. Share your app</h2>
+<ol class="steps">
+  <li>When the app looks right, ask: <span class="say">"Publish this app and give me a link I can share."</span></li>
+  <li>Freebuff puts the app on the internet and gives you a web address, a link like <code>https://your-app.freebuff.site</code>.</li>
+  <li>Send that link to your family. Anyone with the link can open it in a browser, on a phone or on a computer.</li>
+  <li>To change the app later, go back to the same chat, ask for the change, and publish again.</li>
+</ol>
+
+<div class="warnbox">
+  <strong>A public page is open to everyone with the link.</strong> Do not put passwords, card numbers, or private family details in a public app. Do not type secrets into any web page you did not make yourself.
+</div>
+
+<h2>5. Good habits</h2>
+<ul>
+  <li><strong>One thing at a time.</strong> Small steps are easy to check and easy to fix.</li>
+  <li><strong>Ask in simple words.</strong> Say: <span class="say">"Explain this like I am not a programmer."</span></li>
+  <li><strong>Check the result yourself.</strong> A helper can make mistakes. Read the text and press every button on your phone before you share the app.</li>
+  <li><strong>Keep a copy.</strong> Your work can be saved on GitHub, as this family page is. Ask Freebuff to save your files there.</li>
+  <li><strong>Say when you are done.</strong> You can stop at any time. Freebuff runs one step when you ask for it.</li>
+</ul>
+
+<h2>6. Ideas to try</h2>
+<ul>
+  <li>A family recipe page.</li>
+  <li>A list of birthdays with a reminder of the next one.</li>
+  <li>A shopping list you can tick off.</li>
+  <li>A small quiz for the children.</li>
+  <li>A calculator for solar panels, or for a family budget.</li>
+  <li>A page to show photos of the garden and track when you planted each plant.</li>
+  <li>A simple timer for bread or for the water tank.</li>
+</ul>
+
+<h2>7. Words you may hear</h2>
+<div class="card">
+  <ul>
+    <li><strong>Web app:</strong> a page or small tool that opens in a browser.</li>
+    <li><strong>Preview:</strong> a look at your app before you share it.</li>
+    <li><strong>Publish:</strong> to put your app on the internet so others can open it.</li>
+    <li><strong>Link (or URL):</strong> the web address you share, like <code>https://your-app.freebuff.site</code>.</li>
+    <li><strong>File:</strong> a document on a computer, for example a page like this one.</li>
+    <li><strong>GitHub:</strong> a place on the internet that keeps copies of files, so work is not lost.</li>
+  </ul>
+</div>
+
+<footer>
+  <p>Make your own web app with Freebuff · A Family Guide · Print it and keep the paper copy with your family papers.</p>
+  <p>See also: <a href="index.html">Family page</a> · <a href="EDITO-v0.6.3-OPERATIONS.html">Step-by-Step Operation Guide</a> · <a href="EDITO-FREEBUFF-GUIDE-ESP.html">Guía en Español</a></p>
+</footer>
+
+</main>
+</body>
+</html>
