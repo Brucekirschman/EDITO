@@ -1,0 +1,129 @@
+
+OPERATOR'S TECHNICAL MANUAL: EDÍTO-v0.6.3
+
+Sovereign P2P Workspace, Mutual-Credit Ledger & Cryptographic Living-Letter Engine
+Architecture Revision: EDITO-v0.6.3 · License: AGPL-3.0 · Monetary Covenant: M0 = 0, k1m = 0 · VERI SUMUS
+
+1. SYSTEM ARCHITECTURE & EXECUTION MODEL
+
+
+1.1 Zero-Server Single-File Progressive Web App (PWA)
+
+EDITO-v0.6.3.html is a self-contained, single-file HTML5/ES6+ application designed to execute identically from:
+• Local Filesystem / File Providers: file://, Android content://nextapp.fx..., or desktop local directories.
+• Static HTTPS Hosting + Service Worker (sw.js): Cache-first offline execution via Progressive Web App manifest and service worker (CACHE_NAME = "edito-v0.6.3").
+• Self-Replicating Living Letters (LETTER-<hash6>.html): Any minted Living Letter embeds the full EDÍTO engine alongside a canonical signed JSON capsule (#edito-living-capsule), making every exported artifact simultaneously a verifiable record and an offline execution node.
+
+1.2 Hardware & Telemetry HUD (#tele-header)
+
+• Crystal-Synchronized UTC Clock (#tele-clock): Renders ISO-8601 UTC timestamps to millisecond precision (YYYY-MM-DD HH:MM:SS.mmm, 250 ms tick). Tools -> Sync UTC measures HTTP HEAD round-trip latency (t1 - t0) / 2 against the Date response header to compute local clock drift in milliseconds.
+• Ephemeral Cryptographic Identity (#tele-pk): Generates an ECDSA keypair over NIST curve P-256 (SHA-256 digest) on boot via WebCrypto (crypto.subtle.generateKey), exports the SubjectPublicKeyInfo (SPKI) structure, and displays PK:<first-8-hex-of-SHA256(SPKI)> in the header and full Base64URL SPKI in Tools.
+• Geolocation & Compass Heading (#tele-gps, #tele-hdg): Binds WGS84 latitude/longitude (6 decimal places, ~0.11 m resolution) via navigator.geolocation.getCurrentPosition and magnetic/true heading (0°–359°) via deviceorientation (webkitCompassHeading or 360 - alpha).
+• Live Composite Digest & Gold Assay Seal (#tele-hash, #tele-assay): Recomputes SHA-256(chainStr) continuously on every document edit, attachment, or GPS lock, displaying the 10-character hex prefix and deterministic Gold Assay Tamper-Seal ((parseInt(hash.slice(0, 4), 16) / 65535).toFixed(4) + " g Au"), anchored to the unit parity 1.0 Solar Day = 86,400 seconds = 1.0000 g Au.
+• Bilingual Runtime (#tele-lang): Toggles UI controls between English (EN) and Spanish (ES) without reloading state.
+
+2. WORKSPACE, MULTI-TAB EDITOR & ISOLATED PREVIEW
+
+
+2.1 Multi-Tab Document State (state.tabs)
+
+• Each tab maintains { id, name, content, undo[], redo[] } in memory (40-step per-tab undo/redo ring buffer) with live Find, Replace, Replace All, line-wrap toggle, and Broadcast Note mesh dispatch.
+• Non-image files opened via Open decode as UTF-8 text into a new tab; image files (image/*) decode via FileReader into Uint8Array + DataURL and attach to state.evidence.
+
+2.2 Full-Height Scrollable Evidence Gallery (#media-strip)
+
+• #workspace uses vertical scroll (overflow-y: auto) with discrete .card containers across all views (Edit, P2P, TRADE, POST, AI, MINT, Tools).
+• Attached JPEGs/images render inside .media-card panels at width: 100%; height: auto; object-fit: contain; (zero bottom clipping), displaying filename, exact byte size, and per-file SHA-256 digest.
+
+2.3 Origin-Isolated Sandboxed Live Preview (#preview-card)
+v DOM, Canvas, and form interactions while remaining cryptographically isolated from the parent window's localStorage (edito_ai_vault, see_prev) and WebCrypto ECDSA private key. Open Isolated Tab spawns a separate blob: URL with noopener,noreferrer.
+
+
+
+3. SERVERLESS WEBRTC MESH (p2p2p) & BILATERAL SETTLEMENT
+
+
+3.1 Zero-Server Signaling & .local mDNS LAN Unlock
+
+• Manual & Compressed URL/QR Handshake: EDÍTO requires no signaling server, WebSocket broker, or cloud relay. Create Offer gathers ICE candidates (host LAN + srflx STUN via google.com) and serializes the Session Description Protocol (SDP) object.
+• Deflate-Raw Token Compression (packSignal / unpackSignal): Show QR / Link compresses the SDP JSON using native CompressionStream("deflate-raw"), encodes it as URL-safe Base64 (#offer=<token> or #answer=<token>), renders a deterministic visual matrix (#qr-canvas), and enables single-paste link/token exchange. Opening an #offer= or #answer= URL automatically opens P2P and pre-loads the token.
+• Defeating .local mDNS Obfuscation (1. Unlock LAN IP): Modern mobile browsers mask local 192.168.x.x host candidates behind .local mDNS hostnames unless media device access has been granted, preventing zero-internet pairing. 1. Unlock LAN IP requests a transient audio track via navigator.mediaDevices.getUserMedia({ audio: true }) and immediately stops all tracks (track.stop()), exposing local LAN ICE candidates for offline hotspot/router pairing.
+• Loopback Mesh Emulator Hub (MEH Loopback): Instantiates two local RTCPeerConnection objects (MEH-A and MEH-B) inside the same browser context, exchanging ICE candidates and data channels directly so single-device operators can test packet routing, IRC channels, and PAY settlement offline.
+
+3.2 Multi-Hop Gossip Relay (p2p2p) & IRC Rooms
+
+• Loop-Free Packet Forwarding (broadcastPacket): Every outbound RTCDataChannel JSON envelope carries { id, hops, type, ... }. Nodes track seen message IDs in state.seenIds (Set) and forward unseen packets across all open peer channels in state.peers up to hops <= 6. This bridges disconnected Wi-Fi routers or hotspots through intermediate relay peers without echo storms.
+• Topic Channels (/join #room): Typing /join #<channel> in #chat-input filters displayed chat messages to the active channel (#lobby by default) while maintaining underlying mesh connectivity.
+• Document & Living-Letter Mesh Sync: Merge Open Tabs broadcasts every open editor tab (type: "tab") across the mesh; Beam Living Letter transmits the complete signed capsule (type: "capsule", including manifest, TRADE ledger rows, and embedded evidence DataURLs) directly to connected peers.
+
+3.3 Mutual-Credit Covenant (M0 = 0, k1m = 0) & PAY Co-Signing
+
+• Monetary Invariants: M0 = 0 (zero pre-minted base supply) and k1m = 0 (zero seigniorage/extraction). New credit units enter circulation strictly when two counterparties bilaterally co-sign a real exchange of work or goods.
+• Unit of Account: 1.0 Solar Day (SD) = 86,400 seconds = 1.0000 g Au parity (displayed alongside reference MXN equivalent in TRADE).
+• Interactive Co-Sign Flow: Typing PAY <amount> <memo> in P2P chat broadcasts a type: "pay" proposal. Receiving peers render an inline Co-Sign & Settle <amount> SD button; clicking it appends the settled row into state.tradeRows (TRADE ledger) and broadcasts confirmation back across the mesh.
+
+
+
+4. SOVEREIGN AI WORKBENCH (#view-ai)
+
+
+4.1 Multi-Provider Credential Vault (edito_ai_vault)
+
+• Stores per-provider { key, model } configurations in localStorage under edito_ai_vault, isolated from exported Living Letters (which serialize DOM state rather than localStorage).
+• Supported Transports:
+	• Google Gemini (gemini): Direct HTTPS POST to googleapis.com<model>:generateContent?key=<key>.
+	• Groq (groq): Direct OpenAI-compatible POST to groq.com with Bearer token.
+	• OpenRouter (openrouter): Direct OpenAI-compatible POST to openrouter.ai/api/v1/chat/completions with Bearer token.
+	• Local NullClaw Agent (nullclaw): Local WebSocket connection (ws://127.0.0.1:8765 default) dispatching { model, prompt } JSON frames to an on-device or LAN sovereign agent.
+
+4.2 Editable Model Combo-Box, Critic Pass & Starter Seeds
+
+• Future-Proof Model Selector (#ai-model + #ai-model-list): <input list="ai-model-list"> pre-populates defaults (gemini-3.5-flash-lite, openai/gpt-oss-20b, meta-llama/llama-3.1-8b-instruct:free) while allowing free-text entry of any future model identifier.
+• Abort Control (Stop) & Multi-Agent Critic Pass: Every fetch request binds an AbortController (state.aiCtrl) for immediate cancellation. Enabling Multi-Agent Critic Pass chains a second automated review pass ("Review and refine this code/output, returning clean final result only") before writing to #ai-out.
+• Built-In Starter Seeds: Seed: Critter Island (interactive HTML/JS game), Seed: TradingView Lab (position-size & risk calculator), and Seed: Solar QC (field inspection checklist). Apply to Active Tab strips Markdown code fences and writes straight into the active editor buffer; Apply & Preview immediately executes the result inside the sandboxed <iframe>.
+
+5. CRYPTOGRAPHIC MINTING, LIVING LETTERS & TERMUX VERIFICATION
+
+
+5.1 Canonical chainStr & manifest.json Schema
+
+Every minted artifact computes a deterministic SHA-256 seal over chainStr, binding document text, millisecond timestamps, WGS84 GPS coordinates, every attached evidence file's path, byte size, timestamp, and raw SHA-256 digest, the previous chain anchor (see_prev, defaulting to GENESIS), and the engine version string:
+text
+chainStr = items.map(i => `${i.ts}|${i.t}|${i.gps}`).join("|||")
+         + "|||"
+         + files.map(f => `${f.name}|${f.size}|${f.ts}|${f.sha}`).join("||")
+         + `||${prev}||${gps}||EDITO-v0.6.3`
+Use code with caution.
+• manifest.json Fields: { ver, title, ts, utc, hash, prev, assay, pub, sig, chainStr, gps, items, files, trade }.
+• sig (ECDSA P-256 Signature): Hex-encoded signature over hash generated with state.ecdsa.privateKey ({ name: "ECDSA", hash: "SHA-256" }).
+
+5.2 Three-Way MINT Outputs (#view-mint)
+
+1. Mint Living Letter (LETTER-<hash6>.html): Clones document.documentElement, clears transient editor/media DOM nodes, and injects <script id="edito-living-capsule" type="application/json"> containing { manifest, trade, mediaData }. Because localStorage is never serialized, API keys remain strictly on the author's device. On open, any browser automatically recomputes SHA-256(cap.manifest.chainStr), compares against cap.manifest.hash, displays the VERIFIED LIVING LETTER banner, and restores the text, TRADE rows, and full-res images into the workspace.
+2. Export manifest.json (manifest-<hash6>.json): Exports the standalone canonical JSON receipt and advances see_prev to m.hash.
+3. Mint Evidence Archive (SEE-<hash6>-<ts>.zip) & Air-Gap TX (TX-<hash6>.zip): Uses a built-in zero-dependency STORE-mode ZIP builder (makeStoreZip with IEEE 802.3 CRC-32) to package manifest.json, SEIGNIORAGE.txt (k1m=0, M0=0, 1 SD=86400s, VERI SUMUS), index.html, and raw evidence/img_<ts>_<filename> bytes without compression alteration.
+
+5.3 Zero-App / Zero-AI Third-Party Verification (Termux / Python)
+
+Any external auditor can verify a minted .zip or manifest.json offline using Python's standard library (json, hashlib) with zero browser or AI involvement:
+python
+import json, hashlib
+
+m = json.load(open("manifest.json"))
+h_chain = hashlib.sha256(m["chainStr"].encode()).hexdigest()
+assert h_chain == m["hash"], f"CHAIN MISMATCH: {h_chain} != {m['hash']}"
+
+for f in m["files"]:
+    h_file = hashlib.sha256(open(f["name"], "rb").read()).hexdigest()
+    assert h_file == f["sha"], f"BYTE MISMATCH on {f['name']}"
+
+print("VERI SUMUS — chain: True, bytes: True, assay:", m["assay"])
+Use code with caution.
+
+6. FIELD TROUBLESHOOTING & OPERATIONAL NOTES
+
+• GitHub Mobile Web Uploads: On Android browsers, GitHub's drag-and-drop /upload endpoint can reject content:// URIs. Always commit updates via Add file -> Create new file (paste) or git push from Termux, and increment CACHE_NAME in sw.js ("edito-v0.6.3") so offline Service Worker caches refresh cleanly.
+• Cross-NAT WebRTC Pairing: When pairing across the internet (e.g., Yucatán ↔ Kentucky), exchange Offer and Answer tokens within ~30 seconds before NAT UDP port mappings expire; if both peers sit behind strict carrier symmetric NAT, place at least one peer on standard Wi-Fi.
+• Storage Hygiene (Tools -> Prune Storage): Clears localStorage (see_prev, edito_ai_vault, legacy cached entries) and reloads a clean GENESIS state.
+— END OF OPERATOR'S TECHNICAL MANUAL (EDÍTO-v0.6.3) —
+
