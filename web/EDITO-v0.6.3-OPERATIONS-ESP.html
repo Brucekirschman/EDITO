@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EDÍTO v0.6.3 — Guía de Operación Paso a Paso</title>
+<style>
+  :root { --ink:#1c2430; --muted:#5b6b7f; --paper:#fbf8f1; --card:#ffffff; --line:#e3dccd; --accent:#125a9c; --warn:#8a3b12; --soft:#f1ece0; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink); font-family: Georgia, "Times New Roman", serif; line-height:1.6; font-size:17px; }
+  main { max-width: 760px; margin: 0 auto; padding: 40px 22px 64px; }
+  header { border-bottom: 3px double var(--line); padding-bottom: 18px; margin-bottom: 20px; }
+  h1 { font-size: 2rem; margin: 0 0 4px; letter-spacing: .3px; }
+  .sub { color: var(--muted); font-style: italic; margin: 0; }
+  h2 { font-size: 1.3rem; margin: 38px 0 8px; color: var(--accent); border-bottom: 1px solid var(--line); padding-bottom: 4px; }
+  h3 { font-size: 1.05rem; margin: 22px 0 6px; }
+  p, li { margin: 8px 0; }
+  ol, ul { padding-left: 24px; }
+  ol li { margin: 10px 0; }
+  a { color: var(--accent); }
+  .topnav { font-family: system-ui, sans-serif; font-size: .92rem; margin: 0 0 18px; }
+  .topnav a { margin-right: 14px; }
+  .open { display:inline-block; background:var(--accent); color:#fff; text-decoration:none; font-family: system-ui, sans-serif; font-weight:700; padding: 10px 20px; border-radius: 8px; margin: 6px 0; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 18px; margin:14px 0; }
+  .note { background:#fff7e6; border-left: 4px solid #c98a1b; padding: 10px 14px; margin: 12px 0; border-radius: 0 8px 8px 0; }
+  .warnbox { background:#fdeee7; border-left: 4px solid var(--warn); padding: 10px 14px; margin: 12px 0; border-radius: 0 8px 8px 0; }
+  .steps { background:var(--card); border:1px solid var(--line); border-radius:10px; padding: 10px 18px 10px 20px; }
+  code, .ui { font-family: ui-monospace, Menlo, monospace; font-size:.88em; background:var(--soft); padding:1px 5px; border-radius:4px; }
+  .ui { font-family: system-ui, sans-serif; font-weight:600; white-space: nowrap; }
+  table { border-collapse: collapse; width:100%; margin: 12px 0; font-size: .95rem; background: var(--card); }
+  th, td { border:1px solid var(--line); padding: 7px 9px; text-align: left; vertical-align: top; }
+  th { background: var(--soft); }
+  .toc { background:var(--card); border:1px solid var(--line); border-radius:10px; padding: 10px 22px; }
+  .toc li { margin: 4px 0; }
+  footer { margin-top: 44px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: .9rem; }
+  @media print { body { background:#fff; font-size: 11.5pt; } .open, .topnav { display:none; } main { padding: 0; max-width: none; } h2 { page-break-after: avoid; } .card, .steps, table, .note, .warnbox { page-break-inside: avoid; } }
+</style>
+</head>
+<body>
+<main>
+
+<div class="topnav">
+  <a href="index.html">&larr; Página de la familia</a>
+  <a href="EDITO-v0.6.3.html">Abrir EDÍTO</a>
+  <a href="EDITO-v0.6.3-OPERATIONS.html">Read in English</a>
+  <a href="EDITO-v0.6.3-MANUAL-ESP.html">Manual Técnico</a>
+</div>
+
+<header>
+  <h1>EDÍTO v0.6.3</h1>
+  <p class="sub">Guía de Operación Paso a Paso — cómo usar cada pantalla, en orden.</p>
+</header>
+
+<p>Esta guía es para el uso diario. Le dice qué botón apretar, en qué orden, y qué debe ver.
+Usa palabras sencillas. El <a href="EDITO-v0.6.3-MANUAL-ESP.html">Manual Técnico</a> guarda los detalles profundos.
+Las palabras que se ven como <span class="ui">Mint Living Letter</span> son nombres de botones en la pantalla.
+(Los botones de la aplicación se muestran en inglés, tal como aparecen en la pantalla.)</p>
+
+<p><a class="open" href="EDITO-v0.6.3.html">Abrir EDÍTO v0.6.3</a></p>
+
+<div class="toc">
+<strong>Lo que hay en esta guía</strong>
+<ol>
+  <li><a href="#s1">Antes de empezar</a></li>
+  <li><a href="#s2">La pantalla de un vistazo</a></li>
+  <li><a href="#s3">Escribir, abrir, guardar, deshacer (pestaña Edit)</a></li>
+  <li><a href="#s4">Adjuntar fotos y archivos como prueba</a></li>
+  <li><a href="#s5">Llevar un registro (pestaña TRADE)</a></li>
+  <li><a href="#s6">Conectar dos aparatos sin servidor (pestaña P2P)</a></li>
+  <li><a href="#s7">Imprimir o hacer un PDF (pestaña POST)</a></li>
+  <li><a href="#s8">Usar un ayudante de IA (pestaña AI)</a></li>
+  <li><a href="#s9">Sellar y compartir una carta (pestaña MINT)</a></li>
+  <li><a href="#s10">Revisar un archivo que alguien le envió</a></li>
+  <li><a href="#s11">Herramientas y ajustes (pestaña Tools)</a></li>
+  <li><a href="#s12">Uso sin internet y la red</a></li>
+  <li><a href="#s13">Seguridad, privacidad y copias</a></li>
+  <li><a href="#s14">¿Qué salió mal? Respuestas rápidas</a></li>
+</ol>
+</div>
+
+<h2 id="s1">1. Antes de empezar</h2>
+
+<p>EDÍTO es un solo archivo HTML. Es un cuaderno, un sellador de cartas y un registro pequeño. No tiene cuenta ni empresa detrás.
+Puede funcionar en un teléfono, una tableta, una computadora, o desde esta página web.</p>
+
+<p>Puede abrirlo de tres maneras:</p>
+<ul>
+  <li><strong>Desde la página de la familia (lo más fácil):</strong> abra la <a href="index.html">página de la familia</a> y apriete <span class="ui">Open EDÍTO v0.6.3</span>.</li>
+  <li><strong>Desde un archivo guardado:</strong> en la página de la familia, haga clic derecho en el enlace de EDÍTO y elija <em>Guardar enlace como</em> (Save link as). Guarde el archivo. Ábralo con doble clic (o con un toque en el teléfono). Funciona sin internet.</li>
+  <li><strong>Desde una Carta Viviente:</strong> cuando alguien le envíe un archivo llamado <code>LETTER-xxxxxx.html</code>, solo ábralo en un navegador. La carta se abre dentro de su propia copia de EDÍTO y muestra su sello arriba.</li>
+</ul>
+
+<div class="note"><strong>La regla más importante:</strong> mientras la página sigue abierta, su trabajo vive en la memoria de la página.
+Si cierra la pestaña o recarga la página, las notas abiertas, las fotos adjuntas y las filas del registro se pierden, a menos que las haya guardado o sellado antes.
+Apriete <span class="ui">Save</span> (o selle una carta) antes de cerrar EDÍTO.</div>
+
+<h2 id="s2">2. La pantalla de un vistazo</h2>
+
+<p>Arriba de todo hay etiquetas pequeñas de estado (píldoras):</p>
+<ul>
+  <li><code>UTC: ...</code> — la hora en Tiempo Universal Coordinado. Se mueve todo el tiempo.</li>
+  <li><code>PK: XXXXXXXX</code> — su nombre público en esta sesión. Es una huella corta de una llave secreta que su navegador crea nueva cada vez que se abre la página.</li>
+  <li><span class="ui">ENG / ESP</span> — cambia las etiquetas de los botones de la aplicación entre inglés y español.</li>
+  <li><code>MESH: 0 (#lobby)</code> — cuántos aparatos están enlazados con usted ahora, y el nombre de la sala de chat.</li>
+  <li><code>GPS: TAP TO LOCATE</code> — tóquela para agregar su lugar a la carta. Cambia a su latitud y longitud, o a <code>GPS: DENIED</code>.</li>
+  <li><code>HDG: ---&deg;</code> — rumbo de la brújula, después de encender la brújula.</li>
+  <li><code>SHA256: ...</code> — la huella de su carta actual. Cambia cuando cambian su texto, sus fotos o su lugar.</li>
+  <li><code>ASSAY: ... g Au</code> — una segunda lectura hecha con esa misma huella. Es un sello, no es oro real.</li>
+</ul>
+
+<p>Debajo hay una fila de botones. Funcionan en todas las pantallas:</p>
+<ul>
+  <li><span class="ui">Open</span>, <span class="ui">+Tab</span>, <span class="ui">Save</span>, <span class="ui">Save As</span> — acciones de archivo y pestañas.</li>
+  <li><span class="ui">Preview</span>, <span class="ui">Undo</span>, <span class="ui">Redo</span>, <span class="ui">Wrap</span>, <span class="ui">Clear</span> — acciones del editor.</li>
+  <li><span class="ui">Edit</span>, <span class="ui">P2P</span>, <span class="ui">TRADE</span>, <span class="ui">POST</span>, <span class="ui">AI</span>, <span class="ui">MINT</span>, <span class="ui">Tools</span> — las siete pantallas (pestañas).</li>
+</ul>
+
+<p>Debajo de los botones hay una fila de pestañas de archivos, como carpetas en un escritorio. La primera se llama <code>notes.txt</code>.
+Toque el nombre de una pestaña para cambiar a ella. Toque la <code>&times;</code> pequeña para cerrar una pestaña.</p>
+
+<h2 id="s3">3. Escribir, abrir, guardar, deshacer (pestaña Edit)</h2>
+
+<h3>3.1 Escribir</h3>
+<ol class="steps">
+  <li>Apriete <span class="ui">Edit</span> para ir a la pantalla de escritura, si no está allí.</li>
+  <li>Toque el cuadro de texto grande y escriba. No hay botón de Enviar. Nada sale de su aparato.</li>
+  <li>Mire <code>SHA256</code> en la barra de arriba. Cambia mientras escribe. Esa es la huella de lo que ha escrito hasta ahora.</li>
+  <li>Deje un poco de espacio alrededor de su texto si piensa verlo como página web en Preview.</li>
+</ol>
+
+<h3>3.2 Trabajar con pestañas</h3>
+<ol class="steps">
+  <li>Apriete <span class="ui">+Tab</span> para abrir una nota nueva vacía. Aparece un nombre nuevo en la fila de pestañas.</li>
+  <li>Apriete <span class="ui">Rename Tab</span> para darle un nombre claro a la pestaña actual, por ejemplo <code>carta-para-maria</code>. Apriete OK.</li>
+  <li>Toque cualquier nombre de pestaña para moverse entre notas.</li>
+  <li>Para cerrar una nota, toque la <code>&times;</code> pequeña a la derecha de su pestaña. Si es la última pestaña, no se muestra la marca de cerrar.</li>
+</ol>
+
+<h3>3.3 Abrir archivos de su aparato</h3>
+<ol class="steps">
+  <li>Apriete <span class="ui">Open</span>. Elija uno o más archivos. (En un teléfono se abre su aplicación de Archivos o Fotos.)</li>
+  <li>Si eligió un archivo de texto (por ejemplo <code>.txt</code>, <code>.html</code>, <code>.json</code>), se abre como una pestaña nueva con su propio nombre. Las otras pestañas siguen abiertas.</li>
+  <li>Si eligió una imagen, no entra al cuadro de texto. Se vuelve prueba adjunta. Vea la sección 4.</li>
+</ol>
+
+<h3>3.4 Guardar su trabajo</h3>
+<ol class="steps">
+  <li>Apriete <span class="ui">Save</span>. El navegador descarga un archivo de texto con el nombre de la pestaña activa (por ejemplo <code>notes.txt</code>).</li>
+  <li>Apriete <span class="ui">Save As</span> para darle primero un nombre nuevo al archivo. Escriba el nombre y apriete OK. La pestaña también toma ese nombre y el archivo se descarga.</li>
+  <li>En un teléfono, el archivo va a su carpeta <em>Descargas</em> (Downloads). Abra su aplicación de Archivos para encontrarlo. Muévalo a una carpeta segura o envíeselo a usted mismo.</li>
+</ol>
+
+<h3>3.5 Deshacer, rehacer, limpiar, ajustar líneas</h3>
+<ol class="steps">
+  <li><span class="ui">Undo</span> quita su último cambio. EDÍTO guarda hasta 40 pasos por cada pestaña.</li>
+  <li>Si escribe sin parar, Undo quita todo el grupo de letras como un solo paso. Si quiere pasos más finos, haga una pausa de un segundo y luego escriba la siguiente parte.</li>
+  <li><span class="ui">Redo</span> devuelve lo que Undo acaba de quitar.</li>
+  <li><span class="ui">Clear</span> vacía la pestaña al instante. Si fue un error, apriete <span class="ui">Undo</span> para recuperar el texto.</li>
+  <li><span class="ui">Wrap</span> enciende y apaga el ajuste de líneas largas. Úselo para leer líneas largas sin mover la pantalla de lado.</li>
+</ol>
+
+<h3>3.6 Buscar y reemplazar</h3>
+<ol class="steps">
+  <li>Escriba la palabra que busca en el cuadro <em>Find...</em>, y la palabra nueva en el cuadro <em>Replace...</em>.</li>
+  <li>Apriete <span class="ui">Next</span>. La siguiente coincidencia queda marcada. Apriételo otra vez para saltar a la siguiente.</li>
+  <li>Apriete <span class="ui">Replace</span> para cambiar solo la coincidencia marcada.</li>
+  <li>Apriete <span class="ui">All</span> para cambiar todas las coincidencias de la pestaña a la vez. (Puede usar Undo para esto.)</li>
+</ol>
+
+<h3>3.7 Ver una página en Preview</h3>
+<ol class="steps">
+  <li>Escriba o pegue código HTML en la pestaña. (O pida a la pestaña AI que haga una página. Vea la sección 8.)</li>
+  <li>Apriete <span class="ui">Preview</span>. Se abre arriba del editor una tarjeta "Sandboxed Live Preview" que muestra la pestaña como página web.</li>
+  <li>Apriete <span class="ui">Close</span> en esa tarjeta para esconderla otra vez.</li>
+  <li><span class="ui">Open Isolated Tab</span> abre la misma página en una pestaña nueva del navegador, sin enlace de vuelta a EDÍTO. Si no pasa nada, su navegador bloqueó una ventana emergente. Permita ventanas emergentes para este sitio y apriételo otra vez.</li>
+</ol>
+<p>La vista previa está separada de EDÍTO. Una página en la vista previa no puede leer sus notas, sus llaves ni su registro.</p>
+
+<div class="note"><strong>Broadcast Note</strong> envía el texto de su pestaña actual a cualquier aparato enlazado en la pestaña P2P.
+No hace nada cuando no hay ningún aparato enlazado.</div>
+
+<h2 id="s4">4. Adjuntar fotos y archivos como prueba</h2>
+
+<ol class="steps">
+  <li>Apriete <span class="ui">Edit</span>, luego apriete <span class="ui">+ Attach Photo / File</span>.</li>
+  <li>Elija una foto (o varias). Si elige un archivo de texto o HTML aquí, se abre como pestaña nueva. Solo los archivos de imagen se vuelven prueba.</li>
+  <li>La foto aparece en la tira debajo del editor. Arriba de ella ve su nombre, su tamaño en bytes, y el comienzo de su huella: <code>SHA:1a2b3c...</code>.</li>
+  <li>Apriete <span class="ui">Remove</span> en una foto para quitarla de su carta. No se borra de su teléfono.</li>
+  <li>Agregue su lugar si lo desea: toque <code>GPS: TAP TO LOCATE</code> en la barra de arriba y permita la ubicación. El texto, las fotos y el lugar entran todos en la huella de la carta.</li>
+</ol>
+<p>Las fotos adjuntas se quedan en su aparato. No se suben a ningún lugar. Viajan dentro de su carta o ZIP solo cuando usted la sella y envía ese archivo.</p>
+
+<h2 id="s5">5. Llevar un registro (pestaña TRADE)</h2>
+
+<p>La pestaña TRADE es una tabla para trabajo y bienes intercambiados. Sus columnas son: Item / Work (artículo o trabajo), Qty (cantidad), Solar Days (días solares), MXN Equiv (equivalente en pesos), Status (estado), y un botón de borrar (<code>&times;</code>).</p>
+
+<h3>5.1 Agregar y llenar filas</h3>
+<ol class="steps">
+  <li>Apriete <span class="ui">TRADE</span> arriba.</li>
+  <li>Apriete <span class="ui">+ Row</span> para agregar una línea en blanco: <code>Work / Item</code>, cantidad 1, 0.1 días solares, estado PENDING.</li>
+  <li>Toque dentro de los primeros tres cuadros para cambiar el artículo, la cantidad y los días solares. La columna MXN Equiv y la línea de total abajo cambian solas.</li>
+  <li>Apriete <span class="ui">&times;</span> al final de una fila para quitarla.</li>
+</ol>
+
+<h3>5.2 Filas ya preparadas</h3>
+<ul>
+  <li><span class="ui">Solar QC Tpl</span> agrega "Solar Array QC Sign-off", 0.25 SD, estado VERIFIED.</li>
+  <li><span class="ui">Trueque Tpl</span> agrega "Trueque Exchange (1:1)", 0.5 SD, estado CO-SIGNED.</li>
+</ul>
+<p>Cambie las palabras y el número de días solares como quiera. La columna Status no es un cuadro para escribir. La pone la plantilla, o una firma conjunta de un compañero enlazado (sección 6).</p>
+
+<h3>5.3 Qué significan los números</h3>
+<div class="card">
+  <p><strong>1 Día Solar (SD)</strong> = 86,400 segundos, un día de luz del sol. En este registro 1 SD se muestra como 1,800 MXN (pesos mexicanos), solo como una medida estable. La línea de abajo muestra el total de SD y el total de MXN.</p>
+  <p>Las reglas son <strong>M0 = 0</strong> y <strong>k1m = 0</strong>. En palabras sencillas: al principio no existe dinero, y nadie crea dinero gratis. Una fila es solo el recuerdo de una promesa entre personas. EDÍTO no acuña dinero real y no puede mover dinero real.</p>
+</div>
+
+<p>Las filas que agregue aquí se guardan en su carta y en su manifiesto cuando los sella (sección 9). Se quedan en la página solo hasta que la cierre o la recargue.</p>
+
+<h2 id="s6">6. Conectar dos aparatos sin servidor (pestaña P2P)</h2>
+
+<p>P2P significa "de igual a igual": dos aparatos hablan directamente entre sí. Ninguna empresa está en medio y no hace falta cuenta. Para la prueba completa necesita dos aparatos (Teléfono A y Teléfono B).</p>
+<p>Los dos aparatos deben abrir la misma página de EDÍTO. Los dos funcionan mejor en la misma red Wi-Fi. También pueden enlazarse por internet, pero uno de ellos debe estar en una red Wi-Fi normal, no solo con datos móviles.</p>
+
+<h3>6.1 Enlazar con el código QR</h3>
+<ol class="steps">
+  <li>En los dos teléfonos, abra EDÍTO y apriete <span class="ui">P2P</span>.</li>
+  <li>En el <strong>Teléfono A</strong>, apriete <span class="ui">1. Unlock LAN IP</span>. Si el teléfono pide usar el micrófono, permítalo. Esto ayuda a que los teléfonos se encuentren en la red local. (No se graba nada.)</li>
+  <li>En el <strong>Teléfono A</strong>, apriete <span class="ui">2. Create Offer</span>. Espere hasta 5 segundos. El cuadro de texto grande se llena con un código largo.</li>
+  <li>En el <strong>Teléfono A</strong>, apriete <span class="ui">Show QR / Link</span>. Aparece un código QR cuadrado, blanco y negro, debajo de los botones, con el enlace largo impreso debajo. No toque nada más en el Teléfono A.</li>
+  <li>En el <strong>Teléfono B</strong>, abra la aplicación normal de cámara y apunte al código QR. Toque el enlace que aparece. El navegador abre EDÍTO en la pantalla P2P, y el cuadro de texto ya tiene el código del Teléfono A.</li>
+  <li>En el <strong>Teléfono B</strong>, apriete <span class="ui">Accept Token / Connect</span>. El cuadro de texto ahora cambia a un código nuevo (la respuesta).</li>
+  <li>En el <strong>Teléfono B</strong>, apriete <span class="ui">Copy Signal Token</span>. Envíe ese texto copiado al Teléfono A como quiera: mensaje de texto, mensaje de chat, correo. Péguelo y envíelo.</li>
+  <li>En el <strong>Teléfono A</strong>, vuelva a la <em>misma página abierta de EDÍTO</em>. Pegue el mensaje en el cuadro de texto grande. Apriete <span class="ui">Accept Token / Connect</span>.</li>
+  <li>Espere unos segundos. Mire la barra de arriba en los dos teléfonos.</li>
+</ol>
+
+<div class="warnbox"><strong>Dos reglas para que funcione:</strong><br>
+1. En el Teléfono A, no escanee la respuesta con la cámara. Eso abriría una página nueva, y la primera página perdería el enlace. Use siempre <span class="ui">Copy Signal Token</span> y pegue el texto en la primera página.<br>
+2. Termine los pasos 6 a 9 en más o menos uno o dos minutos. No cierre ni recargue ninguna de las dos páginas.</div>
+
+<h3>6.2 Qué debe ver cuando funciona</h3>
+<ul>
+  <li>La barra de arriba cambia de <code>MESH: 0</code> a <code>MESH: 1</code> en los dos teléfonos.</li>
+  <li>La línea debajo de los botones P2P muestra <code>Connected Peers: PEER-XXXX</code> en un teléfono y <code>Joined PEER-XXXX</code> en el otro.</li>
+  <li>El cuadro de chat de abajo agrega una línea como <em>Connected PEER-XXXX</em> o <em>Joined PEER-XXXX</em>.</li>
+  <li>Escriba <code>hola</code> en el cuadro de mensaje de un teléfono y apriete <span class="ui">Send</span>. El otro teléfono lo muestra como <code>PEER-XXXX: hola</code>. El primer teléfono muestra <code>Me: hola</code>.</li>
+</ul>
+
+<h3>6.3 Enlazar sin cámara (copiar y pegar)</h3>
+<ol class="steps">
+  <li>En el Teléfono A, después de <span class="ui">2. Create Offer</span>, apriete <span class="ui">Copy Signal Token</span>. Envíe el texto al Teléfono B.</li>
+  <li>En el Teléfono B, péguelo en el cuadro de texto grande y apriete <span class="ui">Accept Token / Connect</span>. El cuadro cambia a la respuesta.</li>
+  <li>En el Teléfono B, apriete <span class="ui">Copy Signal Token</span>. Envíe el texto de la respuesta de vuelta al Teléfono A.</li>
+  <li>En el Teléfono A, péguelo en el cuadro de la primera página y apriete <span class="ui">Accept Token / Connect</span>.</li>
+</ol>
+
+<h3>6.4 Usar el enlace</h3>
+<ul>
+  <li><strong>Chat:</strong> escriba en el cuadro pequeño al fondo de la pantalla P2P y apriete <span class="ui">Send</span>. Escriba <code>/join #solar</code> (o cualquier nombre) y apriete Send para pasar el chat a otra sala. El nombre de la sala nueva aparece en la barra de arriba.</li>
+  <li><strong>Enviar una nota:</strong> apriete <span class="ui">Merge Open Tabs</span>. Cada pestaña abierta se copia al otro aparato como una pestaña nueva llamada <code>peer-...</code>.</li>
+  <li><strong>Enviar una carta:</strong> apriete <span class="ui">Beam Living Letter</span>. Su texto actual, las filas del registro y las fotos adjuntas van al otro aparato. Allí, el cartel de arriba muestra <em>VERIFIED LIVING LETTER</em> y aparecen el texto y las fotos.</li>
+  <li><strong>PAY:</strong> escriba por ejemplo <code>PAY 0.25 cable pull</code> y apriete <span class="ui">Send</span>. El otro teléfono muestra un botón <span class="ui">Co-Sign &amp; Settle 0.25 SD</span>. Cuando su compañero lo aprieta, se agrega una fila CO-SIGNED a su pestaña TRADE, y el chat le avisa que se liquidó. Usted también puede agregar la misma fila en su lado.</li>
+</ul>
+
+<h3>6.5 Probarlo a solas: MEH Loopback</h3>
+<p>Apriete <span class="ui">MEH Loopback</span> para crear dos aparatos imaginarios (MEH-A y MEH-B) dentro de una página. El chat muestra <em>MEH Loopback online!</em> y <code>MESH: 2</code>. Puede probar el chat, los botones PAY y el envío de pestañas en un solo aparato. No usa internet y no reemplaza una prueba real con dos teléfonos.</p>
+
+<h2 id="s7">7. Imprimir o hacer un PDF (pestaña POST)</h2>
+<ol class="steps">
+  <li>Escriba lo que quiere en la pestaña Edit que elija.</li>
+  <li>Apriete <span class="ui">POST</span>. La página muestra su texto en un diseño limpio y sencillo.</li>
+  <li>Apriete <span class="ui">Print / Save PDF</span>. Su navegador abre su ventana de impresión. Elija una impresora, o elija "Guardar como PDF" para quedarse con un archivo.</li>
+</ol>
+<p>La hoja impresa muestra solo su texto. Los botones, las pestañas y las fotos de la aplicación quedan fuera.</p>
+
+<h2 id="s8">8. Usar un ayudante de IA (pestaña AI)</h2>
+
+<p>Esta pantalla es opcional. Envía su petición a un servicio de IA que usted elige y paga con su propia llave. Si no tiene una llave, igual puede mirar los botones Seed.</p>
+
+<h3>8.1 Conectar su llave</h3>
+<ol class="steps">
+  <li>Apriete <span class="ui">AI</span>.</li>
+  <li>Elija su proveedor en la lista: <em>Gemini</em>, <em>Claude (Anthropic)</em>, <em>Groq</em>, <em>OpenRouter</em>, o <em>NullClaw WS</em> (un agente que corre en su propia computadora).</li>
+  <li>El cuadro de modelo se llena con un nombre sugerido. Puede dejarlo o escribir otro nombre.</li>
+  <li>Pegue su llave secreta (por ejemplo, la llave de su cuenta de Google AI Studio o de Anthropic) en el cuadro de contraseña. Para NullClaw, escriba la dirección local, por ejemplo <code>ws://127.0.0.1:8765</code>.</li>
+  <li>Apriete <span class="ui">Save Key</span>. La pantalla dice <em>Saved ... key &amp; model</em>. La llave se guarda solo en este navegador y en este aparato. Nunca se escribe en una carta, un manifiesto ni un ZIP.</li>
+</ol>
+
+<div class="warnbox"><strong>Cuidado con las llaves.</strong> Trate una llave de IA como la contraseña de su cartera. No use una llave que no pueda reemplazar en un teléfono compartido. La llave se queda en ese navegador hasta que alguien borre los datos del sitio o apriete <span class="ui">Prune Storage</span> en Tools.</div>
+
+<h3>8.2 Pedir algo</h3>
+<ol class="steps">
+  <li>Escriba su petición en el cuadro grande. Por ejemplo: <em>Haz una calculadora sencilla del costo de los paneles solares.</em></li>
+  <li>Marque <em>Multi-Agent Critic Pass</em> si quiere que la IA revise y mejore su propia respuesta una vez más. Esto usa una segunda petición.</li>
+  <li>Apriete <span class="ui">Run AI</span>. El cuadro de respuesta dice <em>Thinking...</em> y luego muestra la respuesta. Apriete <span class="ui">Stop</span> para cancelar.</li>
+  <li>Apriete <span class="ui">Apply to Active Tab</span> para poner la respuesta en la pestaña Edit actual (el texto viejo queda en Undo).</li>
+  <li>Apriete <span class="ui">Apply &amp; Preview</span> para hacer lo mismo y abrir la ventana de Preview al instante. Esta es la manera fácil de probar una página web hecha por la IA.</li>
+</ol>
+<p>Las respuestas de la IA pueden estar equivocadas. Revise usted mismo los datos y números importantes antes de firmarlos o enviarlos. Los botones Seed (<span class="ui">Seed: Critter Island</span>, <span class="ui">Seed: TradingView Lab</span>, <span class="ui">Seed: Solar QC</span>) ponen ejemplos ya hechos en el cuadro de respuesta. Funcionan sin llave, así que puede probar primero <span class="ui">Apply &amp; Preview</span>.</p>
+
+<h2 id="s9">9. Sellar y compartir una carta (pestaña MINT)</h2>
+
+<p>"Sellar" (mint) es hacer una copia sellada de su trabajo. EDÍTO toma su texto, las huellas de sus fotos, sus filas de TRADE, su lugar (si lo agregó), la hora, y la huella de su último elemento sellado. Los mezcla en una sola huella SHA-256. En palabras sencillas: un sello que se rompería si el contenido cambia.</p>
+
+<h3>9.1 Ver qué se va a sellar</h3>
+<ol class="steps">
+  <li>Escriba su texto en la pestaña Edit. Agregue fotos y filas de TRADE si quiere que entren en la carta.</li>
+  <li>Apriete <span class="ui">MINT</span>. La tarjeta de arriba muestra <code>NEXT SHA-256</code>, <code>PREV ANCHOR</code>, <code>GOLD ASSAY</code> y el número de archivos de prueba.</li>
+  <li><code>PREV ANCHOR</code> es la huella de su último elemento sellado, o <code>GENESIS</code> para el primero. Cada elemento sellado nuevo queda atado al anterior, como eslabones de una cadena.</li>
+</ol>
+
+<h3>9.2 Sellar una Carta Viviente (la opción usual)</h3>
+<ol class="steps">
+  <li>Apriete <span class="ui">Mint Living Letter (.html)</span>.</li>
+  <li>Se descarga un archivo llamado <code>LETTER-xxxxxx.html</code>. <code>xxxxxx</code> es el comienzo de su huella.</li>
+  <li>Envíe ese archivo a su familia por correo, chat, memoria USB o tarjeta de memoria. Como quiera.</li>
+  <li>Cuando lo abran en un navegador, arriba de la página aparece un cartel: <em>VERIFIED LIVING LETTER</em>, la lectura Assay, la llave pública del autor y el SHA-256. Debajo, su texto, las filas del registro y las fotos se restauran dentro de una copia de EDÍTO que funciona.</li>
+</ol>
+<p>Si se cambia aunque sea una letra o la huella de una foto dentro de un archivo de Carta Viviente, el cartel avisa <em>HASH MISMATCH WARNING</em>. Trate esa carta como no confiable y pida al remitente una copia nueva.</p>
+
+<h3>9.3 Otros botones de sellar</h3>
+<ul>
+  <li><span class="ui">Export manifest.json</span> descarga un archivo de texto pequeño con la huella, el registro con que se hizo, su llave pública, una firma, la lista de pruebas y las filas del registro. Guárdelo con la carta, o envíelo para revisión.</li>
+  <li><span class="ui">Mint Evidence Archive (.zip)</span> descarga un archivo ZIP llamado <code>SEE-xxxxxx-....zip</code>. Contiene <code>manifest.json</code>, <code>SEIGNIORAGE.txt</code>, un informe sencillo <code>index.html</code>, y cada foto adjunta exactamente como estaba, con sus bytes originales. Este es el mejor archivo para guardar a largo plazo.</li>
+  <li><span class="ui">Export Air-Gap TX ZIP</span> descarga <code>TX-xxxxxx.zip</code> con un recibo pequeño: huella, assay, su llave pública, una firma y sus filas de TRADE. Úselo para llevar un registro en USB a una persona sin red. No cambia por sí solo el registro de la otra persona, y no mueve el ancla de su cadena.</li>
+</ul>
+
+<div class="note">Sellar una Carta Viviente, un manifiesto o un ZIP de pruebas hace que esa huella sea su nuevo <code>PREV ANCHOR</code>. Así sus elementos sellados forman una cadena. No selle cartas de prueba con su trabajo real, porque también serán eslabones de su cadena.</div>
+
+<h2 id="s10">10. Revisar un archivo que alguien le envió</h2>
+
+<h3>10.1 Revisar la pantalla en vivo</h3>
+<ol class="steps">
+  <li>Apriete <span class="ui">MINT</span>.</li>
+  <li>Apriete <span class="ui">Verify Live Screen vs Anchor</span>.</li>
+  <li>El cuadro de resultado muestra el SHA-256 en vivo, el último ancla, y una de dos líneas: <em>MATCHES LAST MINT</em> o <em>NEW UNMINTED STATE</em>.</li>
+</ol>
+<p><em>NEW UNMINTED STATE</em> es normal después de cambiar algo y antes de sellar otra vez. Significa que la pantalla tiene trabajo que todavía no está sellado.</p>
+
+<h3>10.2 Revisar una carta, manifiesto o ZIP de otra persona</h3>
+<ol class="steps">
+  <li>Apriete <span class="ui">Verify External ZIP / JSON / Letter</span>.</li>
+  <li>Elija una Carta Viviente <code>.html</code>, un manifiesto <code>.json</code>, o un ZIP de pruebas <code>.zip</code>.</li>
+  <li>Lea el cuadro de resultado.</li>
+</ol>
+<ul>
+  <li><strong>PASS (VERI SUMUS)</strong> — el registro coincide con su huella. Nada del registro sellado fue cambiado.</li>
+  <li><strong>FAIL (TAMPERED)</strong> — el registro no coincide con su huella. El archivo fue cambiado después de hacerse.</li>
+  <li>Para un ZIP, el informe también lista los archivos de adentro y revisa los bytes de cada foto contra la huella de la foto. Muestra <em>Evidence: PASS (n file(s) match)</em> o nombra los archivos que fallan o faltan.</li>
+  <li>Si el archivo no tiene ningún registro de EDÍTO adentro, el cuadro dice <em>No EDÍTO manifest found in this file</em>.</li>
+</ul>
+<p>Revisar un archivo aquí no lo cambia. Puede revisar cualquier carta de cualquier familiar, las veces que quiera.</p>
+
+<h2 id="s11">11. Herramientas y ajustes (pestaña Tools)</h2>
+
+<p>Apriete <span class="ui">Tools</span> para abrir la pantalla de ajustes. Apriete <span class="ui">Tools</span> otra vez, o <span class="ui">Close</span>, para volver a Edit.</p>
+
+<h3>11.1 El registro de eventos</h3>
+<p>La tarjeta de arriba es una lista de acciones recientes, las más nuevas arriba, cada una con su hora. Es un diario sencillo de lo que hizo la página: llaves creadas, tokens copiados, respuestas aceptadas, anclas reiniciadas.</p>
+
+<h3>11.2 Botones de pantalla</h3>
+<ul>
+  <li><span class="ui">Theme: Dark / Light</span> — cambia los colores para leer fácil en un cuarto claro o de noche.</li>
+  <li><span class="ui">Fullscreen</span> — llena toda la pantalla. Apriételo otra vez (o Esc) para salir.</li>
+  <li><span class="ui">Standalone Blob</span> — abre una copia de la página en una pestaña nueva del navegador. Permita ventanas emergentes si el navegador la bloquea.</li>
+</ul>
+
+<h3>11.3 Botones de sensores e identidad</h3>
+<ul>
+  <li><span class="ui">Enable GPS</span> — igual que tocar <code>GPS: TAP TO LOCATE</code> en la barra de arriba. Permita la ubicación cuando la pida.</li>
+  <li><span class="ui">Enable Compass</span> — pide permiso (en iPhone) y enciende el rumbo <code>HDG</code>.</li>
+  <li><span class="ui">Sync UTC</span> — necesita internet. Revisa la hora contra el servidor web y escribe la diferencia en el registro de eventos.</li>
+  <li><span class="ui">Copy Public Key</span> — copia su nombre público corto (por ejemplo <code>PK:1A2B3C4D</code>) para que lo pegue en un mensaje. La llave pública completa está impresa debajo de los botones.</li>
+</ul>
+
+<h3>11.4 Botones peligrosos</h3>
+<div class="warnbox">
+  <p><span class="ui">Reset GENESIS</span> — pone el ancla de la cadena de vuelta en GENESIS. Su siguiente elemento sellado empezará una cadena nueva y no apuntará a la vieja. Úselo solo cuando de verdad quiera empezar una cadena nueva.</p>
+  <p><span class="ui">Prune Storage</span> — pide confirmación, luego borra lo que este navegador guardó para EDÍTO en este aparato (las llaves de IA guardadas, el ancla de la cadena y otros ajustes locales) y recarga la página. Las cartas, los ZIP y los archivos descargados en su carpeta de Descargas no se tocan. Sus notas y fotos abiertas también se pierden, así que guarde o selle primero.</p>
+</div>
+
+<h2 id="s12">12. Uso sin internet y la red</h2>
+<ul>
+  <li><strong>El archivo guardado</strong> (<code>EDITO-v0.6.3.html</code>) funciona sin internet del todo, menos la pestaña AI y el enlace por internet.</li>
+  <li><strong>La página web de la familia:</strong> ábrala una vez con internet. Su navegador guarda entonces una copia de la página, de la aplicación y de las guías para usarlas sin conexión. Después, las páginas pueden abrir sin señal. La primera visita siempre necesita internet.</li>
+  <li>Si la página de la familia se actualizó y usted todavía ve la versión vieja, recargue la página una o dos veces con internet.</li>
+  <li><strong>Lo que necesita internet:</strong> la primera carga desde el sitio de la familia, la pestaña AI, y la revisión de hora en Tools. El enlace en la misma red Wi-Fi puede funcionar sin internet si aprieta primero <span class="ui">1. Unlock LAN IP</span>. El enlace por internet necesita internet en los dos teléfonos, y al menos uno de ellos en Wi-Fi normal.</li>
+</ul>
+
+<h2 id="s13">13. Seguridad, privacidad y copias</h2>
+<ul>
+  <li><strong>Nada se sube solo.</strong> Escribir, adjuntar fotos, sellar y revisar pasan dentro de su navegador. Las únicas veces que los datos salen de su aparato son: una petición de IA que usted inicia, y mensajes P2P que usted envía a un aparato enlazado.</li>
+  <li><strong>Guarde y selle antes de cerrar.</strong> La página tiene su trabajo en la memoria. Cerrar, recargar o apretar Prune Storage lo quita. Guarde sus notas y selle las cartas que quiera conservar.</li>
+  <li><strong>Guarde muchas copias.</strong> Ponga las cartas y los ZIP importantes en una memoria USB, un teléfono, una computadora vieja y una hoja impresa. Una cosa digital vive mientras existan copias de ella. La página de la familia y las guías tienen estilo de impresión: apriete <em>Imprimir</em> y archive la hoja con los papeles de la familia.</li>
+  <li><strong>El lugar y las fotos son privados.</strong> El GPS y las fotos pueden mostrar dónde y cuándo pasó algo. Compártalos solo con gente de confianza, y mire el fondo de una foto antes de adjuntarla.</li>
+  <li><strong>Las llaves son secretas.</strong> Su llave de IA se queda en su propio aparato. No ponga una contraseña de banco, un número de tarjeta ni una contraseña en una nota, una carta, un chat ni una petición de IA.</li>
+  <li><strong>La llave pública cambia cada sesión.</strong> El <code>PK:</code> de la barra de arriba se crea nuevo cada vez que se abre la página. Nombra al autor de la carta que usted sella en esa sesión; no es una cuenta permanente.</li>
+  <li><strong>No es dinero real.</strong> Los Días Solares y los equivalentes en MXN en TRADE son un recuerdo de promesas entre personas. EDÍTO no guarda, no envía y no cambia dinero real.</li>
+  <li><strong>El código es público.</strong> Los archivos viven en <a href="https://github.com/Brucekirschman/EDITO">github.com/Brucekirschman/EDITO</a> bajo la licencia AGPL-3.0. Cualquiera puede copiarlo, estudiarlo y continuarlo.</li>
+</ul>
+
+<h2 id="s14">14. ¿Qué salió mal? Respuestas rápidas</h2>
+
+<table>
+  <tr><th>Lo que ve</th><th>Qué hacer</th></tr>
+  <tr><td>La página está en blanco, o un botón no hace nada.</td><td>Recargue la página. Revise que sea la página v0.6.3. Si abrió un archivo guardado, use un navegador moderno (Chrome, Safari, Firefox, Edge). Si arriba aparece <code>JS ERR</code>, avise a la persona que le dio el archivo.</td></tr>
+  <tr><td>Mis notas y fotos desaparecieron cuando volví.</td><td>La página se cerró o se recargó. Las notas viven solo mientras la página sigue abierta. La próxima vez apriete <span class="ui">Save</span> o <span class="ui">Mint Living Letter</span> antes de salir.</td></tr>
+  <tr><td>Elegí una foto en Open y no se adjuntó.</td><td>Use <span class="ui">+ Attach Photo / File</span> en la pantalla Edit. Ese botón es para fotos. Con <span class="ui">Open</span>, los archivos de texto se abren como pestañas nuevas, así que use el botón de adjuntar para las imágenes.</td></tr>
+  <tr><td>No aparece el código QR; un mensaje dice "QR not made".</td><td>El enlace es muy largo para un cuadrado QR. El enlace igual está impreso debajo. Use <span class="ui">Copy Signal Token</span> y envíe el texto por mensaje, como en la sección 6.3.</td></tr>
+  <tr><td>MESH se queda en 0. Los teléfonos no se conectan.</td><td>Haga esto en orden: ponga los dos teléfonos en la misma red Wi-Fi; abra la misma página en los dos; apriete <span class="ui">1. Unlock LAN IP</span> en el Teléfono A y permita el micrófono; termine los pasos en uno o dos minutos; en el Teléfono A pegue el texto de la respuesta en la primera página y nunca escanee el QR de respuesta. Luego pruebe otra vez. Las redes de datos móviles con reglas estrictas suelen bloquear los enlaces directos.</td></tr>
+  <tr><td>Escané el QR de respuesta en el Teléfono A y no pasa nada.</td><td>Ese enlace abrió una página nueva que no tiene el acuerdo inicial. Vuelva a la primera página, apriete <span class="ui">Copy Signal Token</span> en el Teléfono B, pegue el texto en la primera página del Teléfono A y apriete <span class="ui">Accept Token / Connect</span>.</td></tr>
+  <tr><td>El cartel de una Carta Viviente dice HASH MISMATCH WARNING.</td><td>La carta fue cambiada después de sellarse. No confíe en su contenido. Pida al remitente una copia nueva. También puede revisarla con <span class="ui">Verify External ZIP / JSON / Letter</span>.</td></tr>
+  <tr><td>Verify dice NEW UNMINTED STATE.</td><td>Es normal. Significa que cambió algo desde su último sellado. Selle otra vez cuando esté listo.</td></tr>
+  <tr><td>El cuadro de AI dice "AI Error".</td><td>Revise que tenga internet, que haya elegido el proveedor correcto, que la llave esté pegada sin espacios de más, y que el nombre del modelo sea uno que su llave pueda usar. Apriete <span class="ui">Save Key</span> después de cualquier cambio.</td></tr>
+  <tr><td>No encuentro un archivo que sellé o guardé.</td><td>En un teléfono, abra su aplicación de Archivos y mire en <em>Descargas</em>. En una computadora, mire la carpeta de Descargas. Los archivos recientes en la lista de descargas del navegador son la vía más rápida.</td></tr>
+  <tr><td>Apriete Apply to Active Tab y mi texto cambió.</td><td>Apriete <span class="ui">Undo</span> en la pestaña Edit. Su texto anterior vuelve.</td></tr>
+  <tr><td>Un botón pide confirmación antes de borrar.</td><td>Léala primero. <em>Prune Storage</em> quita las llaves locales, los ajustes y el ancla de la cadena en este aparato y no se puede deshacer. Los archivos descargados están a salvo.</td></tr>
+</table>
+
+<footer>
+  <p>EDÍTO v0.6.3 · Guía de Operación Paso a Paso · Licencia AGPL-3.0 · M0 = 0 · k1m = 0 · VERI SUMUS</p>
+  <p>Vea también: <a href="EDITO-v0.6.3-MANUAL-ESP.html">Manual Técnico del Operador</a> · <a href="EDITO-v0.6.3-OPERATIONS.html">Step-by-Step Operation Guide (English)</a> · <a href="index.html">Página de la familia</a></p>
+  <p>Esta guía es una página de la familia. Imprímala y guarde la hoja con los papeles de la familia.</p>
+</footer>
+
+</main>
+</body>
+</html>
