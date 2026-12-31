@@ -4,7 +4,9 @@ const ASSETS = [
   "./EDITO-v0.6.html",
   "./EDITO-v0.6.3.html",
   "./EDITO-v0.6.3-MANUAL.html",
-  "./EDITO-v0.6.3-MANUAL-ESP.html"
+  "./EDITO-v0.6.3-MANUAL-ESP.html",
+  "./EDITO-v0.6.3-OPERATIONS.html",
+  "./EDITO-v0.6.3-OPERATIONS-ESP.html"
 ];
 
 self.addEventListener("install", (event) => {
@@ -27,6 +29,8 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
+  const url = new URL(event.request.url);
+  if (url.origin === self.location.origin && url.pathname.indexOf("/api/") === 0) return;
   event.respondWith(
     caches.match(event.request).then((cached) => {
       return cached || fetch(event.request).then((res) => {

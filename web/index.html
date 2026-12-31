@@ -19,7 +19,24 @@
   .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 18px; margin:14px 0; }
   code { font-family: ui-monospace, Menlo, monospace; font-size:.9em; background:#f1ece0; padding:1px 5px; border-radius:4px; }
   footer { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: .9rem; }
-  @media print { body { background:#fff; font-size: 12pt; } .open { display:none; } main { padding: 0; } }
+  .board label { display:block; font-family: system-ui, sans-serif; font-size:.9rem; margin:10px 0 3px; color: var(--muted); }
+  .board input[type=text], .board textarea { width:100%; font-family: system-ui, sans-serif; font-size:.95rem; padding:8px 10px; border:1px solid var(--line); border-radius:6px; background:#fff; color:var(--ink); }
+  .board textarea { min-height:84px; resize:vertical; }
+  .board .row { display:flex; gap:10px; align-items:center; margin-top:10px; flex-wrap:wrap; }
+  .board button { font-family: system-ui, sans-serif; font-weight:700; font-size:.9rem; padding:9px 16px; border-radius:8px; border:1px solid var(--accent); background:var(--accent); color:#fff; cursor:pointer; }
+  .board button.plain { background:#fff; color:var(--accent); }
+  .board button:disabled { opacity:.6; cursor:default; }
+  .board .note { font-size:.88rem; color:var(--muted); margin:10px 0 0; }
+  #board-status { font-family: system-ui, sans-serif; font-size:.88rem; color:var(--muted); }
+  #board-list { margin-top: 12px; }
+  .msg { border-top:1px solid var(--line); padding:10px 0 4px; }
+  .msg:first-child { border-top:0; }
+  .msg .meta { display:flex; gap:10px; align-items:center; flex-wrap:wrap; font-family: system-ui, sans-serif; font-size:.82rem; color:var(--muted); }
+  .msg .meta strong { color: var(--ink); }
+  .msg .meta button { padding:3px 9px; font-size:.76rem; font-weight:600; margin-left:auto; }
+  .msg .text { white-space:pre-wrap; word-break:break-word; margin:5px 0 0; font-size:.95rem; max-height:11em; overflow:auto; }
+  .msg .text.mono { font-family: ui-monospace, Menlo, monospace; font-size:.78rem; word-break:break-all; }
+  @media print { body { background:#fff; font-size: 12pt; } .open, .noprint { display:none; } main { padding: 0; } }
 </style>
 </head>
 <body>
@@ -34,6 +51,8 @@ ledger for promises between people. It needs no server, no account, and no compa
 It can run from a phone, a laptop, a memory stick, or this web page.</p>
 
 <p><a class="open" href="EDITO-v0.6.3.html">Open EDÍTO v0.6.3</a></p>
+
+<p>New to EDÍTO? Read the step-by-step guide first: <a href="EDITO-v0.6.3-OPERATIONS.html">Step-by-Step Operation Guide (English)</a> · <a href="EDITO-v0.6.3-OPERATIONS-ESP.html">Guía de Operación Paso a Paso (Español)</a></p>
 
 <h2>1. How to open it</h2>
 <ul>
@@ -71,6 +90,8 @@ It can run from a phone, a laptop, a memory stick, or this web page.</p>
 
 <h2>5. Manuals and details</h2>
 <ul>
+  <li><a href="EDITO-v0.6.3-OPERATIONS.html">Step-by-Step Operation Guide (English)</a> — plain steps for every screen, for everyday use.</li>
+  <li><a href="EDITO-v0.6.3-OPERATIONS-ESP.html">Guía de Operación Paso a Paso (Español)</a> — pasos sencillos para cada pantalla, para el uso diario.</li>
   <li><a href="EDITO-v0.6.3-MANUAL.html">Operator's Technical Manual (English)</a></li>
   <li><a href="EDITO-v0.6.3-MANUAL-ESP.html">Manual Técnico del Operador (Español)</a></li>
 </ul>
@@ -83,10 +104,156 @@ It can run from a phone, a laptop, a memory stick, or this web page.</p>
   <li><strong>Solar Day</strong>: 86,400 seconds, the basic unit of the ledger.</li>
 </ul>
 
+<h2>7. Family bulletin board</h2>
+<p>This small board at the bottom of the page is a shared notice box. Leave a short message
+for the family. You can also paste a <strong>pairing code</strong> here (the long text from the
+<em>P2P</em> tab, also called SDP) when your messenger app will not let you send it. Then your
+family member copies it from here and pastes it into their <em>P2P</em> tab. The board is a
+backup, not a private chat. Anyone who has the link to this page can read what you post.
+Do not post passwords or private family details. The board needs the internet.</p>
+<div class="card board">
+  <label for="board-name" class="noprint">Your name (optional)</label>
+  <input type="text" id="board-name" class="noprint" maxlength="60" placeholder="e.g. Grandpa">
+  <label for="board-text" class="noprint">Message (up to 8000 characters, enough for a pairing code)</label>
+  <textarea id="board-text" class="noprint" maxlength="8000" placeholder="Type a message here, or paste a pairing code."></textarea>
+  <div class="row noprint">
+    <button type="button" id="board-post">Post to the board</button>
+    <button type="button" id="board-refresh" class="plain">Refresh</button>
+    <span id="board-status" role="status"></span>
+  </div>
+  <p class="note noprint">The board keeps the newest 200 messages. Older ones drop off. Messages load again every 20 seconds.</p>
+  <div id="board-list"><p class="note">Loading…</p></div>
+</div>
+
 <footer>
   <p>EDÍTO v0.6.3 · License AGPL-3.0 · M0 = 0 · k1m = 0 · VERI SUMUS</p>
   <p>This guide is a plain-language page. Edit it freely and make it your own.</p>
 </footer>
 </main>
+<script>
+(function () {
+  var list = document.getElementById("board-list");
+  if (!list || !window.fetch) return;
+  var API = "api/board";
+  var statusEl = document.getElementById("board-status");
+  var btnPost = document.getElementById("board-post");
+  var btnRefresh = document.getElementById("board-refresh");
+  var nameEl = document.getElementById("board-name");
+  var textEl = document.getElementById("board-text");
+
+  function setStatus(m) { statusEl.textContent = m || ""; }
+
+  function showNote(msg) {
+    list.textContent = "";
+    var p = document.createElement("p");
+    p.className = "note";
+    p.textContent = msg;
+    list.appendChild(p);
+  }
+
+  function looksLikeCode(t) {
+    var s = t.trim();
+    return s.length > 300 || (s.charAt(0) === "{" && s.indexOf("\"sdp\"") !== -1);
+  }
+
+  function fallbackCopy(text) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+
+  function copyText(text, btn) {
+    function done() {
+      var old = btn.textContent;
+      btn.textContent = "Copied";
+      setTimeout(function () { btn.textContent = old; }, 1500);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text); done(); });
+    } else {
+      fallbackCopy(text);
+      done();
+    }
+  }
+
+  function render(msgs) {
+    list.textContent = "";
+    if (!msgs.length) { showNote("No messages yet. Write the first one."); return; }
+    msgs.forEach(function (m) {
+      var item = document.createElement("div");
+      item.className = "msg";
+      var meta = document.createElement("div");
+      meta.className = "meta";
+      var who = document.createElement("strong");
+      who.textContent = m.name || "Family";
+      var when = document.createElement("span");
+      when.textContent = new Date(m.ts).toLocaleString();
+      var copy = document.createElement("button");
+      copy.type = "button";
+      copy.className = "plain";
+      copy.textContent = "Copy";
+      copy.onclick = function () { copyText(m.text, copy); };
+      meta.appendChild(who);
+      meta.appendChild(when);
+      meta.appendChild(copy);
+      var body = document.createElement("p");
+      body.className = "text" + (looksLikeCode(m.text) ? " mono" : "");
+      body.textContent = m.text;
+      item.appendChild(meta);
+      item.appendChild(body);
+      list.appendChild(item);
+    });
+  }
+
+  function load(silent) {
+    if (!silent) setStatus("Loading…");
+    return fetch(API, { cache: "no-store" }).then(function (r) {
+      if (!r.ok) throw new Error("bad status");
+      return r.json();
+    }).then(function (d) {
+      render(Array.isArray(d.messages) ? d.messages : []);
+      if (!silent) setStatus("");
+    }).catch(function () {
+      if (!silent) {
+        showNote("The messages did not load. The board needs the internet and this web page.");
+      }
+      setStatus("The board could not be reached.");
+    });
+  }
+
+  btnRefresh.onclick = function () { load(false); };
+
+  btnPost.onclick = function () {
+    var text = textEl.value.trim();
+    if (!text) { setStatus("Write a message first."); textEl.focus(); return; }
+    btnPost.disabled = true;
+    setStatus("Posting…");
+    fetch(API, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ name: nameEl.value.trim(), text: text })
+    }).then(function (r) {
+      return r.json().then(function (d) { return { ok: r.ok, d: d }; }, function () { return { ok: r.ok, d: {} }; });
+    }).then(function (res) {
+      if (!res.ok) throw new Error(res.d.error || "The message was not posted. Try again.");
+      textEl.value = "";
+      setStatus("Posted.");
+      return load(true);
+    }).catch(function (e) {
+      setStatus(e && e.message ? e.message : "The message was not posted. Try again.");
+    }).then(function () { btnPost.disabled = false; });
+  };
+
+  load(false);
+  setInterval(function () {
+    if (document.visibilityState === "visible" && !btnPost.disabled) load(true);
+  }, 20000);
+})();
+</script>
 </body>
 </html>
