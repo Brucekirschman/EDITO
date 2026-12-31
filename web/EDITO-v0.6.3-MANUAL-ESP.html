@@ -1,0 +1,147 @@
+
+MANUAL TÉCNICO DEL OPERADOR: EDÍTO-v0.6.3
+
+Espacio de Trabajo Soberano P2P, Libro Mayor de Crédito Mutuo y Motor Criptográfico de Cartas Vivas
+Revisión de Arquitectura: EDITO-v0.6.3 · Licencia: AGPL-3.0 · Pacto Monetario: M0 = 0, k1m = 0 · VERI SUMUS
+
+1. ARQUITECTURA DEL SISTEMA Y MODELO DE EJECUCIÓN
+
+
+1.1 Aplicación Web Progresiva (PWA) Autónoma en un Solo Archivo
+
+EDITO-v0.6.3.html es una aplicación HTML5/ES6+ autocontenida en un único archivo, diseñada para ejecutarse de forma idéntica desde:
+• Sistema de Archivos Local / Proveedores de Archivos: file://, Android content://nextapp.fx... o directorios locales de escritorio.
+• Alojamiento Estático HTTPS + Service Worker (sw.js): Ejecución sin conexión (offline-first) mediante manifiesto PWA y caché de Service Worker (CACHE_NAME = "edito-v0.6.3").
+• Cartas Vivas Autorreplicantes (LETTER-<hash6>.html): Toda Carta Viva acuñada incrusta el motor completo de EDÍTO junto con una cápsula JSON canónica firmada (#edito-living-capsule), convirtiendo cada artefacto exportado tanto en un registro verificable como en un nodo de ejecución sin conexión.
+
+1.2 Barra de Telemetría y Sensores (#tele-header)
+
+• Reloj UTC Sincronizado por Cristal (#tele-clock): Muestra marcas de tiempo UTC ISO-8601 con precisión de milisegundos (AAAA-MM-DD HH:MM:SS.mmm, actualización cada 250 ms). Herramientas -> Sync UTC mide la latencia de ida y vuelta HTTP HEAD (t1 - t0) / 2 frente al encabezado de respuesta Date para calcular la desviación local del reloj en milisegundos.
+• Identidad Criptográfica Efímera (#tele-pk): Genera un par de claves ECDSA sobre la curva NIST P-256 (resumen SHA-256) al iniciar mediante WebCrypto (crypto.subtle.generateKey), exporta la estructura SubjectPublicKeyInfo (SPKI) y muestra PK:<primeros-8-hex-de-SHA256(SPKI)> en el encabezado y la clave SPKI Base64URL completa en Herramientas.
+• Geolocalización y Rumbo de Brújula (#tele-gps, #tele-hdg): Vincula latitud/longitud WGS84 (6 decimales, ~0.11 m de resolución) mediante navigator.geolocation.getCurrentPosition y rumbo magnético/verdadero (0°–359°) mediante deviceorientation (webkitCompassHeading o 360 - alpha).
+• Huella Compuesta en Vivo y Sello de Ensaye de Oro (#tele-hash, #tele-assay): Recalcula SHA-256(chainStr) continuamente ante cada edición de documento, archivo adjunto o fijación de GPS, mostrando el prefijo hexadecimal de 10 caracteres y el Sello de Manipulación por Ensaye de Oro determinista ((parseInt(hash.slice(0, 4), 16) / 65535).toFixed(4) + " g Au"), anclado a la paridad unitaria 1.0 Día Solar = 86,400 segundos = 1.0000 g Au.
+• Interfaz Bilingüe en Tiempo Real (#tele-lang): Alterna los controles de la interfaz entre inglés (EN) y español (ES) sin recargar el estado.
+
+2. ESPACIO DE TRABAJO, EDITOR MULTIPESTAÑA Y VISTA PREVIA AISLADA
+
+
+2.1 Estado de Documentos Multipestaña (state.tabs)
+
+• Cada pestaña mantiene { id, name, content, undo, redo } en memoria (historial circular de 40 pasos para deshacer/rehacer por pestaña) con búsqueda en vivo, reemplazo, reemplazo total, ajuste de línea (Wrap) y envío directo a la malla mediante Broadcast Note.
+• Los archivos que no son imágenes abiertos con Abrir (Open) se decodifican como texto UTF-8 en una pestaña nueva; los archivos de imagen (image/*) se decodifican mediante FileReader en Uint8Array + DataURL y se adjuntan a state.evidence.
+
+2.2 Galería de Evidencia Desplazable a Altura Completa (#media-strip)
+
+• #workspace utiliza desplazamiento vertical (overflow-y: auto) con contenedores .card discretos en todas las vistas (Editar, P2P, TRUEQUE, POST, AI, ACUÑAR, Herramientas).
+• Los archivos JPEG/imágenes adjuntos se renderizan dentro de paneles .media-card a width: 100%; height: auto; object-fit: contain; (sin recorte inferior), mostrando el nombre de archivo, el tamaño exacto en bytes y el resumen SHA-256 individual de cada archivo.
+
+2.3 Vista Previa en Vivo Aislada por Origen (#preview-card)
+
+• Frontera de Seguridad: El código HTML/JS redactado por el usuario o generado por IA que se ejecuta mediante Vista Previa (Preview) se renderiza dentro de <iframe id="preview-frame" sandbox="allow-scripts allow-forms allow-modals"> sin allow-same-origin.
+• Los scripts no confiables pueden ejecutar interacciones completas de DOM, Canvas y formularios permaneciendo aislados criptográficamente del localStorage de la ventana principal (edito_ai_vault, see_prev) y de la clave privada ECDSA de WebCrypto. Open Isolated Tab abre una URL blob: independiente con noopener,noreferrer.
+
+
+
+3. MALLA WEBRTC SIN SERVIDOR (p2p2p) Y LIQUIDACIÓN BILATERAL
+
+
+3.1 Señalización Sin Servidor y Desbloqueo de IP LAN .local
+
+• Apretón de Manos Manual y Comprimido por URL/QR: EDÍTO no requiere servidor de señalización, intermediario WebSocket ni relé en la nube. 2. Create Offer recopila candidatos ICE (host LAN + srflx STUN mediante stun.l.google.com:19302) y espera a que termine la recopilación (hasta 5 segundos) antes de llenar el token, y luego serializa el objeto Session Description Protocol (SDP).
+• Compresión de Tokens Deflate-Raw (packSignal / unpackSignal): Show QR / Link comprime el JSON SDP mediante CompressionStream("deflate-raw") nativo, lo codifica en Base64 seguro para URL (#offer=<token> o #answer=<token>), dibuja un código QR real y escaneable del enlace (#qr-canvas, con la biblioteca qrcode-generator incrustada, licencia MIT) y permite el escaneo con cámara o el intercambio en un solo pegado. Al abrir una URL con #offer= o #answer=, se abre automáticamente P2P y se precarga el token.
+• Superación de la Ofuscación mDNS .local (1. Unlock LAN IP): Los navegadores móviles modernos enmascaran los candidatos locales 192.168.x.x detrás de nombres de host mDNS .local salvo que se haya concedido permiso de dispositivo multimedia, lo que bloquea el emparejamiento sin internet. 1. Unlock LAN IP solicita una pista de audio transitoria mediante navigator.mediaDevices.getUserMedia({ audio: true }) y detiene inmediatamente todas las pistas (track.stop()), exponiendo las direcciones IP LAN reales para emparejamiento local en enrutador o punto de acceso sin internet.
+• Centro Emulador de Malla en Bucle (MEH Loopback): Instancia dos objetos RTCPeerConnection locales (MEH-A y MEH-B) dentro de la misma pestaña del navegador, intercambiando candidatos ICE y canales de datos directamente para que un operador en un solo dispositivo pueda probar el enrutamiento de paquetes, canales IRC y liquidaciones PAY sin conexión.
+
+3.2 Retransmisión Multisalto (p2p2p) y Salas IRC
+
+• Reenvío de Paquetes Sin Bucles (broadcastPacket): Todo sobre JSON saliente en RTCDataChannel transporta { id, hops, type, ... }. Los nodos registran los identificadores vistos en state.seenIds (Set) y reenvían los paquetes inéditos a través de todos los canales abiertos en state.peers hasta hops <= 6. Esto enlaza enrutadores Wi-Fi o zonas activas desconectadas mediante nodos puente intermedios sin tormentas de eco.
+• Canales Temáticos (/join #sala): Escribir /join #<canal> en #chat-input filtra los mensajes mostrados al canal activo (#lobby por defecto) manteniendo intacta la conectividad subyacente de la malla.
+• Sincronización de Documentos y Cartas Vivas en Malla: Merge Open Tabs difunde todas las pestañas abiertas del editor (type: "tab") por la malla; Beam Living Letter transmite la cápsula firmada completa (type: "capsule", incluyendo manifiesto, filas de TRUEQUE y DataURLs de evidencia incrustada) directamente a los pares conectados.
+
+3.3 Pacto de Crédito Mutuo (M0 = 0, k1m = 0) y Cofirma PAY
+
+• Invariantes Monetarias: M0 = 0 (cero oferta base preminada) y k1m = 0 (cero señoreaje ni extracción). Las nuevas unidades de crédito entran en circulación estrictamente cuando dos contrapartes cofirman bilateralmente un intercambio real de trabajo o bienes.
+• Unidad de Cuenta: 1.0 Día Solar (SD) = 86,400 segundos = 1.0000 g Au de paridad (mostrado junto con su equivalente de referencia en MXN en TRUEQUE).
+• Flujo Interactivo de Cofirma: Escribir PAY <monto> <concepto> en el chat P2P difunde una propuesta type: "pay". Los pares receptores muestran un botón integrado Co-Sign & Settle <monto> SD; al pulsarlo, se registra la fila liquidada en state.tradeRows (libro mayor TRUEQUE) y se difunde la confirmación de vuelta por toda la malla.
+
+
+
+4. BANCO DE TRABAJO SOBERANO DE IA (#view-ai)
+
+
+4.1 Bóveda de Credenciales Multiprovéedor (edito_ai_vault)
+
+• Almacena configuraciones por proveedor { key, model } en localStorage bajo edito_ai_vault, aisladas de las Cartas Vivas exportadas (las cuales serializan el estado del DOM y nunca localStorage).
+• Transportes Compatibles:
+	• Google Gemini (gemini): Petición directa HTTPS POST a googleapis.com<modelo>:generateContent?key=<clave>.
+	• Claude de Anthropic (claude): Petición directa HTTPS POST a anthropic.com con encabezados x-api-key, anthropic-version: 2023-06-01 y anthropic-dangerous-direct-browser-access: true (sin proxy intermedio).
+	• Groq (groq): Petición directa compatible con OpenAI POST a groq.com con token Bearer.
+	• OpenRouter (openrouter): Petición directa compatible con OpenAI POST a openrouter.ai/api/v1/chat/completions con token Bearer.
+	• Agente Local NullClaw (nullclaw): Conexión WebSocket local (ws://127.0.0.1:8765 por defecto) que envía tramas JSON { model, prompt } a un agente soberano en el propio dispositivo o en la red local.
+
+4.2 Selector Editable de Modelos, Pase Crítico y Semillas Iniciales
+
+• Selector de Modelo Preparado para el Futuro (#ai-model + #ai-model-list): <input list="ai-model-list"> precarga valores predeterminados (gemini-3.5-flash-lite, claude-sonnet-4-6, claude-haiku-4-5-20251001, openai/gpt-oss-20b, meta-llama/llama-3.1-8b-instruct:free) permitiendo escribir libremente cualquier identificador de modelo futuro.
+• Control de Cancelación (Stop) y Pase Crítico Multiagente: Cada petición fetch vincula un AbortController (state.aiCtrl) para interrupción inmediata. Activar Multi-Agent Critic Pass encadena una segunda pasada automática de revisión ("Review and refine this code/output, returning clean final result only") antes de volcar el resultado en #ai-out.
+• Semillas Iniciales Integradas: Seed: Critter Island (juego interactivo HTML/JS), Seed: TradingView Lab (calculadora de tamaño de posición y riesgo) y Seed: Solar QC (lista de verificación de inspección solar en campo). Apply to Active Tab limpia las marcas de bloque de código Markdown y escribe directamente en el editor activo; Apply & Preview ejecuta inmediatamente el resultado dentro del <iframe> aislado.
+
+5. ACUÑACIÓN CRIPTOGRÁFICA, CARTAS VIVAS Y VERIFICACIÓN EN TERMUX
+
+
+5.1 Cadena Canónica chainStr y Esquema manifest.json
+
+Todo artefacto acuñado calcula un sello determinista SHA-256 sobre chainStr, vinculando el texto del documento, marcas de tiempo en milisegundos, coordenadas GPS WGS84, la ruta, tamaño en bytes, marca de tiempo y resumen SHA-256 crudo de cada archivo adjunto, el ancla previa de la cadena (see_prev, por defecto GENESIS) y la cadena de versión del motor:
+text
+chainStr = items.map(i => `${i.ts}|${i.t}|${i.gps}`).join("|||")
+         + "|||"
+         + files.map(f => `${f.name}|${f.size}|${f.ts}|${f.sha}`).join("||")
+         + `||${prev}||${gps}||EDITO-v0.6.3`
+Use code with caution.
+• Campos de manifest.json: { ver, title, ts, utc, hash, prev, assay, pub, sig, chainStr, gps, items, files, trade }.
+• sig (Firma ECDSA P-256): Firma codificada en hexadecimal sobre hash generada con state.ecdsa.privateKey ({ name: "ECDSA", hash: "SHA-256" }).
+
+5.2 Tres Salidas de Acuñación (#view-mint / ACUÑAR)
+
+1. Acuñar Carta Viva (LETTER-<hash6>.html): Clona document.documentElement, limpia nodos transitorios del editor/galería e inyecta <script id="edito-living-capsule" type="application/json"> con { manifest, trade, mediaData }. Dado que localStorage nunca se serializa, las claves API permanecen estrictamente en el dispositivo del autor. Al abrirse, cualquier navegador recalcula automáticamente SHA-256(cap.manifest.chainStr), lo compara con cap.manifest.hash, muestra el aviso verde VERIFIED LIVING LETTER y restaura el texto, las filas de TRUEQUE y las imágenes a resolución completa en el espacio de trabajo.
+2. Exportar manifest.json (manifest-<hash6>.json): Exporta el recibo JSON canónico independiente y avanza see_prev hacia m.hash.
+3. Acuñar Archivo de Evidencia (SEE-<hash6>-<ts>.zip) y Transacción Air-Gap (TX-<hash6>.zip): Emplea un constructor ZIP nativo sin dependencias externas en modo STORE (makeStoreZip con suma de verificación IEEE 802.3 CRC-32) para empaquetar manifest.json, SEIGNIORAGE.txt (k1m=0, M0=0, 1 SD=86400s, VERI SUMUS), index.html y los bytes crudos evidence/img_<ts>_<archivo> sin alteración por compresión.
+
+5.3 Verificación Independiente de Terceros Sin App ni IA (Termux / Python)
+
+Cualquier auditor externo puede verificar un archivo .zip o manifest.json acuñado sin conexión utilizando únicamente la biblioteca estándar de Python (json, hashlib, zipfile), sin navegador ni IA en el circuito. El botón Verify External ZIP / JSON / Letter de ACUÑAR también lee archivos .zip: toma manifest.json de dentro del ZIP, recalcula SHA-256(chainStr) y compara los bytes de cada archivo de evidencia con su SHA-256 registrado:
+python
+import json, hashlib
+
+m = json.load(open("manifest.json"))
+h_chain = hashlib.sha256(m["chainStr"].encode()).hexdigest()
+assert h_chain == m["hash"], f"DISCREPANCIA DE CADENA: {h_chain} != {m['hash']}"
+
+for f in m["files"]:
+    h_file = hashlib.sha256(open(f["name"], "rb").read()).hexdigest()
+    assert h_file == f["sha"], f"DISCREPANCIA DE BYTES en {f['name']}"
+
+print("VERI SUMUS — cadena: True, bytes: True, ensaye:", m["assay"])
+Use code with caution.
+Para verificar un archivo ZIP directamente, sin descomprimirlo, use el módulo zipfile:
+python
+import json, hashlib, zipfile
+
+z = zipfile.ZipFile("SEE-xxxxxx-<ts>.zip")
+m = json.loads(z.read("manifest.json"))
+h_chain = hashlib.sha256(m["chainStr"].encode()).hexdigest()
+assert h_chain == m["hash"], f"DISCREPANCIA DE CADENA: {h_chain} != {m['hash']}"
+
+for f in m["files"]:
+    h_file = hashlib.sha256(z.read(f["name"])).hexdigest()
+    assert h_file == f["sha"], f"DISCREPANCIA DE BYTES en {f['name']}"
+
+print("VERI SUMUS — cadena ZIP: True, bytes: True, ensaye:", m["assay"])
+Use code with caution.
+
+6. RESOLUCIÓN DE PROBLEMAS EN CAMPO Y NOTAS OPERATIVAS
+
+• Subidas Web Móviles en GitHub: En navegadores Android, el punto de carga arrastrar-y-soltar /upload de GitHub puede rechazar URIs content://. Confirme siempre las actualizaciones mediante Add file -> Create new file (pegar código) o git push desde Termux, e incremente CACHE_NAME en sw.js ("edito-v0.6.3") para renovar limpiamente la caché sin conexión del Service Worker.
+• Emparejamiento WebRTC entre Redes NAT Distintas: Al enlazar dispositivos a través de internet (por ejemplo, Yucatán ↔ Kentucky), intercambie los tokens de Oferta y Respuesta en menos de ~30 segundos antes de que expiren los mapeos de puertos UDP del NAT; si ambos pares se encuentran detrás de NAT simétrico estricto de telefonía móvil, conecte al menos uno de los dispositivos a una red Wi-Fi estándar.
+• Higiene de Almacenamiento (Herramientas -> Prune Storage): Limpia localStorage (see_prev, edito_ai_vault y registros en caché previos) y recarga un estado limpio en GENESIS.
+— FIN DEL MANUAL TÉCNICO DEL OPERADOR (EDÍTO-v0.6.3) —
+

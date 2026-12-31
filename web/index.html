@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EDÍTO — A Family Guide</title>
+<style>
+  :root { --ink:#1c2430; --muted:#5b6b7f; --paper:#fbf8f1; --card:#ffffff; --line:#e3dccd; --accent:#125a9c; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink); font-family: Georgia, "Times New Roman", serif; line-height:1.6; font-size:17px; }
+  main { max-width: 720px; margin: 0 auto; padding: 40px 22px 64px; }
+  header { border-bottom: 3px double var(--line); padding-bottom: 18px; margin-bottom: 26px; }
+  h1 { font-size: 2rem; margin: 0 0 4px; letter-spacing: .5px; }
+  .sub { color: var(--muted); font-style: italic; margin: 0; }
+  h2 { font-size: 1.2rem; margin: 32px 0 8px; color: var(--accent); }
+  p, li { margin: 8px 0; }
+  a { color: var(--accent); }
+  .open { display:inline-block; background:var(--accent); color:#fff; text-decoration:none; font-family: system-ui, sans-serif; font-weight:700; padding: 12px 22px; border-radius: 8px; margin: 6px 0; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 18px; margin:14px 0; }
+  code { font-family: ui-monospace, Menlo, monospace; font-size:.9em; background:#f1ece0; padding:1px 5px; border-radius:4px; }
+  footer { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: .9rem; }
+  @media print { body { background:#fff; font-size: 12pt; } .open { display:none; } main { padding: 0; } }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>EDÍTO</h1>
+  <p class="sub">A family guide to a small sovereign workspace, written to be kept.</p>
+</header>
+
+<p>EDÍTO is one HTML file. It is a writing desk, a sealed-letter maker, and a simple
+ledger for promises between people. It needs no server, no account, and no company.
+It can run from a phone, a laptop, a memory stick, or this web page.</p>
+
+<p><a class="open" href="EDITO-v0.6.3.html">Open EDÍTO v0.6.3</a></p>
+
+<h2>1. How to open it</h2>
+<ul>
+  <li><strong>On this site:</strong> press the blue button above.</li>
+  <li><strong>Offline:</strong> right-click <a href="EDITO-v0.6.3.html">EDITO-v0.6.3.html</a>, choose <em>Save link as</em>, and keep the file safe. Double-click it to open. It works with no internet.</li>
+  <li>Once the page has loaded once in a browser, it can keep working offline by itself.</li>
+</ul>
+
+<h2>2. What you can do with it</h2>
+<ul>
+  <li><strong>Write.</strong> Use the <em>Edit</em> tab like a simple notebook. Your text is never sent anywhere.</li>
+  <li><strong>Make a Living Letter.</strong> Press <em>MINT</em> and then <em>Mint Living Letter</em>. You get a file named <code>LETTER-xxxxxx.html</code>. Send that file to anyone. When they open it, the letter shows the truth of its own contents: it says <em>VERIFIED LIVING LETTER</em> if nothing was changed, and warns if even one letter was changed.</li>
+  <li><strong>Attach proof.</strong> Add photos to the Edit tab. The letter records each photo's fingerprint and the time and place you signed it (if you allow location).</li>
+  <li><strong>Share without a server.</strong> The <em>P2P</em> tab lets two nearby devices pass notes directly. <em>MEH Loopback</em> lets one device talk to itself, so you can try it alone.</li>
+  <li><strong>Keep a ledger.</strong> The <em>TRADE</em> tab records work and goods exchanged. Two people confirm a payment together with <em>Co-Sign</em>.</li>
+</ul>
+
+<h2>3. The idea behind it</h2>
+<div class="card">
+  <p>The project calls its money rules <strong>M0 = 0</strong> and <strong>k1m = 0</strong>. In plain words:
+  no money exists at the start, and no one creates money for free. A new credit is born only
+  when two people sign for a real exchange. One day of sunlight, 86,400 seconds, is the unit,
+  and it is shown as one gram of gold only as a steady measuring stick. EDÍTO does not mint
+  real money. It is a way to remember who promised what to whom.</p>
+</div>
+
+<h2>4. How to keep it for the future</h2>
+<ol>
+  <li><strong>Copy the files.</strong> Keep the file in many places: a USB stick, a phone, two computers, a paper backup of this page. A digital thing lives as long as copies of it exist.</li>
+  <li><strong>Plain format.</strong> The whole program is one HTML file with readable text inside. Future people can open it in any browser, even after the services of today are gone.</li>
+  <li><strong>The source is public.</strong> The files are kept on GitHub at <a href="https://github.com/Brucekirschman/EDITO">github.com/Brucekirschman/EDITO</a> under the AGPL-3.0 license. Anyone can copy, study, and continue it.</li>
+  <li><strong>Print this guide.</strong> This page has a print style. Press <em>Print</em> and put the paper copy with the family papers.</li>
+  <li><strong>Your API keys are not saved in letters.</strong> If you use the <em>AI</em> tab with your own key, the key stays on your device. It is never written into a Living Letter.</li>
+</ol>
+
+<h2>5. Manuals and details</h2>
+<ul>
+  <li><a href="EDITO-v0.6.3-MANUAL.html">Operator's Technical Manual (English)</a></li>
+  <li><a href="EDITO-v0.6.3-MANUAL-ESP.html">Manual Técnico del Operador (Español)</a></li>
+</ul>
+
+<h2>6. A few words</h2>
+<ul>
+  <li><strong>SHA-256</strong>: a fingerprint made from a file's contents. If one letter changes, the fingerprint changes.</li>
+  <li><strong>Mint</strong>: to make a sealed, signed copy of your work.</li>
+  <li><strong>Peer-to-peer</strong>: two devices talk directly, with no middle company.</li>
+  <li><strong>Solar Day</strong>: 86,400 seconds, the basic unit of the ledger.</li>
+</ul>
+
+<footer>
+  <p>EDÍTO v0.6.3 · License AGPL-3.0 · M0 = 0 · k1m = 0 · VERI SUMUS</p>
+  <p>This guide is a plain-language page. Edit it freely and make it your own.</p>
+</footer>
+</main>
+</body>
+</html>

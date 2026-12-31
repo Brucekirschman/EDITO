@@ -47,8 +47,8 @@ EDITO-v0.6.3.html es una aplicación HTML5/ES6+ autocontenida en un único archi
 
 3.1 Señalización Sin Servidor y Desbloqueo de IP LAN .local
 
-• Apretón de Manos Manual y Comprimido por URL/QR: EDÍTO no requiere servidor de señalización, intermediario WebSocket ni relé en la nube. 2. Create Offer recopila candidatos ICE (host LAN + srflx STUN mediante google.com) y serializa el objeto Session Description Protocol (SDP).
-• Compresión de Tokens Deflate-Raw (packSignal / unpackSignal): Show QR / Link comprime el JSON SDP mediante CompressionStream("deflate-raw") nativo, lo codifica en Base64 seguro para URL (#offer=<token> o #answer=<token>), dibuja una matriz visual determinista (#qr-canvas) y permite el intercambio en un solo pegado. Al abrir una URL con #offer= o #answer=, se abre automáticamente P2P y se precarga el token.
+• Apretón de Manos Manual y Comprimido por URL/QR: EDÍTO no requiere servidor de señalización, intermediario WebSocket ni relé en la nube. 2. Create Offer recopila candidatos ICE (host LAN + srflx STUN mediante stun.l.google.com:19302) y espera a que termine la recopilación (hasta 5 segundos) antes de llenar el token, y luego serializa el objeto Session Description Protocol (SDP).
+• Compresión de Tokens Deflate-Raw (packSignal / unpackSignal): Show QR / Link comprime el JSON SDP mediante CompressionStream("deflate-raw") nativo, lo codifica en Base64 seguro para URL (#offer=<token> o #answer=<token>), dibuja un código QR real y escaneable del enlace (#qr-canvas, con la biblioteca qrcode-generator incrustada, licencia MIT) y permite el escaneo con cámara o el intercambio en un solo pegado. Al abrir una URL con #offer= o #answer=, se abre automáticamente P2P y se precarga el token.
 • Superación de la Ofuscación mDNS .local (1. Unlock LAN IP): Los navegadores móviles modernos enmascaran los candidatos locales 192.168.x.x detrás de nombres de host mDNS .local salvo que se haya concedido permiso de dispositivo multimedia, lo que bloquea el emparejamiento sin internet. 1. Unlock LAN IP solicita una pista de audio transitoria mediante navigator.mediaDevices.getUserMedia({ audio: true }) y detiene inmediatamente todas las pistas (track.stop()), exponiendo las direcciones IP LAN reales para emparejamiento local en enrutador o punto de acceso sin internet.
 • Centro Emulador de Malla en Bucle (MEH Loopback): Instancia dos objetos RTCPeerConnection locales (MEH-A y MEH-B) dentro de la misma pestaña del navegador, intercambiando candidatos ICE y canales de datos directamente para que un operador en un solo dispositivo pueda probar el enrutamiento de paquetes, canales IRC y liquidaciones PAY sin conexión.
 
@@ -108,7 +108,7 @@ Use code with caution.
 
 5.3 Verificación Independiente de Terceros Sin App ni IA (Termux / Python)
 
-Cualquier auditor externo puede verificar un archivo .zip o manifest.json acuñado sin conexión utilizando únicamente la biblioteca estándar de Python (json, hashlib), sin navegador ni IA en el circuito:
+Cualquier auditor externo puede verificar un archivo .zip o manifest.json acuñado sin conexión utilizando únicamente la biblioteca estándar de Python (json, hashlib, zipfile), sin navegador ni IA en el circuito. El botón Verify External ZIP / JSON / Letter de ACUÑAR también lee archivos .zip: toma manifest.json de dentro del ZIP, recalcula SHA-256(chainStr) y compara los bytes de cada archivo de evidencia con su SHA-256 registrado:
 python
 import json, hashlib
 
@@ -121,6 +121,21 @@ for f in m["files"]:
     assert h_file == f["sha"], f"DISCREPANCIA DE BYTES en {f['name']}"
 
 print("VERI SUMUS — cadena: True, bytes: True, ensaye:", m["assay"])
+Use code with caution.
+Para verificar un archivo ZIP directamente, sin descomprimirlo, use el módulo zipfile:
+python
+import json, hashlib, zipfile
+
+z = zipfile.ZipFile("SEE-xxxxxx-<ts>.zip")
+m = json.loads(z.read("manifest.json"))
+h_chain = hashlib.sha256(m["chainStr"].encode()).hexdigest()
+assert h_chain == m["hash"], f"DISCREPANCIA DE CADENA: {h_chain} != {m['hash']}"
+
+for f in m["files"]:
+    h_file = hashlib.sha256(z.read(f["name"])).hexdigest()
+    assert h_file == f["sha"], f"DISCREPANCIA DE BYTES en {f['name']}"
+
+print("VERI SUMUS — cadena ZIP: True, bytes: True, ensaye:", m["assay"])
 Use code with caution.
 
 6. RESOLUCIÓN DE PROBLEMAS EN CAMPO Y NOTAS OPERATIVAS

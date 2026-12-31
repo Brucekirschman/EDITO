@@ -45,8 +45,8 @@ v DOM, Canvas, and form interactions while remaining cryptographically isolated 
 
 3.1 Zero-Server Signaling & .local mDNS LAN Unlock
 
-• Manual & Compressed URL/QR Handshake: EDÍTO requires no signaling server, WebSocket broker, or cloud relay. Create Offer gathers ICE candidates (host LAN + srflx STUN via google.com) and serializes the Session Description Protocol (SDP) object.
-• Deflate-Raw Token Compression (packSignal / unpackSignal): Show QR / Link compresses the SDP JSON using native CompressionStream("deflate-raw"), encodes it as URL-safe Base64 (#offer=<token> or #answer=<token>), renders a deterministic visual matrix (#qr-canvas), and enables single-paste link/token exchange. Opening an #offer= or #answer= URL automatically opens P2P and pre-loads the token.
+• Manual & Compressed URL/QR Handshake: EDÍTO requires no signaling server, WebSocket broker, or cloud relay. Create Offer gathers ICE candidates (host LAN + srflx STUN via stun.l.google.com:19302) and waits for gathering to finish (up to 5 seconds) before it fills the token, then serializes the Session Description Protocol (SDP) object.
+• Deflate-Raw Token Compression (packSignal / unpackSignal): Show QR / Link compresses the SDP JSON using native CompressionStream("deflate-raw"), encodes it as URL-safe Base64 (#offer=<token> or #answer=<token>), renders a real, scannable QR code of the link (#qr-canvas, using the embedded MIT-licensed qrcode-generator library), and enables camera-scan or single-paste link/token exchange. Opening an #offer= or #answer= URL automatically opens P2P and pre-loads the token.
 • Defeating .local mDNS Obfuscation (1. Unlock LAN IP): Modern mobile browsers mask local 192.168.x.x host candidates behind .local mDNS hostnames unless media device access has been granted, preventing zero-internet pairing. 1. Unlock LAN IP requests a transient audio track via navigator.mediaDevices.getUserMedia({ audio: true }) and immediately stops all tracks (track.stop()), exposing local LAN ICE candidates for offline hotspot/router pairing.
 • Loopback Mesh Emulator Hub (MEH Loopback): Instantiates two local RTCPeerConnection objects (MEH-A and MEH-B) inside the same browser context, exchanging ICE candidates and data channels directly so single-device operators can test packet routing, IRC channels, and PAY settlement offline.
 
@@ -105,7 +105,7 @@ Use code with caution.
 
 5.3 Zero-App / Zero-AI Third-Party Verification (Termux / Python)
 
-Any external auditor can verify a minted .zip or manifest.json offline using Python's standard library (json, hashlib) with zero browser or AI involvement:
+Any external auditor can verify a minted .zip or manifest.json offline using Python's standard library (json, hashlib, zipfile) with zero browser or AI involvement. The built-in Verify External ZIP / JSON / Letter button in MINT also reads .zip archives: it takes manifest.json from inside the ZIP, recomputes SHA-256(chainStr), and compares each evidence file's bytes with its recorded SHA-256:
 python
 import json, hashlib
 
@@ -118,6 +118,21 @@ for f in m["files"]:
     assert h_file == f["sha"], f"BYTE MISMATCH on {f['name']}"
 
 print("VERI SUMUS — chain: True, bytes: True, assay:", m["assay"])
+Use code with caution.
+To check a ZIP archive directly, without unpacking it, use the zipfile module:
+python
+import json, hashlib, zipfile
+
+z = zipfile.ZipFile("SEE-xxxxxx-<ts>.zip")
+m = json.loads(z.read("manifest.json"))
+h_chain = hashlib.sha256(m["chainStr"].encode()).hexdigest()
+assert h_chain == m["hash"], f"CHAIN MISMATCH: {h_chain} != {m['hash']}"
+
+for f in m["files"]:
+    h_file = hashlib.sha256(z.read(f["name"])).hexdigest()
+    assert h_file == f["sha"], f"BYTE MISMATCH on {f['name']}"
+
+print("VERI SUMUS — ZIP chain: True, bytes: True, assay:", m["assay"])
 Use code with caution.
 
 6. FIELD TROUBLESHOOTING & OPERATIONAL NOTES

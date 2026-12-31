@@ -1,0 +1,1061 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5">
+<title>EDÍTO v0.6.3 — Sovereign P2P Workspace &amp; Living Letter Engine</title>
+<style>
+  :root {
+    --bg: #0b0e12; --panel: #11161f; --panel-alt: #161d29;
+    --border: #25344b; --accent: #1e6fba; --accent-hi: #2d9bf0;
+    --ok: #20c997; --warn: #f59f00; --danger: #ff6b6b;
+    --txt: #dce8fa; --muted: #8aa2c2;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; height: 100%; background: var(--bg); color: var(--txt); font-family: system-ui, -apple-system, sans-serif; font-size: 14px; }
+  body { display: flex; flex-direction: column; overflow: hidden; }
+  #tele-header { background: linear-gradient(135deg, #0d2137, #133152); border-bottom: 1px solid var(--border); padding: 6px 10px; flex-shrink: 0; }
+  .tele-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; font-size: 11px; }
+  .pill { background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.14); border-radius: 999px; padding: 2px 8px; font-family: monospace; color: #b8dcff; cursor: pointer; }
+  .pill.ok { border-color: var(--ok); color: var(--ok); }
+  #jserr { display: none; background: #5c1414; color: #ffd6d6; padding: 6px 10px; font-size: 12px; font-family: monospace; border-bottom: 1px solid var(--danger); }
+  #toolbar { display: flex; flex-wrap: wrap; gap: 5px; padding: 6px 8px; background: var(--panel); border-bottom: 1px solid var(--border); flex-shrink: 0; }
+  .btn { background: var(--panel-alt); color: var(--txt); border: 1px solid var(--border); border-radius: 6px; padding: 5px 9px; font-size: 12px; font-weight: 600; cursor: pointer; }
+  .btn:active { transform: scale(0.97); }
+  .btn.primary { background: var(--accent); border-color: var(--accent-hi); color: #fff; }
+  .btn.ok { background: #14533e; border-color: var(--ok); color: #d3f9ec; }
+  .btn.warn { background: #573a08; border-color: var(--warn); color: #fff0c2; }
+  .btn.danger { background: #541818; border-color: var(--danger); color: #ffd6d6; }
+  #tab-bar { display: flex; overflow-x: auto; gap: 4px; padding: 5px 8px; background: #0d1219; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+  .tab { display: inline-flex; align-items: center; gap: 6px; background: var(--panel); border: 1px solid var(--border); border-radius: 6px; padding: 4px 9px; font-size: 12px; color: var(--muted); cursor: pointer; white-space: nowrap; }
+  .tab.active { background: var(--panel-alt); border-color: var(--accent-hi); color: #fff; }
+  .tab-x { color: var(--danger); font-weight: 700; padding-left: 4px; }
+  #find-bar { display: flex; flex-wrap: wrap; gap: 5px; padding: 5px 8px; background: var(--panel); border-bottom: 1px solid var(--border); flex-shrink: 0; }
+  .mini-input { background: #080b10; color: var(--txt); border: 1px solid var(--border); border-radius: 6px; padding: 5px 8px; font-size: 12px; flex: 1; min-width: 90px; }
+  #workspace { flex: 1; min-height: 0; overflow-y: auto; padding: 8px; display: flex; flex-direction: column; gap: 10px; }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 10px; }
+  .card-hdr { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid var(--border); font-weight: 700; color: var(--accent-hi); }
+  .row-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  #editor-textarea, .mono-box { width: 100%; background: #080b10; color: #e2eeff; border: 1px solid var(--border); border-radius: 8px; padding: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; line-height: 1.45; resize: vertical; }
+  #editor-textarea { min-height: 240px; }
+  #editor-textarea.nowrap { white-space: pre; overflow-x: auto; }
+  #workspace > .subview { display: none; flex-direction: column; gap: 10px; } #workspace > .subview.active { display: flex; } #qr-box { display: none; text-align: center; background: #fff; padding: 10px; border-radius: 8px; margin-top: 8px; }   #qr-box.on { display: block; }
+  #qr-canvas { max-width: 100%; height: auto; }
+  .subview.active { display: flex; }
+  #media-strip { display: flex; flex-direction: column; gap: 10px; }
+  .media-card { background: #080b10; border: 1px solid var(--border); border-radius: 8px; padding: 8px; }
+  .media-card img, .media-card video { width: 100%; height: auto; max-height: none; object-fit: contain; border-radius: 6px; display: block; margin-top: 6px; }
+  #preview-card { display: none; }
+  #preview-card.on { display: block; }
+  #preview-frame { width: 100%; height: 380px; border: 1px solid var(--border); border-radius: 8px; background: #fff; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th, td { border: 1px solid var(--border); padding: 5px 6px; text-align: left; }
+  th { background: var(--panel-alt); color: var(--accent-hi); }
+  #living-banner { display: none; background: #103d2e; border: 1px solid var(--ok); color: #d3f9ec; border-radius: 8px; padding: 10px; font-size: 12px; }
+  #living-banner.on { display: block; }
+  @media print { #tele-header, #toolbar, #tab-bar, #find-bar, .no-print { display: none !important; } body, #workspace { overflow: visible; height: auto; } }
+</style>
+</head>
+
+<body>
+<div id="tele-header">
+  <div class="tele-row">
+    <span class="pill" id="tele-clock">UTC: --:--:--.---</span>
+    <span class="pill ok" id="tele-pk">PK: ----</span>
+    <span class="pill" id="tele-lang">ENG / ESP</span>
+    <span class="pill" id="tele-mesh">MESH: 0 (#lobby)</span>
+  </div>
+  <div class="tele-row" style="margin-top:4px;">
+    <span class="pill" id="tele-gps">GPS: TAP TO LOCATE</span>
+<span class="pill" id="tele-hdg">HDG: ---°</span>
+
+    <span class="pill" id="tele-hash">SHA256: ----</span>
+    <span class="pill" id="tele-assay">ASSAY: ---- g Au</span>
+  </div>
+</div>
+<div id="jserr"></div>
+
+<div id="toolbar">
+  <button type="button" class="btn" id="btn-open">Open</button>
+  <button type="button" class="btn" id="btn-new-tab">+Tab</button>
+  <button type="button" class="btn" id="btn-save">Save</button>
+  <button type="button" class="btn" id="btn-save-as">Save As</button>
+  <button type="button" class="btn" id="btn-preview">Preview</button>
+  <button type="button" class="btn" id="btn-undo">Undo</button>
+  <button type="button" class="btn" id="btn-redo">Redo</button>
+  <button type="button" class="btn" id="btn-wrap">Wrap</button>
+  <button type="button" class="btn danger" id="btn-clear">Clear</button>
+  <button type="button" class="btn primary" id="btn-tab-edit">Edit</button>
+  <button type="button" class="btn" id="btn-tab-p2p">P2P</button>
+  <button type="button" class="btn" id="btn-tab-trade">TRADE</button>
+  <button type="button" class="btn" id="btn-tab-post">POST</button>
+  <button type="button" class="btn primary" id="btn-tab-ai">AI</button>
+  <button type="button" class="btn ok" id="btn-tab-mint">MINT</button>
+  <button type="button" class="btn" id="btn-tab-tools">Tools</button>
+  <input type="file" id="file-picker" multiple style="display:none;">
+</div>
+
+<div id="tab-bar"></div>
+
+<div id="find-bar">
+  <input type="text" id="find-input" class="mini-input" placeholder="Find...">
+  <input type="text" id="replace-input" class="mini-input" placeholder="Replace...">
+  <button type="button" class="btn" id="btn-find-next">Next</button>
+  <button type="button" class="btn" id="btn-replace">Replace</button>
+  <button type="button" class="btn" id="btn-replace-all">All</button>
+</div>
+
+<div id="workspace">
+  <div id="living-banner"></div>
+
+  <div class="card" id="preview-card">
+    <div class="card-hdr">
+      <span>Sandboxed Live Preview (Isolated Origin)</span>
+      <div class="row-wrap">
+        <button type="button" class="btn" id="btn-open-blob">Open Isolated Tab</button>
+        <button type="button" class="btn danger" id="btn-close-preview">Close</button>
+      </div>
+    </div>
+    <iframe id="preview-frame" sandbox="allow-scripts allow-forms allow-modals"></iframe>
+  </div>
+
+  <div id="view-edit" class="subview active">
+    <div class="card">
+      <div class="card-hdr">
+        <span id="active-doc-label">Document / Code Editor</span>
+        <div class="row-wrap">
+          <button type="button" class="btn" id="btn-rename-tab">Rename Tab</button>
+          <button type="button" class="btn" id="btn-bcast-note">Broadcast Note</button>
+        </div>
+      </div>
+      <textarea id="editor-textarea" placeholder="Start typing, paste code, drop files, or tap Open..."></textarea>
+    </div>
+
+    <div class="card" id="media-card-wrap">
+      <div class="card-hdr">
+        <span id="media-count-label">Attached Evidence &amp; Full-Height JPEGs (0)</span>
+        <button type="button" class="btn" id="btn-add-media">+ Attach Photo / File</button>
+      </div>
+      <div id="media-strip"></div>
+    </div>
+  </div>
+  <div id="view-p2p" class="subview">
+    <div class="card">
+      <div class="card-hdr">
+        <span>Serverless WebRTC Mesh (p2p2p) &amp; Peer Roster</span>
+        <div class="row-wrap">
+          <button type="button" class="btn ok" id="btn-unlock-lan">1. Unlock LAN IP</button>
+          <button type="button" class="btn primary" id="btn-p2p-offer">2. Create Offer</button>
+          <button type="button" class="btn" id="btn-p2p-meh">MEH Loopback</button>
+        </div>
+      </div>
+      <div id="peer-roster" style="font-family:monospace;font-size:11px;color:var(--ok);margin-bottom:6px;">Peers: None connected yet</div>
+      <textarea id="p2p-signal-box" class="mono-box" style="min-height:70px;font-size:11px;" placeholder="Paste peer Offer or Answer token/URL here..."></textarea>
+      <div class="row-wrap" style="margin-top:6px;">
+        <button type="button" class="btn primary" id="btn-p2p-accept">Accept Token / Connect</button>
+        <button type="button" class="btn" id="btn-p2p-copy">Copy Signal Token</button>
+<button type="button" class="btn" id="btn-p2p-qr">Show QR / Link</button>
+        <button type="button" class="btn ok" id="btn-p2p-merge">Merge Open Tabs</button>
+        <button type="button" class="btn" id="btn-p2p-beam">Beam Living Letter</button>
+      </div>
+      <div id="qr-box"><canvas id="qr-canvas" width="220" height="220"></canvas><div id="qr-url-out" style="color:#0b0e12;font-family:monospace;font-size:10px;word-break:break-all;margin-top:4px;"></div></div>
+    </div>
+    <div class="card">
+      <div class="card-hdr"><span>Mesh Chat, IRC (/join #room) &amp; Bilateral Co-Sign (PAY 0.25 memo)</span></div>
+      <div id="chat-feed" class="mono-box" style="min-height:130px;max-height:220px;overflow-y:auto;white-space:pre-wrap;font-size:12px;"></div>
+      <div class="row-wrap" style="margin-top:6px;">
+        <input type="text" id="chat-input" class="mini-input" placeholder="Message, /join #solar, or PAY 0.25 cable pull...">
+        <button type="button" class="btn primary" id="btn-chat-send">Send</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="view-trade" class="subview">
+    <div class="card">
+      <div class="card-hdr">
+        <span>TRADE — Mutual Credit &amp; Solar Day Ledger (M0=0, k1m=0)</span>
+        <div class="row-wrap">
+          <button type="button" class="btn" id="btn-tpl-solar">Solar QC Tpl</button>
+          <button type="button" class="btn" id="btn-tpl-trueque">Trueque Tpl</button>
+          <button type="button" class="btn ok" id="btn-trade-add">+ Row</button>
+        </div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table id="trade-table">
+          <thead><tr><th>Item / Work</th><th>Qty</th><th>Solar Days</th><th>MXN Equiv</th><th>Status</th><th></th></tr></thead>
+          <tbody id="trade-body"></tbody>
+        </table>
+      </div>
+      <div id="trade-summary" style="margin-top:8px;font-family:monospace;font-size:12px;color:var(--ok);">Total: 0.0000 SD | 0.00 MXN</div>
+    </div>
+  </div>
+
+  <div id="view-post" class="subview">
+    <div class="card">
+      <div class="card-hdr">
+        <span>POST — Field Dispatch &amp; Clean Print / PDF Sheet</span>
+        <button type="button" class="btn primary" onclick="window.print()">Print / Save PDF</button>
+      </div>
+      <div id="post-preview" style="white-space:pre-wrap;line-height:1.55;"></div>
+    </div>
+  </div>
+
+  <div id="view-ai" class="subview">
+    <div class="card">
+      <div class="card-hdr">
+        <span>Sovereign AI Workbench (Multi-Provider Vault &amp; Critic)</span>
+        <label style="font-size:11px;color:var(--txt);"><input type="checkbox" id="ai-critic"> Multi-Agent Critic Pass</label>
+      </div>
+      <div class="row-wrap" style="margin-bottom:6px;">
+        <select id="ai-prov" class="mini-input" style="max-width:140px;">
+          <option value="gemini">Gemini</option>
+          <option value="claude">Claude (Anthropic)</option>
+          <option value="groq">Groq</option>
+          <option value="openrouter">OpenRouter</option>
+          <option value="nullclaw">NullClaw WS</option>
+        </select>
+        <input id="ai-model" list="ai-model-list" class="mini-input" placeholder="Editable Model ID...">
+        <datalist id="ai-model-list">  
+          <option value="gemini-3.5-flash-lite">          
+          <option value="claude-sonnet-4-6">
+          <option value="claude-haiku-4-5-20251001">
+          <option value="openai/gpt-oss-20b">
+          <option value="meta-llama/llama-3.1-8b-instruct:free">
+        </datalist>
+      </div>
+      <div class="row-wrap" style="margin-bottom:6px;">
+        <input type="password" id="ai-key" class="mini-input" placeholder="API Key or ws://127.0.0.1:8765">
+        <button type="button" class="btn ok" id="btn-ai-save">Save Key</button>
+      </div>
+      <div class="row-wrap" style="margin-bottom:6px;">
+        <button type="button" class="btn" data-seed="critter">Seed: Critter Island</button>
+        <button type="button" class="btn" data-seed="quant">Seed: TradingView Lab</button>
+        <button type="button" class="btn" data-seed="qc">Seed: Solar QC</button>
+      </div>
+      <textarea id="ai-prompt" class="mono-box" style="min-height:80px;" placeholder="Describe an app, TradingView calculator, or code edit..."></textarea>
+      <div class="row-wrap" style="margin-top:6px;">
+        <button type="button" class="btn primary" id="btn-ai-run">Run AI</button>
+        <button type="button" class="btn warn" id="btn-ai-stop">Stop</button>
+        <button type="button" class="btn ok" id="btn-ai-apply">Apply to Active Tab</button>
+        <button type="button" class="btn primary" id="btn-ai-apply-prev">Apply &amp; Preview</button>
+      </div>
+      <pre id="ai-out" class="mono-box" style="margin-top:8px;min-height:110px;white-space:pre-wrap;"></pre>
+    </div>
+  </div>
+  <div id="view-mint" class="subview">
+    <div class="card">
+      <div class="card-hdr">
+        <span>3-Way MINT Hub — Living Letter, Termux Manifest &amp; ZIP</span>
+        <span class="pill ok" id="mint-assay-badge">ASSAY: ----</span>
+      </div>
+      <div id="mint-seal-info" class="mono-box" style="font-size:11px;margin-bottom:8px;word-break:break-all;min-height:68px;"></div>
+      <div class="row-wrap">
+        <button type="button" class="btn primary" id="btn-mint-letter">Mint Living Letter (.html)</button>
+        <button type="button" class="btn" id="btn-mint-manifest">Export manifest.json</button>
+        <button type="button" class="btn ok" id="btn-mint-zip">Mint Evidence Archive (.zip)</button>
+        <button type="button" class="btn warn" id="btn-mint-tx">Export Air-Gap TX ZIP</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-hdr"><span>Independent Seal &amp; ZIP Verifier (Termux-Compatible)</span></div>
+      <div class="row-wrap">
+        <button type="button" class="btn" id="btn-verify-live">Verify Live Screen vs Anchor</button>
+        <button type="button" class="btn ok" id="btn-verify-file">Verify External ZIP / JSON / Letter</button>
+        <input type="file" id="verify-picker" accept=".zip,.json,.html" style="display:none;">
+      </div>
+      <pre id="verify-out" class="mono-box" style="margin-top:6px;min-height:60px;font-size:11px;white-space:pre-wrap;"></pre>
+    </div>
+  </div>
+
+    <div id="view-tools" class="subview">
+    <div class="card">
+      <div class="card-hdr">
+        <span>EDÍTO v0.6.3 — Tools &amp; Sovereign Evidence Engine</span>
+        <button type="button" class="btn" id="btn-tools-close">Close</button>
+      </div>
+      <pre id="event-log" class="mono-box" style="min-height:95px;font-size:11px;white-space:pre-wrap;"></pre>
+    </div>
+    <div class="card">
+      <div class="card-hdr"><span>1. WORKSPACE, EDITOR &amp; VIEWS</span></div>
+      <div class="row-wrap">
+        <button type="button" class="btn" id="btn-theme-toggle">Theme: Dark / Light</button>
+        <button type="button" class="btn" id="btn-fullscreen">Fullscreen</button>
+        <button type="button" class="btn" id="btn-standalone-blob">Standalone Blob</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-hdr"><span>2. SENSORS, UTC TIME &amp; CRYPTOGRAPHIC IDENTITY</span></div>
+      <div class="row-wrap" style="margin-bottom:8px;">
+        <button type="button" class="btn" id="btn-tool-gps">Enable GPS</button>
+        <button type="button" class="btn" id="btn-tool-compass">Enable Compass</button>
+        <button type="button" class="btn" id="btn-tool-utc">Sync UTC</button>
+        <button type="button" class="btn" id="btn-export-pub">Copy Public Key</button>
+        <button type="button" class="btn warn" id="btn-reset-chain">Reset GENESIS</button>
+        <button type="button" class="btn danger" id="btn-prune-storage">Prune Storage</button>
+      </div>
+      <div id="full-pubkey-box" style="font-family:monospace;font-size:11px;word-break:break-all;color:var(--ok);">ECDSA P-256 PubKey: initializing...</div>
+      <div style="font-size:11px;color:var(--muted);margin-top:6px;">© 2026 Sovereign Evidence Engine Developers · AGPL-3.0 · M0=0 · k1m=0</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+<!-- QR code library: qrcode-generator v1.4.4 by Kazuhiko Arase, MIT license (https://github.com/kazuhikoarase/qrcode-generator) -->
+/**
+ * Minified by jsDelivr using Terser v5.37.0.
+ * Original file: /npm/qrcode-generator@1.4.4/qrcode.js
+ *
+ * Do NOT use SRI with dynamically generated files! More information: https://www.jsdelivr.com/using-sri-with-dynamic-files
+ */
+var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],f={},c=function(t,r){o=function(t){for(var r=new Array(t),e=0;e<t;e+=1){r[e]=new Array(t);for(var n=0;n<t;n+=1)r[e][n]=null}return r}(i=4*e+17),l(0,0),l(i-7,0),l(0,i-7),s(),h(),d(t,r),e>=7&&v(t),null==a&&(a=p(e,n,u)),w(a,r)},l=function(t,r){for(var e=-1;e<=7;e+=1)if(!(t+e<=-1||i<=t+e))for(var n=-1;n<=7;n+=1)r+n<=-1||i<=r+n||(o[t+e][r+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},h=function(){for(var t=8;t<i-8;t+=1)null==o[t][6]&&(o[t][6]=t%2==0);for(var r=8;r<i-8;r+=1)null==o[6][r]&&(o[6][r]=r%2==0)},s=function(){for(var t=B.getPatternPosition(e),r=0;r<t.length;r+=1)for(var n=0;n<t.length;n+=1){var i=t[r],a=t[n];if(null==o[i][a])for(var u=-2;u<=2;u+=1)for(var f=-2;f<=2;f+=1)o[i+u][a+f]=-2==u||2==u||-2==f||2==f||0==u&&0==f}},v=function(t){for(var r=B.getBCHTypeNumber(e),n=0;n<18;n+=1){var a=!t&&1==(r>>n&1);o[Math.floor(n/3)][n%3+i-8-3]=a}for(n=0;n<18;n+=1){a=!t&&1==(r>>n&1);o[n%3+i-8-3][Math.floor(n/3)]=a}},d=function(t,r){for(var e=n<<3|r,a=B.getBCHTypeInfo(e),u=0;u<15;u+=1){var f=!t&&1==(a>>u&1);u<6?o[u][8]=f:u<8?o[u+1][8]=f:o[i-15+u][8]=f}for(u=0;u<15;u+=1){f=!t&&1==(a>>u&1);u<8?o[8][i-u-1]=f:u<9?o[8][15-u-1+1]=f:o[8][15-u-1]=f}o[i-8][8]=!t},w=function(t,r){for(var e=-1,n=i-1,a=7,u=0,f=B.getMaskFunction(r),c=i-1;c>0;c-=2)for(6==c&&(c-=1);;){for(var g=0;g<2;g+=1)if(null==o[n][c-g]){var l=!1;u<t.length&&(l=1==(t[u]>>>a&1)),f(n,c-g)&&(l=!l),o[n][c-g]=l,-1==(a-=1)&&(u+=1,a=7)}if((n+=e)<0||i<=n){n-=e,e=-e;break}}},p=function(t,r,e){for(var n=A.getRSBlocks(t,r),o=b(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(t,r){for(var e=0,n=0,o=0,i=new Array(r.length),a=new Array(r.length),u=0;u<r.length;u+=1){var f=r[u].dataCount,c=r[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,c),i[u]=new Array(f);for(var g=0;g<i[u].length;g+=1)i[u][g]=255&t.getBuffer()[g+e];e+=f;var l=B.getErrorCorrectPolynomial(c),h=k(i[u],l.getLength()-1).mod(l);for(a[u]=new Array(l.getLength()-1),g=0;g<a[u].length;g+=1){var s=g+h.getLength()-a[u].length;a[u][g]=s>=0?h.getAt(s):0}}var v=0;for(g=0;g<r.length;g+=1)v+=r[g].totalCount;var d=new Array(v),w=0;for(g=0;g<n;g+=1)for(u=0;u<r.length;u+=1)g<i[u].length&&(d[w]=i[u][g],w+=1);for(g=0;g<o;g+=1)for(u=0;u<r.length;u+=1)g<a[u].length&&(d[w]=a[u][g],w+=1);return d}(o,n)};f.addData=function(t,r){var e=null;switch(r=r||"Byte"){case"Numeric":e=M(t);break;case"Alphanumeric":e=x(t);break;case"Byte":e=m(t);break;case"Kanji":e=L(t);break;default:throw"mode:"+r}u.push(e),a=null},f.isDark=function(t,r){if(t<0||i<=t||r<0||i<=r)throw t+","+r;return o[t][r]},f.getModuleCount=function(){return i},f.make=function(){if(e<1){for(var t=1;t<40;t++){for(var r=A.getRSBlocks(t,n),o=b(),i=0;i<u.length;i++){var a=u[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var g=0;for(i=0;i<r.length;i++)g+=r[i].dataCount;if(o.getLengthInBits()<=8*g)break}e=t}c(!1,function(){for(var t=0,r=0,e=0;e<8;e+=1){c(!0,e);var n=B.getLostPoint(f);(0==e||t>n)&&(t=n,r=e)}return r}())},f.createTableTag=function(t,r){t=t||2;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+(r=void 0===r?4*t:r)+"px;",e+='">',e+="<tbody>";for(var n=0;n<f.getModuleCount();n+=1){e+="<tr>";for(var o=0;o<f.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+t+"px;",e+=" height: "+t+"px;",e+=" background-color: ",e+=f.isDark(n,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>"},f.createSvgTag=function(t,r,e,n){var o={};"object"==typeof arguments[0]&&(t=(o=arguments[0]).cellSize,r=o.margin,e=o.alt,n=o.title),t=t||2,r=void 0===r?4*t:r,(e="string"==typeof e?{text:e}:e||{}).text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,(n="string"==typeof n?{text:n}:n||{}).text=n.text||null,n.id=n.text?n.id||"qrcode-title":null;var i,a,u,c,g=f.getModuleCount()*t+2*r,l="";for(c="l"+t+",0 0,"+t+" -"+t+",0 0,-"+t+"z ",l+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',l+=o.scalable?"":' width="'+g+'px" height="'+g+'px"',l+=' viewBox="0 0 '+g+" "+g+'" ',l+=' preserveAspectRatio="xMinYMin meet"',l+=n.text||e.text?' role="img" aria-labelledby="'+y([n.id,e.id].join(" ").trim())+'"':"",l+=">",l+=n.text?'<title id="'+y(n.id)+'">'+y(n.text)+"</title>":"",l+=e.text?'<description id="'+y(e.id)+'">'+y(e.text)+"</description>":"",l+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',l+='<path d="',a=0;a<f.getModuleCount();a+=1)for(u=a*t+r,i=0;i<f.getModuleCount();i+=1)f.isDark(a,i)&&(l+="M"+(i*t+r)+","+u+c);return l+='" stroke="transparent" fill="black"/>',l+="</svg>"},f.createDataURL=function(t,r){t=t||2,r=void 0===r?4*t:r;var e=f.getModuleCount()*t+2*r,n=r,o=e-r;return I(e,e,(function(r,e){if(n<=r&&r<o&&n<=e&&e<o){var i=Math.floor((r-n)/t),a=Math.floor((e-n)/t);return f.isDark(a,i)?0:1}return 1}))},f.createImgTag=function(t,r,e){t=t||2,r=void 0===r?4*t:r;var n=f.getModuleCount()*t+2*r,o="";return o+="<img",o+=' src="',o+=f.createDataURL(t,r),o+='"',o+=' width="',o+=n,o+='"',o+=' height="',o+=n,o+='"',e&&(o+=' alt="',o+=y(e),o+='"'),o+="/>"};var y=function(t){for(var r="",e=0;e<t.length;e+=1){var n=t.charAt(e);switch(n){case"<":r+="&lt;";break;case">":r+="&gt;";break;case"&":r+="&amp;";break;case'"':r+="&quot;";break;default:r+=n}}return r};return f.createASCII=function(t,r){if((t=t||1)<2)return function(t){t=void 0===t?2:t;var r,e,n,o,i,a=1*f.getModuleCount()+2*t,u=t,c=a-t,g={"██":"█","█ ":"▀"," █":"▄","  ":" "},l={"██":"▀","█ ":"▀"," █":" ","  ":" "},h="";for(r=0;r<a;r+=2){for(n=Math.floor((r-u)/1),o=Math.floor((r+1-u)/1),e=0;e<a;e+=1)i="█",u<=e&&e<c&&u<=r&&r<c&&f.isDark(n,Math.floor((e-u)/1))&&(i=" "),u<=e&&e<c&&u<=r+1&&r+1<c&&f.isDark(o,Math.floor((e-u)/1))?i+=" ":i+="█",h+=t<1&&r+1>=c?l[i]:g[i];h+="\n"}return a%2&&t>0?h.substring(0,h.length-a-1)+Array(a+1).join("▀"):h.substring(0,h.length-1)}(r);t-=1,r=void 0===r?2*t:r;var e,n,o,i,a=f.getModuleCount()*t+2*r,u=r,c=a-r,g=Array(t+1).join("██"),l=Array(t+1).join("  "),h="",s="";for(e=0;e<a;e+=1){for(o=Math.floor((e-u)/t),s="",n=0;n<a;n+=1)i=1,u<=n&&n<c&&u<=e&&e<c&&f.isDark(o,Math.floor((n-u)/t))&&(i=0),s+=i?g:l;for(o=0;o<t;o+=1)h+=s+"\n"}return h.substring(0,h.length-1)},f.renderTo2dContext=function(t,r){r=r||2;for(var e=f.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)t.fillStyle=f.isDark(n,o)?"black":"white",t.fillRect(n*r,o*r,r,r)},f};t.stringToBytes=(t.stringToBytesFuncs={default:function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);r.push(255&n)}return r}}).default,t.createStringToBytes=function(t,r){var e=function(){for(var e=S(t),n=function(){var t=e.read();if(-1==t)throw"eof";return t},o=0,i={};;){var a=e.read();if(-1==a)break;var u=n(),f=n()<<8|n();i[String.fromCharCode(a<<8|u)]=f,o+=1}if(o!=r)throw o+" != "+r;return i}(),n="?".charCodeAt(0);return function(t){for(var r=[],o=0;o<t.length;o+=1){var i=t.charCodeAt(o);if(i<128)r.push(i);else{var a=e[t.charAt(o)];"number"==typeof a?(255&a)==a?r.push(a):(r.push(a>>>8),r.push(255&a)):r.push(n)}}return r}};var r,e,n,o,i,a=1,u=2,f=4,c=8,g={L:1,M:0,Q:3,H:2},l=0,h=1,s=2,v=3,d=4,w=5,p=6,y=7,B=(r=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],e=1335,n=7973,i=function(t){for(var r=0;0!=t;)r+=1,t>>>=1;return r},(o={}).getBCHTypeInfo=function(t){for(var r=t<<10;i(r)-i(e)>=0;)r^=e<<i(r)-i(e);return 21522^(t<<10|r)},o.getBCHTypeNumber=function(t){for(var r=t<<12;i(r)-i(n)>=0;)r^=n<<i(r)-i(n);return t<<12|r},o.getPatternPosition=function(t){return r[t-1]},o.getMaskFunction=function(t){switch(t){case l:return function(t,r){return(t+r)%2==0};case h:return function(t,r){return t%2==0};case s:return function(t,r){return r%3==0};case v:return function(t,r){return(t+r)%3==0};case d:return function(t,r){return(Math.floor(t/2)+Math.floor(r/3))%2==0};case w:return function(t,r){return t*r%2+t*r%3==0};case p:return function(t,r){return(t*r%2+t*r%3)%2==0};case y:return function(t,r){return(t*r%3+(t+r)%2)%2==0};default:throw"bad maskPattern:"+t}},o.getErrorCorrectPolynomial=function(t){for(var r=k([1],0),e=0;e<t;e+=1)r=r.multiply(k([1,C.gexp(e)],0));return r},o.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case a:return 10;case u:return 9;case f:case c:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case a:return 12;case u:return 11;case f:return 16;case c:return 10;default:throw"mode:"+t}else{if(!(r<41))throw"type:"+r;switch(t){case a:return 14;case u:return 13;case f:return 16;case c:return 12;default:throw"mode:"+t}}},o.getLostPoint=function(t){for(var r=t.getModuleCount(),e=0,n=0;n<r;n+=1)for(var o=0;o<r;o+=1){for(var i=0,a=t.isDark(n,o),u=-1;u<=1;u+=1)if(!(n+u<0||r<=n+u))for(var f=-1;f<=1;f+=1)o+f<0||r<=o+f||0==u&&0==f||a==t.isDark(n+u,o+f)&&(i+=1);i>5&&(e+=3+i-5)}for(n=0;n<r-1;n+=1)for(o=0;o<r-1;o+=1){var c=0;t.isDark(n,o)&&(c+=1),t.isDark(n+1,o)&&(c+=1),t.isDark(n,o+1)&&(c+=1),t.isDark(n+1,o+1)&&(c+=1),0!=c&&4!=c||(e+=3)}for(n=0;n<r;n+=1)for(o=0;o<r-6;o+=1)t.isDark(n,o)&&!t.isDark(n,o+1)&&t.isDark(n,o+2)&&t.isDark(n,o+3)&&t.isDark(n,o+4)&&!t.isDark(n,o+5)&&t.isDark(n,o+6)&&(e+=40);for(o=0;o<r;o+=1)for(n=0;n<r-6;n+=1)t.isDark(n,o)&&!t.isDark(n+1,o)&&t.isDark(n+2,o)&&t.isDark(n+3,o)&&t.isDark(n+4,o)&&!t.isDark(n+5,o)&&t.isDark(n+6,o)&&(e+=40);var g=0;for(o=0;o<r;o+=1)for(n=0;n<r;n+=1)t.isDark(n,o)&&(g+=1);return e+=Math.abs(100*g/r/r-50)/5*10},o),C=function(){for(var t=new Array(256),r=new Array(256),e=0;e<8;e+=1)t[e]=1<<e;for(e=8;e<256;e+=1)t[e]=t[e-4]^t[e-5]^t[e-6]^t[e-8];for(e=0;e<255;e+=1)r[t[e]]=e;var n={glog:function(t){if(t<1)throw"glog("+t+")";return r[t]},gexp:function(r){for(;r<0;)r+=255;for(;r>=256;)r-=255;return t[r]}};return n}();function k(t,r){if(void 0===t.length)throw t.length+"/"+r;var e=function(){for(var e=0;e<t.length&&0==t[e];)e+=1;for(var n=new Array(t.length-e+r),o=0;o<t.length-e;o+=1)n[o]=t[o+e];return n}(),n={getAt:function(t){return e[t]},getLength:function(){return e.length},multiply:function(t){for(var r=new Array(n.getLength()+t.getLength()-1),e=0;e<n.getLength();e+=1)for(var o=0;o<t.getLength();o+=1)r[e+o]^=C.gexp(C.glog(n.getAt(e))+C.glog(t.getAt(o)));return k(r,0)},mod:function(t){if(n.getLength()-t.getLength()<0)return n;for(var r=C.glog(n.getAt(0))-C.glog(t.getAt(0)),e=new Array(n.getLength()),o=0;o<n.getLength();o+=1)e[o]=n.getAt(o);for(o=0;o<t.getLength();o+=1)e[o]^=C.gexp(C.glog(t.getAt(o))+r);return k(e,0).mod(t)}};return n}var A=function(){var t=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],r=function(t,r){var e={};return e.totalCount=t,e.dataCount=r,e},e={};return e.getRSBlocks=function(e,n){var o=function(r,e){switch(e){case g.L:return t[4*(r-1)+0];case g.M:return t[4*(r-1)+1];case g.Q:return t[4*(r-1)+2];case g.H:return t[4*(r-1)+3];default:return}}(e,n);if(void 0===o)throw"bad rs block @ typeNumber:"+e+"/errorCorrectionLevel:"+n;for(var i=o.length/3,a=[],u=0;u<i;u+=1)for(var f=o[3*u+0],c=o[3*u+1],l=o[3*u+2],h=0;h<f;h+=1)a.push(r(c,l));return a},e}(),b=function(){var t=[],r=0,e={getBuffer:function(){return t},getAt:function(r){var e=Math.floor(r/8);return 1==(t[e]>>>7-r%8&1)},put:function(t,r){for(var n=0;n<r;n+=1)e.putBit(1==(t>>>r-n-1&1))},getLengthInBits:function(){return r},putBit:function(e){var n=Math.floor(r/8);t.length<=n&&t.push(0),e&&(t[n]|=128>>>r%8),r+=1}};return e},M=function(t){var r=a,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+2<r.length;)t.put(o(r.substring(n,n+3)),10),n+=3;n<r.length&&(r.length-n==1?t.put(o(r.substring(n,n+1)),4):r.length-n==2&&t.put(o(r.substring(n,n+2)),7))}},o=function(t){for(var r=0,e=0;e<t.length;e+=1)r=10*r+i(t.charAt(e));return r},i=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);throw"illegal char :"+t};return n},x=function(t){var r=u,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+1<r.length;)t.put(45*o(r.charAt(n))+o(r.charAt(n+1)),11),n+=2;n<r.length&&t.put(o(r.charAt(n)),6)}},o=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);if("A"<=t&&t<="Z")return t.charCodeAt(0)-"A".charCodeAt(0)+10;switch(t){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+t}};return n},m=function(r){var e=f,n=t.stringToBytes(r),o={getMode:function(){return e},getLength:function(t){return n.length},write:function(t){for(var r=0;r<n.length;r+=1)t.put(n[r],8)}};return o},L=function(r){var e=c,n=t.stringToBytesFuncs.SJIS;if(!n)throw"sjis not supported.";!function(){var t=n("友");if(2!=t.length||38726!=(t[0]<<8|t[1]))throw"sjis not supported."}();var o=n(r),i={getMode:function(){return e},getLength:function(t){return~~(o.length/2)},write:function(t){for(var r=o,e=0;e+1<r.length;){var n=(255&r[e])<<8|255&r[e+1];if(33088<=n&&n<=40956)n-=33088;else{if(!(57408<=n&&n<=60351))throw"illegal char at "+(e+1)+"/"+n;n-=49472}n=192*(n>>>8&255)+(255&n),t.put(n,13),e+=2}if(e<r.length)throw"illegal char at "+(e+1)}};return i},D=function(){var t=[],r={writeByte:function(r){t.push(255&r)},writeShort:function(t){r.writeByte(t),r.writeByte(t>>>8)},writeBytes:function(t,e,n){e=e||0,n=n||t.length;for(var o=0;o<n;o+=1)r.writeByte(t[o+e])},writeString:function(t){for(var e=0;e<t.length;e+=1)r.writeByte(t.charCodeAt(e))},toByteArray:function(){return t},toString:function(){var r="";r+="[";for(var e=0;e<t.length;e+=1)e>0&&(r+=","),r+=t[e];return r+="]"}};return r},S=function(t){var r=t,e=0,n=0,o=0,i={read:function(){for(;o<8;){if(e>=r.length){if(0==o)return-1;throw"unexpected end of file./"+o}var t=r.charAt(e);if(e+=1,"="==t)return o=0,-1;t.match(/^\s$/)||(n=n<<6|a(t.charCodeAt(0)),o+=6)}var i=n>>>o-8&255;return o-=8,i}},a=function(t){if(65<=t&&t<=90)return t-65;if(97<=t&&t<=122)return t-97+26;if(48<=t&&t<=57)return t-48+52;if(43==t)return 62;if(47==t)return 63;throw"c:"+t};return i},I=function(t,r,e){for(var n=function(t,r){var e=t,n=r,o=new Array(t*r),i={setPixel:function(t,r,n){o[r*e+t]=n},write:function(t){t.writeString("GIF87a"),t.writeShort(e),t.writeShort(n),t.writeByte(128),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(255),t.writeByte(255),t.writeByte(255),t.writeString(","),t.writeShort(0),t.writeShort(0),t.writeShort(e),t.writeShort(n),t.writeByte(0);var r=a(2);t.writeByte(2);for(var o=0;r.length-o>255;)t.writeByte(255),t.writeBytes(r,o,255),o+=255;t.writeByte(r.length-o),t.writeBytes(r,o,r.length-o),t.writeByte(0),t.writeString(";")}},a=function(t){for(var r=1<<t,e=1+(1<<t),n=t+1,i=u(),a=0;a<r;a+=1)i.add(String.fromCharCode(a));i.add(String.fromCharCode(r)),i.add(String.fromCharCode(e));var f,c,g,l=D(),h=(f=l,c=0,g=0,{write:function(t,r){if(t>>>r!=0)throw"length over";for(;c+r>=8;)f.writeByte(255&(t<<c|g)),r-=8-c,t>>>=8-c,g=0,c=0;g|=t<<c,c+=r},flush:function(){c>0&&f.writeByte(g)}});h.write(r,n);var s=0,v=String.fromCharCode(o[s]);for(s+=1;s<o.length;){var d=String.fromCharCode(o[s]);s+=1,i.contains(v+d)?v+=d:(h.write(i.indexOf(v),n),i.size()<4095&&(i.size()==1<<n&&(n+=1),i.add(v+d)),v=d)}return h.write(i.indexOf(v),n),h.write(e,n),h.flush(),l.toByteArray()},u=function(){var t={},r=0,e={add:function(n){if(e.contains(n))throw"dup key:"+n;t[n]=r,r+=1},size:function(){return r},indexOf:function(r){return t[r]},contains:function(r){return void 0!==t[r]}};return e};return i}(t,r),o=0;o<r;o+=1)for(var i=0;i<t;i+=1)n.setPixel(i,o,e(i,o));var a=D();n.write(a);for(var u=function(){var t=0,r=0,e=0,n="",o={},i=function(t){n+=String.fromCharCode(a(63&t))},a=function(t){if(t<0);else{if(t<26)return 65+t;if(t<52)return t-26+97;if(t<62)return t-52+48;if(62==t)return 43;if(63==t)return 47}throw"n:"+t};return o.writeByte=function(n){for(t=t<<8|255&n,r+=8,e+=1;r>=6;)i(t>>>r-6),r-=6},o.flush=function(){if(r>0&&(i(t<<6-r),t=0,r=0),e%3!=0)for(var o=3-e%3,a=0;a<o;a+=1)n+="="},o.toString=function(){return n},o}(),f=a.toByteArray(),c=0;c<f.length;c+=1)u.writeByte(f[c]);return u.flush(),"data:image/gif;base64,"+u};return t}();qrcode.stringToBytesFuncs["UTF-8"]=function(t){return function(t){for(var r=[],e=0;e<t.length;e++){var n=t.charCodeAt(e);n<128?r.push(n):n<2048?r.push(192|n>>6,128|63&n):n<55296||n>=57344?r.push(224|n>>12,128|n>>6&63,128|63&n):(e++,n=65536+((1023&n)<<10|1023&t.charCodeAt(e)),r.push(240|n>>18,128|n>>12&63,128|n>>6&63,128|63&n))}return r}(t)},function(t){"function"==typeof define&&define.amd?define([],t):"object"==typeof exports&&(module.exports=t())}((function(){return qrcode}));
+//# sourceMappingURL=/sm/26b4b0d0b1e283d6b3ec9857ac597d7a60c76ac17be1ef4c965f03086de426bb.map
+</script>
+<script>
+window.onerror = function (m, u, l) {
+  var el = document.getElementById("jserr");
+  if (el) { el.style.display = "block"; el.textContent = "JS ERR line " + l + ": " + m; }
+};
+var VER = "EDITO-v0.6.3";
+var state = {
+  tabs: [], activeTabId: null, evidence: [], tradeRows: [],
+  gps: "", lang: "EN", room: "#lobby", peers: new Map(), seenIds: new Set(),
+  ecdsa: null, pubRaw: "", aiCtrl: null
+};
+function $(id) { return document.getElementById(id); }
+function escHtml(s) {
+  return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+function safeGet(k, d) { try { var v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } }
+function safeSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+function logEvent(msg) {
+  var el = $("event-log");
+  if (el) el.textContent = "[" + new Date().toISOString().slice(11, 23) + "] " + msg + "\n" + el.textContent;
+}
+async function sha256Hex(bufOrStr) {
+  var data = typeof bufOrStr === "string" ? new TextEncoder().encode(bufOrStr) : bufOrStr;
+  var hash = await crypto.subtle.digest("SHA-256", data);
+  return Array.from(new Uint8Array(hash)).map(function (b) { return b.toString(16).padStart(2, "0"); }).join("");
+}
+function goldAssay(hex) {
+  return (parseInt(hex.slice(0, 4), 16) / 65535).toFixed(4) + " g Au";
+}
+async function initKeys() {
+  try {
+    var kp = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
+    state.ecdsa = kp;
+    var spki = await crypto.subtle.exportKey("spki", kp.publicKey);
+    var hex = await sha256Hex(spki);
+    state.pubRaw = "PK:" + hex.slice(0, 8).toUpperCase();
+    $("tele-pk").textContent = state.pubRaw;    var b64 = btoa(String.fromCharCode.apply(null, new Uint8Array(spki))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    if ($("full-pubkey-box")) $("full-pubkey-box").textContent = "ECDSA P-256 PubKey: " + b64;
+  } catch (e) { $("tele-pk").textContent = "PK:LOCAL"; }
+}
+function getActiveTab() {
+  return state.tabs.find(function (t) { return t.id === state.activeTabId; }) || state.tabs[0];
+}
+function renderTabs() {
+  var bar = $("tab-bar"); bar.innerHTML = "";
+  state.tabs.forEach(function (t) {
+    var d = document.createElement("div");
+    d.className = "tab" + (t.id === state.activeTabId ? " active" : "");
+    d.textContent = t.name;
+    d.onclick = function () { switchTab(t.id); };
+    if (state.tabs.length > 1) {
+      var x = document.createElement("span");
+      x.className = "tab-x"; x.textContent = "×";
+      x.onclick = function (ev) { ev.stopPropagation(); closeTab(t.id); };
+      d.appendChild(x);
+    }
+    bar.appendChild(d);
+  });
+}
+function createTab(name, content) {
+  var id = "tab_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+  state.tabs.push({ id: id, name: name || "note-" + (state.tabs.length + 1) + ".txt", content: content || "", undo: [], redo: [] });
+  switchTab(id);
+}
+function switchTab(id) {
+  var cur = getActiveTab();
+  if (cur && $("editor-textarea")) cur.content = $("editor-textarea").value;
+  state.activeTabId = id;
+  var next = getActiveTab();
+  $("editor-textarea").value = next ? next.content : "";
+  $("active-doc-label").textContent = "Document: " + (next ? next.name : "");
+  renderTabs(); refreshLiveHash();
+}
+function closeTab(id) {
+  state.tabs = state.tabs.filter(function (t) { return t.id !== id; });
+  if (state.activeTabId === id) switchTab(state.tabs[0].id);
+  else renderTabs();
+}
+function pushUndo(tab) {
+  if (!tab) return;
+  tab.undo.push($("editor-textarea").value);
+  if (tab.undo.length > 40) tab.undo.shift();
+}
+var undoBurstTimer = null, undoBurstTab = null;
+function endUndoBurst() { clearTimeout(undoBurstTimer); undoBurstTimer = null; undoBurstTab = null; }
+function noteTyping(tab, prevValue) {
+  if (!tab) return;
+  if (!undoBurstTimer || undoBurstTab !== tab) {
+    tab.undo.push(prevValue);
+    if (tab.undo.length > 40) tab.undo.shift();
+    tab.redo = [];
+    undoBurstTab = tab;
+  }
+  clearTimeout(undoBurstTimer);
+  undoBurstTimer = setTimeout(endUndoBurst, 800);
+}
+function renderMedia() {
+  var strip = $("media-strip"); strip.innerHTML = "";
+  $("media-count-label").textContent = "Attached Evidence & Full-Height JPEGs (" + state.evidence.length + ")";
+  state.evidence.forEach(function (ev, idx) {
+    var card = document.createElement("div"); card.className = "media-card";
+    var hdr = document.createElement("div"); hdr.className = "row-wrap"; hdr.style.justifyContent = "space-between";
+    hdr.innerHTML = "<span style='font-family:monospace;font-size:11px;color:var(--ok);'>" + escHtml(ev.name) + " (" + escHtml(ev.size) + " B) · SHA:" + escHtml(ev.sha.slice(0, 12)) + "...</span>";
+    var rm = document.createElement("button"); rm.className = "btn danger"; rm.textContent = "Remove";
+    rm.onclick = function () { state.evidence.splice(idx, 1); renderMedia(); refreshLiveHash(); };
+    hdr.appendChild(rm); card.appendChild(hdr);
+    if (ev.type.indexOf("image/") === 0) {
+      var img = document.createElement("img"); img.src = ev.dataUrl; card.appendChild(img);
+    }
+    strip.appendChild(card);
+  });
+}
+function renderTrade() {
+  var tb = $("trade-body"); tb.innerHTML = "";
+  var totSd = 0;
+  state.tradeRows.forEach(function (r, idx) {
+    totSd += Number(r.sd) || 0;
+    var tr = document.createElement("tr");
+    tr.innerHTML = "<td><input class='mini-input' value='" + escHtml(r.item) + "'></td>" +
+      "<td><input class='mini-input' style='width:55px' value='" + escHtml(r.qty) + "'></td>" +
+      "<td><input class='mini-input' style='width:70px' value='" + escHtml(r.sd) + "'></td>" +
+      "<td>" + ((Number(r.sd) || 0) * 1800).toFixed(2) + "</td>" +
+      "<td>" + escHtml(r.status) + "</td>";
+    var inputs = tr.querySelectorAll("input");
+    inputs[0].oninput = function () { r.item = this.value; };
+    inputs[1].oninput = function () { r.qty = this.value; };
+    inputs[2].oninput = function () { r.sd = parseFloat(this.value) || 0; renderTrade(); };
+    var tdDel = document.createElement("td");
+    var bDel = document.createElement("button"); bDel.className = "btn danger"; bDel.textContent = "×";
+    bDel.onclick = function () { state.tradeRows.splice(idx, 1); renderTrade(); };
+    tdDel.appendChild(bDel); tr.appendChild(tdDel); tb.appendChild(tr);
+  });
+  $("trade-summary").textContent = "Total: " + totSd.toFixed(4) + " SD | " + (totSd * 1800).toFixed(2) + " MXN (M0=0, k1m=0)";
+}
+function showView(name) {
+  document.querySelectorAll(".subview").forEach(function (v) { v.classList.remove("active"); });
+  $("view-" + name).classList.add("active");
+  if (name === "post") $("post-preview").textContent = $("editor-textarea").value;
+  if (name === "mint") updateMintCard();
+}
+function appendChat(line) {
+  var f = $("chat-feed");
+  f.textContent += "[" + new Date().toISOString().slice(11, 19) + " " + state.room + "] " + line + "\n";
+  f.scrollTop = f.scrollHeight;
+}
+function broadcastPacket(pkt) {
+  pkt.id = pkt.id || (Date.now() + "_" + Math.random().toString(36).slice(2, 8));
+  pkt.hops = (pkt.hops || 0) + 1;
+  if (state.seenIds.has(pkt.id) || pkt.hops > 6) return;
+  state.seenIds.add(pkt.id);
+  state.peers.forEach(function (p) {
+    if (p.dc && p.dc.readyState === "open") p.dc.send(JSON.stringify(pkt));
+  });
+}
+function handleIncomingPacket(raw, fromLabel) {
+  try {
+    var pkt = JSON.parse(raw);
+    if (state.seenIds.has(pkt.id)) return;
+    broadcastPacket(pkt);
+    if (pkt.type === "chat" && (pkt.room || "#lobby") === state.room) appendChat(fromLabel + ": " + pkt.text);
+    if (pkt.type === "tab") { createTab("peer-" + pkt.name, pkt.content); appendChat("Merged tab: " + pkt.name); }
+    if (pkt.type === "capsule") { loadLivingCapsule(pkt.capsule); appendChat("Received Living Letter over Mesh!"); }
+  } catch (e) {}
+}
+function updateRoster() {
+  var arr = []; state.peers.forEach(function (v, k) { if (v.dc && v.dc.readyState === "open") arr.push(k); });
+  $("tele-mesh").textContent = "MESH: " + arr.length + " (" + state.room + ")";
+  $("peer-roster").textContent = arr.length ? ("Connected Peers: " + arr.join(", ")) : "Peers: None connected yet";
+}
+var ICE_SERVERS = [{ urls: "stun:stun.l.google.com:19302" }];
+function waitIceComplete(pc) {
+  return new Promise(function (resolve) {
+    if (pc.iceGatheringState === "complete") return resolve();
+    var done = false;
+    function finish() {
+      if (done) return; done = true;
+      clearTimeout(timer);
+      pc.removeEventListener("icegatheringstatechange", check);
+      resolve();
+    }
+    function check() { if (pc.iceGatheringState === "complete") finish(); }
+    var timer = setTimeout(finish, 5000);
+    pc.addEventListener("icegatheringstatechange", check);
+  });
+}
+async function createWebRtcOffer() {
+  var pc = new RTCPeerConnection({ iceServers: ICE_SERVERS });
+  var dc = pc.createDataChannel("edito-mesh");
+  var pid = "PEER-" + Math.random().toString(36).slice(2, 6).toUpperCase();
+  dc.onopen = function () { state.peers.set(pid, { pc: pc, dc: dc }); updateRoster(); appendChat("Connected " + pid); };
+  dc.onmessage = function (e) { handleIncomingPacket(e.data, pid); };
+  var offer = await pc.createOffer(); await pc.setLocalDescription(offer);
+  await waitIceComplete(pc);
+  window._pendingPc = pc;
+  $("p2p-signal-box").value = JSON.stringify(pc.localDescription);
+  logEvent("Created WebRTC Offer for " + pid);
+}
+async function acceptWebRtcToken() {
+  var raw = $("p2p-signal-box").value.trim();
+  if (!raw) return;
+  var desc = JSON.parse(raw);
+  if (desc.type === "offer") {
+    var pc = new RTCPeerConnection({ iceServers: ICE_SERVERS });
+    var pid = "PEER-" + Math.random().toString(36).slice(2, 6).toUpperCase();
+    pc.ondatachannel = function (ev) {
+      var dc = ev.channel;
+      dc.onopen = function () { state.peers.set(pid, { pc: pc, dc: dc }); updateRoster(); appendChat("Joined " + pid); };
+      dc.onmessage = function (e) { handleIncomingPacket(e.data, pid); };
+    };
+    await pc.setRemoteDescription(desc);
+    var ans = await pc.createAnswer(); await pc.setLocalDescription(ans);
+    await waitIceComplete(pc);
+    $("p2p-signal-box").value = JSON.stringify(pc.localDescription);
+    logEvent("Generated Answer — copy & send back to peer");
+  } else if (desc.type === "answer" && window._pendingPc) {
+    await window._pendingPc.setRemoteDescription(desc);
+    logEvent("WebRTC Answer accepted!");
+  }
+}
+function runMehLoopback() {
+  var pc1 = new RTCPeerConnection(), pc2 = new RTCPeerConnection();
+  var dc1 = pc1.createDataChannel("meh");
+  pc1.onicecandidate = function (e) { if (e.candidate) pc2.addIceCandidate(e.candidate); };
+  pc2.onicecandidate = function (e) { if (e.candidate) pc1.addIceCandidate(e.candidate); };
+  dc1.onopen = function () { state.peers.set("MEH-A", { pc: pc1, dc: dc1 }); updateRoster(); appendChat("MEH Loopback online!"); };
+  dc1.onmessage = function (e) { handleIncomingPacket(e.data, "MEH-B"); };
+  pc2.ondatachannel = function (ev) {
+    var dc2 = ev.channel;
+    dc2.onopen = function () { state.peers.set("MEH-B", { pc: pc2, dc: dc2 }); updateRoster(); };
+    dc2.onmessage = function (e) { handleIncomingPacket(e.data, "MEH-A"); };
+  };
+  pc1.createOffer().then(function (o) { pc1.setLocalDescription(o); pc2.setRemoteDescription(o); return pc2.createAnswer(); })
+    .then(function (a) { pc2.setLocalDescription(a); pc1.setRemoteDescription(a); });
+}
+var AI_DEFAULTS = { gemini: "gemini-3.5-flash-lite", claude: "claude-sonnet-4-6", groq: "openai/gpt-oss-20b", openrouter: "meta-llama/llama-3.1-8b-instruct:free", nullclaw: "local-agent" };
+var AI_SEEDS = {
+  critter: "<!doctype html><html><body style='font-family:sans-serif;text-align:center;background:#132a1c;color:#fff;padding:24px'><h2>Pocket Critter Island</h2><div id='p' style='font-size:72px'>🐣</div><p id='s'>Mood: Happy</p><button onclick=\"p.textContent='🐉';s.textContent='Level 2 Dragon!'\">Feed Berry</button></body></html>",
+  quant: "<!doctype html><html><body style='font-family:monospace;background:#0b0e12;color:#20c997;padding:20px'><h3>TradingView Position Size & Risk Lab</h3>Account ($): <input id='a' value='1000'><br>Risk (%): <input id='r' value='1'><br>Stop (%): <input id='s' value='2'><br><button onclick=\"out.textContent='Size: $'+((+a.value*(+r.value/100))/(+s.value/100)).toFixed(2)\">Compute</button><pre id='out'></pre></body></html>",
+  qc: "SOLAR QC FIELD AUDIT\nArray Block: \nInverter Serial: \nTorque & Ground Check: PASS\nInspector Notes: "
+};
+function loadAiVault() { try { return JSON.parse(safeGet("edito_ai_vault", "{}")); } catch (e) { return {}; } }
+function syncAiUi() {
+  var p = $("ai-prov").value, v = loadAiVault()[p] || {};
+  $("ai-key").value = v.key || ""; $("ai-model").value = v.model || AI_DEFAULTS[p] || "";
+}
+async function runAiPrompt(prompt) {
+  var p = $("ai-prov").value, k = $("ai-key").value.trim(), m = $("ai-model").value.trim() || AI_DEFAULTS[p];
+  state.aiCtrl = new AbortController();
+  if (p === "nullclaw") {
+    return await new Promise(function (res, rej) {
+      var ws = new WebSocket(k || "ws://127.0.0.1:8765");
+      ws.onopen = function () { ws.send(JSON.stringify({ model: m, prompt: prompt })); };
+      ws.onmessage = function (e) { res(e.data); ws.close(); };
+      ws.onerror = function () { rej(new Error("NullClaw WS unreachable")); };
+    });
+  }
+  if (p === "gemini") {
+    var h1 = "generativelanguage." + "googleapis.com";
+    var u1 = "https://" + h1 + "/v1beta/models/" + encodeURIComponent(m) + ":generateContent?key=" + encodeURIComponent(k);
+    var r1 = await fetch(u1, { method: "POST", signal: state.aiCtrl.signal, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }) });
+    var j1 = await r1.json();
+    return (j1.candidates && j1.candidates[0].content.parts[0].text) || JSON.stringify(j1);
+  }
+   if (p === "claude") {
+    var hc = "api." + "anthropic.com";
+    var rc = await fetch("https://" + hc + "/v1/messages", {
+      method: "POST",
+      signal: state.aiCtrl.signal,
+      headers: {
+        "Content-Type": "application/json",
+        "x-api-key": k,
+        "anthropic-version": "2023-06-01",
+        "anthropic-dangerous-direct-browser-access": "true"
+      },
+      body: JSON.stringify({
+        model: m,
+        max_tokens: 4096,
+        messages: [{ role: "user", content: prompt }]
+      })
+    });
+    var jc = await rc.json();
+    return (jc.content && jc.content[0] && jc.content[0].text) || JSON.stringify(jc);
+   }
+ 
+  var h2 = p === "groq" ? ("api." + "groq.com") : ("openrouter." + "ai/api");
+  var u2 = "https://" + h2 + "/v1/chat/completions";
+  var r2 = await fetch(u2, { method: "POST", signal: state.aiCtrl.signal, headers: { "Content-Type": "application/json", "Authorization": "Bearer " + k }, body: JSON.stringify({ model: m, messages: [{ role: "user", content: prompt }] }) });
+  var j2 = await r2.json();
+  return (j2.choices && j2.choices[0].message.content) || JSON.stringify(j2);
+}
+async function buildTermuxManifest() {
+  var tab = getActiveTab();
+  var body = $("editor-textarea").value;
+  var ts = Date.now();
+  var prev = safeGet("see_prev", "GENESIS");
+  var items = [{ t: body, ts: ts, gps: state.gps }];
+  var files = state.evidence.map(function (ev, i) {
+    return { name: "evidence/img_" + ev.ts + "_" + ev.name.replace(/[^a-zA-Z0-9._-]/g, "_"), sha: ev.sha, size: ev.size, ts: ev.ts };
+  });
+  var chainStr = items.map(function (i) { return i.ts + "|" + i.t + "|" + i.gps; }).join("|||") +
+    "|||" + files.map(function (f) { return f.name + "|" + f.size + "|" + f.ts + "|" + f.sha; }).join("||") +
+    "||" + prev + "||" + state.gps + "||" + VER;
+  var hash = await sha256Hex(chainStr);
+  var sigHex = "";
+  if (state.ecdsa) {
+    var sigBuf = await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, state.ecdsa.privateKey, new TextEncoder().encode(hash));
+    sigHex = Array.from(new Uint8Array(sigBuf)).map(function (b) { return b.toString(16).padStart(2, "0"); }).join("");
+  }
+  return { ver: VER, title: tab ? tab.name : "note.txt", ts: ts, utc: new Date(ts).toISOString(), hash: hash, prev: prev, assay: goldAssay(hash), pub: state.pubRaw, sig: sigHex, chainStr: chainStr, gps: state.gps, items: items, files: files, trade: state.tradeRows };
+}
+async function refreshLiveHash() {
+  var m = await buildTermuxManifest();
+  $("tele-hash").textContent = "SHA256: " + m.hash.slice(0, 10);
+  $("tele-assay").textContent = "ASSAY: " + m.assay;
+}
+async function updateMintCard() {
+  var m = await buildTermuxManifest();
+  $("mint-assay-badge").textContent = "ASSAY: " + m.assay;
+  $("mint-seal-info").textContent = "NEXT SHA-256: " + m.hash + "\nPREV ANCHOR:  " + m.prev + "\nGOLD ASSAY:   " + m.assay + " (1.0 SD = 86,400s)\nEVIDENCE:     " + m.files.length + " file(s) byte-bound in chainStr\nCOVENANT:     k1m=0, M0=0, VERI SUMUS";
+}
+function crc32(bytes) {
+  var c = ~0;
+  for (var i = 0; i < bytes.length; i++) {
+    c ^= bytes[i];
+    for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+  }
+  return (~c) >>> 0;
+}
+function makeStoreZip(entries) {
+  var parts = [], dir = [], offset = 0, enc = new TextEncoder();
+  entries.forEach(function (ent) {
+    var nameBytes = enc.encode(ent.name);
+    var data = ent.bytes instanceof Uint8Array ? ent.bytes : enc.encode(String(ent.bytes));
+    var crc = crc32(data);
+    var lh = new Uint8Array(30 + nameBytes.length);
+    var dv = new DataView(lh.buffer);
+    dv.setUint32(0, 0x04034b50, true); dv.setUint16(4, 20, true);
+    dv.setUint32(14, crc, true); dv.setUint32(18, data.length, true); dv.setUint32(22, data.length, true);
+    dv.setUint16(26, nameBytes.length, true); lh.set(nameBytes, 30);
+    parts.push(lh, data);
+    var cd = new Uint8Array(46 + nameBytes.length);
+    var cdv = new DataView(cd.buffer);
+    cdv.setUint32(0, 0x02014b50, true); cdv.setUint16(4, 20, true); cdv.setUint16(6, 20, true);
+    cdv.setUint32(16, crc, true); cdv.setUint32(20, data.length, true); cdv.setUint32(24, data.length, true);
+    cdv.setUint16(28, nameBytes.length, true); cdv.setUint32(42, offset, true); cd.set(nameBytes, 46);
+    dir.push(cd); offset += lh.length + data.length;
+  });
+  var dirSize = dir.reduce(function (s, b) { return s + b.length; }, 0);
+  var eocd = new Uint8Array(22), edv = new DataView(eocd.buffer);
+  edv.setUint32(0, 0x06054b50, true); edv.setUint16(8, entries.length, true); edv.setUint16(10, entries.length, true);
+  edv.setUint32(12, dirSize, true); edv.setUint32(16, offset, true);
+  return new Blob(parts.concat(dir, [eocd]), { type: "application/zip" });
+}
+function triggerDownload(filename, blob) {
+  var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+}
+function loadLivingCapsule(cap) {
+  if (!cap || !cap.manifest) return;
+  sha256Hex(cap.manifest.chainStr).then(function (recomputed) {
+    var valid = recomputed === cap.manifest.hash;
+    var b = $("living-banner"); b.classList.add("on");
+    b.innerHTML = "<b>" + (valid ? "VERIFIED LIVING LETTER" : "HASH MISMATCH WARNING") + "</b> · Assay: <b>" + escHtml(cap.manifest.assay) + "</b> · Author: " + escHtml(cap.manifest.pub || "Unknown") + "<br>SHA-256: <code>" + escHtml(recomputed) + "</code>";
+    if (cap.manifest.items && cap.manifest.items[0]) {
+      $("editor-textarea").value = cap.manifest.items[0].t || "";
+      getActiveTab().content = $("editor-textarea").value;
+    }
+    if (Array.isArray(cap.trade)) { state.tradeRows = cap.trade; renderTrade(); }
+    if (Array.isArray(cap.mediaData)) { state.evidence = cap.mediaData; renderMedia(); }
+    refreshLiveHash();
+  });
+}
+window.addEventListener("DOMContentLoaded", async function () {
+  await initKeys();
+  createTab("notes.txt", "");
+  setInterval(function () { $("tele-clock").textContent = "UTC: " + new Date().toISOString().replace("T", " ").slice(0, 23); }, 250);
+  $("tele-gps").onclick = function () {
+    if (!navigator.geolocation) return;
+    navigator.geolocation.getCurrentPosition(function (p) {
+      state.gps = p.coords.latitude.toFixed(6) + "," + p.coords.longitude.toFixed(6);
+      $("tele-gps").textContent = "GPS: " + state.gps; refreshLiveHash();
+    }, function () { $("tele-gps").textContent = "GPS: DENIED"; });
+  };
+  $("tele-lang").onclick = function () {
+    state.lang = state.lang === "EN" ? "ES" : "EN";
+    $("tele-lang").textContent = state.lang === "EN" ? "ENG / ESP" : "ESP / ENG";
+  };
+  $("editor-textarea").oninput = function () {
+    var t = getActiveTab();
+    noteTyping(t, t.content);
+    t.content = this.value; refreshLiveHash();
+  };
+  $("btn-new-tab").onclick = function () { createTab(); };
+  $("btn-rename-tab").onclick = function () { var t = getActiveTab(), n = prompt("Tab name:", t.name); if (n) { t.name = n; $("active-doc-label").textContent = "Document: " + n; renderTabs(); } };
+  $("btn-bcast-note").onclick = function () { broadcastPacket({ type: "tab", name: getActiveTab().name, content: $("editor-textarea").value }); appendChat("Broadcasted note to mesh"); };
+  $("btn-save").onclick = function () { triggerDownload(getActiveTab().name, new Blob([$("editor-textarea").value], { type: "text/plain" })); };
+  $("btn-save-as").onclick = function () { var n = prompt("Save file as:", getActiveTab().name); if (n) { getActiveTab().name = n; renderTabs(); triggerDownload(n, new Blob([$("editor-textarea").value], { type: "text/plain" })); } };
+  $("btn-wrap").onclick = function () { $("editor-textarea").classList.toggle("nowrap"); };
+  $("btn-clear").onclick = function () { pushUndo(getActiveTab()); $("editor-textarea").value = ""; getActiveTab().content = ""; refreshLiveHash(); };
+  $("btn-undo").onclick = function () { endUndoBurst(); var t = getActiveTab(); if (t.undo.length) { t.redo.push($("editor-textarea").value); $("editor-textarea").value = t.undo.pop(); t.content = $("editor-textarea").value; refreshLiveHash(); } };
+  $("btn-redo").onclick = function () { endUndoBurst(); var t = getActiveTab(); if (t.redo.length) { t.undo.push($("editor-textarea").value); $("editor-textarea").value = t.redo.pop(); t.content = $("editor-textarea").value; refreshLiveHash(); } };
+  $("btn-find-next").onclick = function () { var ta = $("editor-textarea"), q = $("find-input").value; if (!q) return; var idx = ta.value.indexOf(q, ta.selectionEnd); if (idx < 0) idx = ta.value.indexOf(q, 0); if (idx >= 0) { ta.focus(); ta.setSelectionRange(idx, idx + q.length); } };
+  $("btn-replace").onclick = function () { var ta = $("editor-textarea"), q = $("find-input").value, r = $("replace-input").value; if (q && ta.value.slice(ta.selectionStart, ta.selectionEnd) === q) { pushUndo(getActiveTab()); ta.setRangeText(r, ta.selectionStart, ta.selectionEnd, "end"); getActiveTab().content = ta.value; } };
+  $("btn-replace-all").onclick = function () { var ta = $("editor-textarea"), q = $("find-input").value, r = $("replace-input").value; if (q) { pushUndo(getActiveTab()); ta.value = ta.value.split(q).join(r); getActiveTab().content = ta.value; } };
+  $("btn-preview").onclick = function () { $("preview-card").classList.add("on"); $("preview-frame").srcdoc = $("editor-textarea").value; };
+  $("btn-close-preview").onclick = function () { $("preview-card").classList.remove("on"); };
+  $("btn-open-blob").onclick = function () { window.open(URL.createObjectURL(new Blob([$("editor-textarea").value], { type: "text/html" })), "_blank", "noopener,noreferrer"); };
+  $("btn-open").onclick = $("btn-add-media").onclick = function () { $("file-picker").click(); };
+  $("file-picker").onchange = function (e) {
+    Array.from(e.target.files).forEach(function (f) {
+      var r = new FileReader();
+      r.onload = async function () {
+        var buf = new Uint8Array(r.result);
+        var sha = await sha256Hex(buf);
+        if (f.type.indexOf("image/") === 0) {
+          var dr = new FileReader();
+          dr.onload = function () { state.evidence.push({ name: f.name, type: f.type, size: f.size, ts: Date.now(), sha: sha, bytes: buf, dataUrl: dr.result }); renderMedia(); refreshLiveHash(); };
+          dr.readAsDataURL(f);
+        } else {
+          createTab(f.name, new TextDecoder().decode(buf));
+        }
+      };
+      r.readAsArrayBuffer(f);
+    });
+    e.target.value = "";
+  };
+  $("btn-tab-edit").onclick = function () { showView("edit"); };
+  $("btn-tab-p2p").onclick = function () { showView("p2p"); };
+  $("btn-tab-trade").onclick = function () { showView("trade"); };
+  $("btn-tab-post").onclick = function () { showView("post"); };
+  $("btn-tab-ai").onclick = function () { showView("ai"); };
+  $("btn-tab-mint").onclick = function () { showView("mint"); };
+  $("btn-tab-tools").onclick = function () { showView("tools"); };
+  $("btn-unlock-lan").onclick = async function () { try { var s = await navigator.mediaDevices.getUserMedia({ audio: true }); s.getTracks().forEach(function (t) { t.stop(); }); logEvent("LAN IP mDNS unlocked"); } catch (e) { logEvent("Mic denied; STUN fallback active"); } };
+  $("btn-p2p-offer").onclick = createWebRtcOffer;
+  $("btn-p2p-accept").onclick = acceptWebRtcToken;
+  $("btn-p2p-copy").onclick = function () { navigator.clipboard.writeText($("p2p-signal-box").value); logEvent("Copied signal token"); };
+  $("btn-p2p-meh").onclick = runMehLoopback;
+  $("btn-p2p-merge").onclick = function () { state.tabs.forEach(function (t) { broadcastPacket({ type: "tab", name: t.name, content: t.content }); }); appendChat("Sent all tabs to mesh"); };
+  $("btn-p2p-beam").onclick = async function () { var m = await buildTermuxManifest(); broadcastPacket({ type: "capsule", capsule: { manifest: m, trade: state.tradeRows, mediaData: state.evidence.map(function (ev) { return { name: ev.name, type: ev.type, size: ev.size, ts: ev.ts, sha: ev.sha, dataUrl: ev.dataUrl }; }) } }); appendChat("Beamed Living Letter to mesh!"); };
+  $("btn-chat-send").onclick = function () {
+    var msg = $("chat-input").value.trim(); if (!msg) return; $("chat-input").value = "";
+    if (msg.indexOf("/join ") === 0) { state.room = msg.slice(6).trim() || "#lobby"; updateRoster(); appendChat("Joined room"); return; }
+    appendChat("Me: " + msg); broadcastPacket({ type: "chat", room: state.room, text: msg });
+  };
+  $("btn-trade-add").onclick = function () { state.tradeRows.push({ item: "Work / Item", qty: "1", sd: 0.1, status: "PENDING" }); renderTrade(); };
+  $("btn-tpl-solar").onclick = function () { state.tradeRows.push({ item: "Solar Array QC Sign-off", qty: "1", sd: 0.25, status: "VERIFIED" }); renderTrade(); };
+  $("btn-tpl-trueque").onclick = function () { state.tradeRows.push({ item: "Trueque Exchange (1:1)", qty: "1", sd: 0.5, status: "CO-SIGNED" }); renderTrade(); };
+  syncAiUi(); $("ai-prov").onchange = syncAiUi;
+  $("btn-ai-save").onclick = function () { var v = loadAiVault(), p = $("ai-prov").value; v[p] = { key: $("ai-key").value.trim(), model: $("ai-model").value.trim() }; safeSet("edito_ai_vault", JSON.stringify(v)); $("ai-out").textContent = "Saved " + p + " key & model."; };
+  document.querySelectorAll("[data-seed]").forEach(function (b) { b.onclick = function () { $("ai-out").textContent = AI_SEEDS[b.getAttribute("data-seed")] || ""; }; });
+  $("btn-ai-run").onclick = async function () {
+    $("ai-out").textContent = "Thinking...";
+    try {
+      var res = await runAiPrompt($("ai-prompt").value);
+      if ($("ai-critic").checked) res = await runAiPrompt("Review and refine this code/output, returning clean final result only:\n\n" + res);
+      $("ai-out").textContent = res;
+    } catch (e) { $("ai-out").textContent = "AI Error: " + e.message; }
+  };
+  $("btn-ai-stop").onclick = function () { if (state.aiCtrl) state.aiCtrl.abort(); };
+  $("btn-ai-apply").onclick = function () { var code = $("ai-out").textContent.replace(/^```[a-z]*\n?|```$/gi, ""); pushUndo(getActiveTab()); $("editor-textarea").value = code; getActiveTab().content = code; refreshLiveHash(); showView("edit"); };
+  $("btn-ai-apply-prev").onclick = function () { $("btn-ai-apply").click(); $("btn-preview").click(); };
+  $("btn-mint-manifest").onclick = async function () {
+    var m = await buildTermuxManifest(); safeSet("see_prev", m.hash); updateMintCard();
+    triggerDownload("manifest-" + m.hash.slice(0, 6) + ".json", new Blob([JSON.stringify(m, null, 2)], { type: "application/json" }));
+  };
+  $("btn-mint-letter").onclick = async function () {
+    var m = await buildTermuxManifest(); safeSet("see_prev", m.hash); updateMintCard();
+    var cap = { manifest: m, trade: state.tradeRows, mediaData: state.evidence.map(function (ev) { return { name: ev.name, type: ev.type, size: ev.size, ts: ev.ts, sha: ev.sha, dataUrl: ev.dataUrl }; }) };
+    var clone = document.documentElement.cloneNode(true);
+    var oldCap = clone.querySelector("#edito-living-capsule"); if (oldCap) oldCap.remove();
+    clone.querySelector("#editor-textarea").textContent = "";
+    clone.querySelector("#media-strip").innerHTML = "";
+    var sc = document.createElement("script"); sc.id = "edito-living-capsule"; sc.type = "application/json"; sc.textContent = JSON.stringify(cap);
+    clone.querySelector("body").appendChild(sc);
+    triggerDownload("LETTER-" + m.hash.slice(0, 6) + ".html", new Blob(["<!DOCTYPE html>\n" + clone.outerHTML], { type: "text/html" }));
+  };
+  $("btn-mint-zip").onclick = async function () {
+    var m = await buildTermuxManifest(); safeSet("see_prev", m.hash); updateMintCard();
+    var entries = [
+      { name: "manifest.json", bytes: JSON.stringify(m, null, 2) },
+      { name: "SEIGNIORAGE.txt", bytes: "k1m=0\nM0=0\n1 SD=86400s\nVERI SUMUS\n" },
+      { name: "index.html", bytes: "<!DOCTYPE html><html><meta charset='utf-8'><body><h2>EDÍTO Sealed Report (" + m.hash.slice(0, 12) + ")</h2><p>Assay: " + m.assay + "</p><pre>" + m.items[0].t.replace(/</g, "&lt;") + "</pre></body></html>" }
+    ];
+    state.evidence.forEach(function (ev, i) { if (ev.bytes) entries.push({ name: m.files[i].name, bytes: ev.bytes }); });
+    triggerDownload("SEE-" + m.hash.slice(0, 6) + "-" + m.ts + ".zip", makeStoreZip(entries));
+  };
+  $("btn-mint-tx").onclick = async function () {
+    var m = await buildTermuxManifest();
+    var tx = { type: "AIRGAP-SOLAR-TX", ver: VER, hash: m.hash, assay: m.assay, pub: m.pub, sig: m.sig, trade: state.tradeRows, covenant: "M0=0, k1m=0" };
+    triggerDownload("TX-" + m.hash.slice(0, 6) + ".zip", makeStoreZip([{ name: "tx-receipt.json", bytes: JSON.stringify(tx, null, 2) }]));
+  };
+  $("btn-verify-live").onclick = async function () {
+    var m = await buildTermuxManifest(), prev = safeGet("see_prev", "GENESIS");
+    $("verify-out").textContent = "Live SHA-256: " + m.hash + "\nLast Anchor:  " + prev + "\nStatus:       " + (m.hash === prev ? "MATCHES LAST MINT" : "NEW UNMINTED STATE");
+  };
+  $("btn-verify-file").onclick = function () { $("verify-picker").click(); };
+  $("verify-picker").onchange = function (e) {
+    var f = e.target.files[0]; if (!f) return;
+    var isZip = /\.zip$/i.test(f.name);
+    var r = new FileReader();
+    r.onload = async function () {
+      try {
+        var txt = isZip ? "" : String(r.result || "");
+        var mObj = null, extra = "";
+        if (isZip) {
+          var entries = await readZipEntries(r.result);
+          extra = "\nZIP entries:  " + Object.keys(entries).join(", ");
+          if (!entries["manifest.json"]) throw new Error("No manifest.json inside this ZIP.");
+          mObj = JSON.parse(new TextDecoder().decode(entries["manifest.json"]));
+          var bad = [], files = mObj.files || [];
+          for (var i = 0; i < files.length; i++) {
+            var fi = files[i];
+            if (!entries[fi.name]) { bad.push(fi.name + " (missing)"); continue; }
+            if (await sha256Hex(entries[fi.name]) !== fi.sha) bad.push(fi.name + " (byte mismatch)");
+          }
+          if (files.length) extra += "\nEvidence:    " + (bad.length ? "FAIL — " + bad.join(", ") : "PASS (" + files.length + " file(s) match)");
+        } else if (/\.json$/i.test(f.name)) { mObj = JSON.parse(txt); }
+        else if (/\.html$/i.test(f.name)) { var doc = new DOMParser().parseFromString(txt, "text/html"); var el = doc.querySelector("#edito-living-capsule"); if (el) mObj = JSON.parse(el.textContent).manifest; }
+        if (mObj && mObj.chainStr) {
+          var h = await sha256Hex(mObj.chainStr);
+          extra = "\nVersion:     " + (mObj.ver || "?") + extra;
+          $("verify-out").textContent = "File: " + f.name + "\nExpected: " + mObj.hash + "\nComputed: " + h + "\nResult:   " + (h === mObj.hash ? "PASS (VERI SUMUS)" : "FAIL (TAMPERED)") + extra;
+        } else if (isZip) {
+          throw new Error("manifest.json has no chainStr.");
+        } else { $("verify-out").textContent = "Loaded " + f.name + " (" + txt.length + " bytes). No EDÍTO manifest found in this file."; }
+      } catch (err) {
+        $("verify-out").textContent = "Could not verify " + f.name + ": " + err.message;
+      }
+    };
+    if (isZip) r.readAsArrayBuffer(f); else r.readAsText(f);
+    e.target.value = "";
+  };
+  $("btn-reset-chain").onclick = function () { safeSet("see_prev", "GENESIS"); updateMintCard(); logEvent("Reset see_prev to GENESIS"); };
+  $("btn-export-pub").onclick = function () { navigator.clipboard.writeText(state.pubRaw); logEvent("Copied Public Key: " + state.pubRaw); };
+  var bootCap = document.querySelector("#edito-living-capsule");
+  if (bootCap) { try { loadLivingCapsule(JSON.parse(bootCap.textContent)); } catch (e) {} }
+  if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+    navigator.serviceWorker.register("sw.js").then(function () { logEvent("Offline cache active (sw.js)"); }).catch(function (e) { logEvent("Offline cache not available: " + e.message); });
+  }
+  refreshLiveHash();
+});
+  /* === v0.6.3 MODULE: Deflate WebRTC + Offline QR + Compass + PAY Co-Sign + ENG/ESP === */
+var I18N_ES = {
+  "btn-open": "Abrir", "btn-new-tab": "+Pestaña", "btn-save": "Guardar", "btn-save-as": "Guardar Como",
+  "btn-preview": "Vista Previa", "btn-undo": "Deshacer", "btn-redo": "Rehacer", "btn-wrap": "Ajustar",
+  "btn-clear": "Limpiar", "btn-tab-edit": "Editar", "btn-tab-trade": "TRUEQUE",
+  "btn-tab-mint": "ACUÑAR", "btn-tab-tools": "Herramientas", "btn-mint-letter": "Acuñar Carta Viva (.html)",
+  "btn-mint-manifest": "Exportar manifest.json", "btn-mint-zip": "Acuñar Archivo (.zip)"
+};
+var I18N_EN = {
+  "btn-open": "Open", "btn-new-tab": "+Tab", "btn-save": "Save", "btn-save-as": "Save As",
+  "btn-preview": "Preview", "btn-undo": "Undo", "btn-redo": "Redo", "btn-wrap": "Wrap",
+  "btn-clear": "Clear", "btn-tab-edit": "Edit", "btn-tab-trade": "TRADE",
+  "btn-tab-mint": "MINT", "btn-tab-tools": "Tools", "btn-mint-letter": "Mint Living Letter (.html)",
+  "btn-mint-manifest": "Export manifest.json", "btn-mint-zip": "Mint Evidence Archive (.zip)"
+};
+function applyLang(lang) {
+  var map = lang === "ES" ? I18N_ES : I18N_EN;
+  Object.keys(map).forEach(function (id) { if ($(id)) $(id).textContent = map[id]; });
+}
+async function packSignal(obj) {
+  var raw = new TextEncoder().encode(JSON.stringify(obj));
+  if (typeof CompressionStream === "function") {
+    var cs = new CompressionStream("deflate-raw");
+    var w = cs.writable.getWriter(); w.write(raw); w.close();
+    var buf = await new Response(cs.readable).arrayBuffer();
+    return btoa(String.fromCharCode.apply(null, new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+  return btoa(unescape(encodeURIComponent(JSON.stringify(obj))));
+}
+async function unpackSignal(str) {
+  var s = str.trim();
+  if (s.indexOf("#offer=") >= 0) s = s.split("#offer=")[1];
+  else if (s.indexOf("#answer=") >= 0) s = s.split("#answer=")[1];
+  if (s.charAt(0) === "{") return JSON.parse(s);
+  var b64 = s.replace(/-/g, "+").replace(/_/g, "/");
+  var bin = Uint8Array.from(atob(b64), function (c) { return c.charCodeAt(0); });
+  if (typeof DecompressionStream === "function") {
+    var ds = new DecompressionStream("deflate-raw");
+    var w = ds.writable.getWriter(); w.write(bin); w.close();
+    var txt = await new Response(ds.readable).text();
+    return JSON.parse(txt);
+  }
+  return JSON.parse(decodeURIComponent(escape(atob(s))));
+}
+async function inflateRawBytes(bytes) {
+  var ds = new DecompressionStream("deflate-raw");
+  var w = ds.writable.getWriter(); w.write(bytes); w.close();
+  return new Uint8Array(await new Response(ds.readable).arrayBuffer());
+}
+async function readZipEntries(buf) {
+  var u8 = new Uint8Array(buf), dv = new DataView(buf), off = 0, out = {};
+  while (off + 30 <= u8.length && dv.getUint32(off, true) === 0x04034b50) {
+    var flag = dv.getUint16(off + 6, true), method = dv.getUint16(off + 8, true);
+    var csize = dv.getUint32(off + 18, true);
+    var nameLen = dv.getUint16(off + 26, true), extraLen = dv.getUint16(off + 28, true);
+    var name = new TextDecoder().decode(u8.subarray(off + 30, off + 30 + nameLen));
+    var start = off + 30 + nameLen + extraLen;
+    if (flag & 8) throw new Error("This ZIP uses a data descriptor and is not supported.");
+    var data = u8.subarray(start, start + csize);
+    if (method === 0) out[name] = data;
+    else if (method === 8 && typeof DecompressionStream === "function") out[name] = await inflateRawBytes(data);
+    else throw new Error("Unsupported ZIP compression method " + method + ".");
+    off = start + csize;
+  }
+  if (!Object.keys(out).length) throw new Error("No readable entries in this ZIP.");
+  return out;
+}
+function drawQrCode(canvas, text) {
+  var qr = qrcode(0, "L");
+  qr.addData(text);
+  qr.make();
+  var n = qr.getModuleCount(), quiet = 4, total = n + quiet * 2;
+  var cell = Math.max(2, Math.ceil(300 / total));
+  var size = cell * total;
+  canvas.width = size; canvas.height = size;
+  var ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, size, size);
+  ctx.fillStyle = "#000000";
+  for (var r = 0; r < n; r++) {
+    for (var c = 0; c < n; c++) {
+      if (qr.isDark(r, c)) ctx.fillRect((c + quiet) * cell, (r + quiet) * cell, cell, cell);
+    }
+  }
+}
+window.addEventListener("DOMContentLoaded", function () {
+//var dump = Object.keys(localStorage).filter(function (k) { return (localStorage.getItem(k) || "").length < 300; }).map(function (k) { return k + " = " + localStorage.getItem(k); }).join("\n");
+//if (dump) $("ai-out").textContent = dump;
+  $("tele-lang").onclick = function () {
+    state.lang = state.lang === "EN" ? "ES" : "EN";
+    $("tele-lang").textContent = state.lang === "EN" ? "ENG / ESP" : "ESP / ENG";
+    applyLang(state.lang);
+  };
+  window.addEventListener("deviceorientation", function (e) {
+    var h = e.webkitCompassHeading || (e.alpha !== null ? (360 - e.alpha) : null);
+    if (h !== null && !isNaN(h)) $("tele-hdg").textContent = "HDG: " + Math.round(h) + "°";
+  });
+  $("btn-p2p-qr").onclick = async function () {
+    var raw = $("p2p-signal-box").value.trim(); if (!raw) return;
+    var desc = await unpackSignal(raw);
+    var tok = await packSignal(desc);
+    var link = location.href.split("#")[0] + "#" + desc.type + "=" + tok;
+    $("qr-box").classList.add("on");
+    $("qr-url-out").textContent = link;
+    try { drawQrCode($("qr-canvas"), link); }
+    catch (e) { logEvent("QR code failed: " + e.message); $("qr-url-out").textContent = link + "\n(QR not made: link is too long)"; }
+  };
+  $("btn-p2p-accept").onclick = async function () {
+    var raw = $("p2p-signal-box").value.trim(); if (!raw) return;
+    var desc = await unpackSignal(raw);
+    $("p2p-signal-box").value = JSON.stringify(desc);
+    await acceptWebRtcToken();
+  };
+  var origChatSend = $("btn-chat-send").onclick;
+  $("btn-chat-send").onclick = function () {
+    var val = $("chat-input").value.trim();
+    if (/^PAY\s+/i.test(val)) {
+      var parts = val.split(/\s+/);
+      var amt = parseFloat(parts[1]) || 0.1;
+      var memo = parts.slice(2).join(" ") || "Mutual Credit Settlement";
+      $("chat-input").value = "";
+      appendChat("PROPOSED PAY " + amt.toFixed(4) + " SD — " + memo);
+      broadcastPacket({ type: "pay", amount: amt, memo: memo, from: state.pubRaw });
+      return;
+    }
+    origChatSend();
+  };
+  var origHandle = handleIncomingPacket;
+  handleIncomingPacket = function (raw, fromLabel) {
+    try {
+      var pkt = JSON.parse(raw);
+      if (pkt.type === "pay" && !state.seenIds.has(pkt.id)) {
+        state.seenIds.add(pkt.id);
+        appendChat(fromLabel + " proposes PAY " + pkt.amount + " SD (" + pkt.memo + ")");
+        var bar = document.createElement("div"); bar.className = "row-wrap"; bar.style.margin = "4px 0";
+        var btn = document.createElement("button"); btn.className = "btn ok";
+        btn.textContent = "Co-Sign & Settle " + pkt.amount + " SD";
+        btn.onclick = function () {
+          state.tradeRows.push({ item: pkt.memo, qty: "1", sd: pkt.amount, status: "CO-SIGNED (" + fromLabel + ")" });
+          renderTrade(); btn.disabled = true; btn.textContent = "Settled in TRADE!";
+          broadcastPacket({ type: "chat", room: state.room, text: "CO-SIGNED PAY " + pkt.amount + " SD (" + pkt.memo + ")" });
+        };
+        bar.appendChild(btn); $("chat-feed").appendChild(bar);
+        return;
+      }
+    } catch (e) {}
+    origHandle(raw, fromLabel);
+  };
+  if (location.hash.indexOf("#offer=") === 0 || location.hash.indexOf("#answer=") === 0) {
+    showView("p2p");
+    $("p2p-signal-box").value = location.hash;
+    logEvent("Detected WebRTC signal in URL hash — tap Accept Token / Connect");
+  }
+    $("btn-tools-close").onclick = function () { showView("edit"); };
+  $("btn-tab-tools").onclick = function () { showView($("view-tools").classList.contains("active") ? "edit" : "tools"); };
+  $("btn-theme-toggle").onclick = function () {
+    var light = document.body.dataset.theme === "light";
+    document.body.dataset.theme = light ? "dark" : "light";
+    document.documentElement.style.setProperty("--bg", light ? "#0b0e12" : "#f4f7fb");
+    document.documentElement.style.setProperty("--panel", light ? "#11161f" : "#ffffff");
+    document.documentElement.style.setProperty("--panel-alt", light ? "#161d29" : "#e6eef8");
+    document.documentElement.style.setProperty("--txt", light ? "#dce8fa" : "#0f172a");
+    document.documentElement.style.setProperty("--border", light ? "#25344b" : "#cbd5e1");
+    logEvent("Theme switched to " + (light ? "Dark" : "Daylight"));
+  };
+  $("btn-fullscreen").onclick = function () {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(function () {});
+    else document.exitFullscreen().catch(function () {});
+  };
+  $("btn-standalone-blob").onclick = function () {
+    var html = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+    window.open(URL.createObjectURL(new Blob([html], { type: "text/html" })), "_blank");
+  };
+  $("btn-tool-gps").onclick = function () { $("tele-gps").click(); };
+  $("btn-tool-compass").onclick = async function () {
+    if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
+      try { await DeviceOrientationEvent.requestPermission(); } catch (e) {}
+    }
+    logEvent("Compass sensor listener active");
+  };
+  $("btn-tool-utc").onclick = async function () {
+    try {
+      var t0 = Date.now(), r = await fetch(location.href, { method: "HEAD", cache: "no-store" }), t1 = Date.now();
+      var srv = new Date(r.headers.get("Date") || Date.now()).getTime();
+      logEvent("Crystal clock synced (offset " + Math.round(srv - (t0 + t1) / 2) + "ms)");
+    } catch (e) { logEvent("Crystal clock active (local/direct offset 0ms)"); }
+  };
+  $("btn-prune-storage").onclick = function () {
+    if (confirm("Clear all cached tabs, keys, and chain anchor from localStorage?")) { localStorage.clear(); location.reload(); }
+  };
+  if (state.ecdsa) {
+    crypto.subtle.exportKey("spki", state.ecdsa.publicKey).then(function (spki) {
+      var b64 = btoa(String.fromCharCode.apply(null, new Uint8Array(spki))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+      $("full-pubkey-box").textContent = "ECDSA P-256 PubKey: " + b64;
+    });
+  }
+  logEvent("EDITO-v0.6.3 booted cleanly (M0=0 · k1m=0 · AGPL-3.0)");
+});
+</script>
+</body>
+</html>
+
+
+ 
+
+
+
