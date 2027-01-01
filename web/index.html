@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,7 +8,7 @@
   :root { --ink:#1c2430; --muted:#5b6b7f; --paper:#fbf8f1; --card:#ffffff; --line:#e3dccd; --accent:#125a9c; }
   * { box-sizing: border-box; }
   body { margin:0; background:var(--paper); color:var(--ink); font-family: Georgia, "Times New Roman", serif; line-height:1.6; font-size:17px; }
-  main { max-width: 720px; margin: 0 auto; padding: 40px 22px 64px; }
+  main { max-width: 720px; margin: 0 auto; padding: 56px 22px 64px; }
   header { border-bottom: 3px double var(--line); padding-bottom: 18px; margin-bottom: 26px; }
   h1 { font-size: 2rem; margin: 0 0 4px; letter-spacing: .5px; }
   .sub { color: var(--muted); font-style: italic; margin: 0; }
@@ -16,6 +16,11 @@
   p, li { margin: 8px 0; }
   a { color: var(--accent); }
   .open { display:inline-block; background:var(--accent); color:#fff; text-decoration:none; font-family: system-ui, sans-serif; font-weight:700; padding: 12px 22px; border-radius: 8px; margin: 6px 0; }
+  .smallbtn { display:inline-block; background:#fff; color:var(--accent); border:1px solid var(--accent); text-decoration:none; font-family: system-ui, sans-serif; font-weight:700; font-size:.92rem; padding: 8px 16px; border-radius: 8px; margin: 4px 0; }
+  .lang-toggle { position: fixed; top: 12px; right: 12px; z-index: 10; font-family: system-ui, sans-serif; font-weight: 700; font-size: .82rem; letter-spacing: .5px; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--accent); background: #fff; color: var(--accent); cursor: pointer; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  .lang-toggle:hover { background: var(--accent); color: #fff; }
+  html[data-lang="en"] .l-es { display: none; }
+  html[data-lang="es"] .l-en { display: none; }
   .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 18px; margin:14px 0; }
   code { font-family: ui-monospace, Menlo, monospace; font-size:.9em; background:#f1ece0; padding:1px 5px; border-radius:4px; }
   footer { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: .9rem; }
@@ -36,114 +41,166 @@
   .msg .meta button { padding:3px 9px; font-size:.76rem; font-weight:600; margin-left:auto; }
   .msg .text { white-space:pre-wrap; word-break:break-word; margin:5px 0 0; font-size:.95rem; max-height:11em; overflow:auto; }
   .msg .text.mono { font-family: ui-monospace, Menlo, monospace; font-size:.78rem; word-break:break-all; }
-  @media print { body { background:#fff; font-size: 12pt; } .open, .noprint { display:none; } main { padding: 0; } }
+  @media print { body { background:#fff; font-size: 12pt; } .open, .smallbtn, .lang-toggle, .noprint { display:none; } main { padding: 0; } }
 </style>
 </head>
 <body>
+<button type="button" id="lang-toggle" class="lang-toggle" aria-label="Switch language / Cambiar idioma">ESPAÑOL</button>
 <main>
 <header>
   <h1>EDÍTO</h1>
-  <p class="sub">A family guide to a small sovereign workspace, written to be kept.</p>
+  <p class="sub"><span class="l-en">A family guide to a small sovereign workspace, written to be kept.</span><span class="l-es">Una guía familiar de un pequeño espacio de trabajo propio, escrita para conservarse.</span></p>
 </header>
 
-<p>EDÍTO is one HTML file. It is a writing desk, a sealed-letter maker, and a simple
+<p><span class="l-en">EDÍTO is one HTML file. It is a writing desk, a sealed-letter maker, and a simple
 ledger for promises between people. It needs no server, no account, and no company.
-It can run from a phone, a laptop, a memory stick, or this web page.</p>
+It can run from a phone, a laptop, a memory stick, or this web page.</span><span class="l-es">EDÍTO es un solo archivo HTML. Es un escritorio para escribir, un creador de cartas selladas y un libro sencillo de promesas entre personas. No necesita servidor, ni cuenta, ni empresa. Puede funcionar en un teléfono, una laptop, una memoria USB o esta página web.</span></p>
 
-<p><a class="open" href="EDITO-v0.6.3.html">Open EDÍTO v0.6.3</a></p>
+<p><a class="open" href="EDITO-v0.6.3.html"><span class="l-en">Open EDÍTO v0.6.3</span><span class="l-es">Abrir EDÍTO v0.6.3</span></a></p>
 
-<p>New to EDÍTO? Read the step-by-step guide first: <a href="EDITO-v0.6.3-OPERATIONS.html">Step-by-Step Operation Guide (English)</a> · <a href="EDITO-v0.6.3-OPERATIONS-ESP.html">Guía de Operación Paso a Paso (Español)</a></p>
+<p><span class="l-en">New to EDÍTO? Read the step-by-step guide first: <a href="EDITO-v0.6.3-OPERATIONS.html">Step-by-Step Operation Guide (English)</a> · <a href="EDITO-v0.6.3-OPERATIONS-ESP.html">Guía de Operación Paso a Paso (Español)</a></span><span class="l-es">¿Eres nuevo en EDÍTO? Lee primero la guía paso a paso: <a href="EDITO-v0.6.3-OPERATIONS-ESP.html">Guía de Operación Paso a Paso (Español)</a> · <a href="EDITO-v0.6.3-OPERATIONS.html">Step-by-Step Operation Guide (English)</a></span></p>
 
-<p>Want to make your own web app? Read this short family guide: <a href="EDITO-FREEBUFF-GUIDE.html">Make your own web app with Freebuff (English)</a> · <a href="EDITO-FREEBUFF-GUIDE-ESP.html">Haz tu propia aplicación web con Freebuff (Español)</a></p>
+<p><span class="l-en">Want to make your own web app? Read this short family guide: <a href="EDITO-FREEBUFF-GUIDE.html">Make your own web app with Freebuff (English)</a> · <a href="EDITO-FREEBUFF-GUIDE-ESP.html">Haz tu propia aplicación web con Freebuff (Español)</a></span><span class="l-es">¿Quieres crear tu propia aplicación web? Lee esta breve guía familiar: <a href="EDITO-FREEBUFF-GUIDE-ESP.html">Haz tu propia aplicación web con Freebuff (Español)</a> · <a href="EDITO-FREEBUFF-GUIDE.html">Make your own web app with Freebuff (English)</a></span></p>
 
-<h2>1. How to open it</h2>
+<p><span class="l-en">See also the other family page:</span><span class="l-es">Mira también la otra página familiar:</span> <a class="smallbtn" href="https://piano-family-afxb6d.freebuff.site/"><span class="l-en">Piano — A Family Guide</span><span class="l-es">Piano — Guía para la familia</span></a></p>
+
+<h2><span class="l-en">1. How to open it</span><span class="l-es">1. Cómo abrirlo</span></h2>
 <ul>
-  <li><strong>On this site:</strong> press the blue button above.</li>
-  <li><strong>Offline:</strong> right-click <a href="EDITO-v0.6.3.html">EDITO-v0.6.3.html</a>, choose <em>Save link as</em>, and keep the file safe. Double-click it to open. It works with no internet.</li>
-  <li>Once the page has loaded once in a browser, it can keep working offline by itself.</li>
+  <li><span class="l-en"><strong>On this site:</strong> press the blue button above.</span><span class="l-es"><strong>En este sitio:</strong> pulsa el botón azul de arriba.</span></li>
+  <li><span class="l-en"><strong>Offline:</strong> right-click <a href="EDITO-v0.6.3.html">EDITO-v0.6.3.html</a>, choose <em>Save link as</em>, and keep the file safe. Double-click it to open. It works with no internet.</span><span class="l-es"><strong>Sin internet:</strong> haz clic derecho en <a href="EDITO-v0.6.3.html">EDITO-v0.6.3.html</a>, elige <em>Guardar enlace como</em> y guarda el archivo en un lugar seguro. Haz doble clic para abrirlo. Funciona sin internet.</span></li>
+  <li><span class="l-en">Once the page has loaded once in a browser, it can keep working offline by itself.</span><span class="l-es">Cuando la página se carga una vez en el navegador, puede seguir funcionando sin internet por sí sola.</span></li>
 </ul>
 
-<h2>2. What you can do with it</h2>
+<h2><span class="l-en">2. What you can do with it</span><span class="l-es">2. Lo que puedes hacer con él</span></h2>
 <ul>
-  <li><strong>Write.</strong> Use the <em>Edit</em> tab like a simple notebook. Your text is never sent anywhere.</li>
-  <li><strong>Make a Living Letter.</strong> Press <em>MINT</em> and then <em>Mint Living Letter</em>. You get a file named <code>LETTER-xxxxxx.html</code>. Send that file to anyone. When they open it, the letter shows the truth of its own contents: it says <em>VERIFIED LIVING LETTER</em> if nothing was changed, and warns if even one letter was changed.</li>
-  <li><strong>Attach proof.</strong> Add photos to the Edit tab. The letter records each photo's fingerprint and the time and place you signed it (if you allow location).</li>
-  <li><strong>Share without a server.</strong> The <em>P2P</em> tab lets two nearby devices pass notes directly. <em>MEH Loopback</em> lets one device talk to itself, so you can try it alone.</li>
-  <li><strong>Keep a ledger.</strong> The <em>TRADE</em> tab records work and goods exchanged. Two people confirm a payment together with <em>Co-Sign</em>.</li>
+  <li><span class="l-en"><strong>Write.</strong> Use the <em>Edit</em> tab like a simple notebook. Your text is never sent anywhere.</span><span class="l-es"><strong>Escribe.</strong> Usa la pestaña <em>Edit</em> como un cuaderno sencillo. Tu texto nunca se envía a ningún lugar.</span></li>
+  <li><span class="l-en"><strong>Make a Living Letter.</strong> Press <em>MINT</em> and then <em>Mint Living Letter</em>. You get a file named <code>LETTER-xxxxxx.html</code>. Send that file to anyone. When they open it, the letter shows the truth of its own contents: it says <em>VERIFIED LIVING LETTER</em> if nothing was changed, and warns if even one letter was changed.</span><span class="l-es"><strong>Crea una Carta Viva.</strong> Pulsa <em>MINT</em> y luego <em>Mint Living Letter</em>. Obtienes un archivo llamado <code>LETTER-xxxxxx.html</code>. Envía ese archivo a cualquier persona. Cuando lo abre, la carta muestra la verdad de su contenido: dice <em>VERIFIED LIVING LETTER</em> si nada cambió, y avisa si se cambió una sola letra.</span></li>
+  <li><span class="l-en"><strong>Attach proof.</strong> Add photos to the Edit tab. The letter records each photo's fingerprint and the time and place you signed it (if you allow location).</span><span class="l-es"><strong>Adjunta pruebas.</strong> Agrega fotos en la pestaña Edit. La carta anota la huella de cada foto y la hora y el lugar donde la firmaste (si permites la ubicación).</span></li>
+  <li><span class="l-en"><strong>Share without a server.</strong> The <em>P2P</em> tab lets two nearby devices pass notes directly. <em>MEH Loopback</em> lets one device talk to itself, so you can try it alone.</span><span class="l-es"><strong>Comparte sin servidor.</strong> La pestaña <em>P2P</em> permite que dos dispositivos cercanos se pasen notas directamente. <em>MEH Loopback</em> permite que un dispositivo hable consigo mismo, para que puedas probar solo.</span></li>
+  <li><span class="l-en"><strong>Keep a ledger.</strong> The <em>TRADE</em> tab records work and goods exchanged. Two people confirm a payment together with <em>Co-Sign</em>.</span><span class="l-es"><strong>Lleva un libro de cuentas.</strong> La pestaña <em>TRADE</em> anota trabajos y bienes intercambiados. Dos personas confirman un pago juntas con <em>Co-Sign</em>.</span></li>
 </ul>
 
-<h2>3. The idea behind it</h2>
+<h2><span class="l-en">3. The idea behind it</span><span class="l-es">3. La idea detrás</span></h2>
 <div class="card">
-  <p>The project calls its money rules <strong>M0 = 0</strong> and <strong>k1m = 0</strong>. In plain words:
+  <p><span class="l-en">The project calls its money rules <strong>M0 = 0</strong> and <strong>k1m = 0</strong>. In plain words:
   no money exists at the start, and no one creates money for free. A new credit is born only
   when two people sign for a real exchange. One day of sunlight, 86,400 seconds, is the unit,
   and it is shown as one gram of gold only as a steady measuring stick. EDÍTO does not mint
-  real money. It is a way to remember who promised what to whom.</p>
+  real money. It is a way to remember who promised what to whom.</span><span class="l-es">El proyecto llama a sus reglas de dinero <strong>M0 = 0</strong> y <strong>k1m = 0</strong>. En palabras sencillas: al principio no existe dinero, y nadie crea dinero gratis. Un crédito nuevo nace solo cuando dos personas firman un intercambio real. Un día de luz solar, 86.400 segundos, es la unidad, y se muestra como un gramo de oro solo como una medida estable. EDÍTO no crea dinero real. Es una forma de recordar quién prometió qué a quién.</span></p>
 </div>
 
-<h2>4. How to keep it for the future</h2>
+<h2><span class="l-en">4. How to keep it for the future</span><span class="l-es">4. Cómo conservarlo para el futuro</span></h2>
 <ol>
-  <li><strong>Copy the files.</strong> Keep the file in many places: a USB stick, a phone, two computers, a paper backup of this page. A digital thing lives as long as copies of it exist.</li>
-  <li><strong>Plain format.</strong> The whole program is one HTML file with readable text inside. Future people can open it in any browser, even after the services of today are gone.</li>
-  <li><strong>The source is public.</strong> The files are kept on GitHub at <a href="https://github.com/Brucekirschman/EDITO">github.com/Brucekirschman/EDITO</a> under the AGPL-3.0 license. Anyone can copy, study, and continue it.</li>
-  <li><strong>Print this guide.</strong> This page has a print style. Press <em>Print</em> and put the paper copy with the family papers.</li>
-  <li><strong>Your API keys are not saved in letters.</strong> If you use the <em>AI</em> tab with your own key, the key stays on your device. It is never written into a Living Letter.</li>
+  <li><span class="l-en"><strong>Copy the files.</strong> Keep the file in many places: a USB stick, a phone, two computers, a paper backup of this page. A digital thing lives as long as copies of it exist.</span><span class="l-es"><strong>Copia los archivos.</strong> Guarda el archivo en muchos lugares: una memoria USB, un teléfono, dos computadoras, una copia en papel de esta página. Una cosa digital vive mientras existan copias de ella.</span></li>
+  <li><span class="l-en"><strong>Plain format.</strong> The whole program is one HTML file with readable text inside. Future people can open it in any browser, even after the services of today are gone.</span><span class="l-es"><strong>Formato simple.</strong> Todo el programa es un archivo HTML con texto legible adentro. Las personas del futuro pueden abrirlo en cualquier navegador, aun cuando los servicios de hoy ya no existan.</span></li>
+  <li><span class="l-en"><strong>The source is public.</strong> The files are kept on GitHub at <a href="https://github.com/Brucekirschman/EDITO">github.com/Brucekirschman/EDITO</a> under the AGPL-3.0 license. Anyone can copy, study, and continue it.</span><span class="l-es"><strong>El código es público.</strong> Los archivos se guardan en GitHub en <a href="https://github.com/Brucekirschman/EDITO">github.com/Brucekirschman/EDITO</a> bajo la licencia AGPL-3.0. Cualquiera puede copiarlo, estudiarlo y continuarlo.</span></li>
+  <li><span class="l-en"><strong>Print this guide.</strong> This page has a print style. Press <em>Print</em> and put the paper copy with the family papers.</span><span class="l-es"><strong>Imprime esta guía.</strong> Esta página tiene estilo de impresión. Pulsa <em>Print</em> (Imprimir) y guarda la copia en papel con los papeles de la familia.</span></li>
+  <li><span class="l-en"><strong>Your API keys are not saved in letters.</strong> If you use the <em>AI</em> tab with your own key, the key stays on your device. It is never written into a Living Letter.</span><span class="l-es"><strong>Tus claves de API no se guardan en las cartas.</strong> Si usas la pestaña <em>AI</em> con tu propia clave, la clave se queda en tu dispositivo. Nunca se escribe en una Carta Viva.</span></li>
 </ol>
 
-<h2>5. Manuals and details</h2>
+<h2><span class="l-en">5. Manuals and details</span><span class="l-es">5. Manuales y detalles</span></h2>
 <ul>
-  <li><a href="EDITO-v0.6.3-OPERATIONS.html">Step-by-Step Operation Guide (English)</a> — plain steps for every screen, for everyday use.</li>
-  <li><a href="EDITO-v0.6.3-OPERATIONS-ESP.html">Guía de Operación Paso a Paso (Español)</a> — pasos sencillos para cada pantalla, para el uso diario.</li>
-  <li><a href="EDITO-FREEBUFF-GUIDE.html">Make your own web app with Freebuff (English)</a> — short steps to build your first app with no coding.</li>
-  <li><a href="EDITO-FREEBUFF-GUIDE-ESP.html">Haz tu propia aplicación web con Freebuff (Español)</a> — pasos cortos para crear tu primera aplicación sin programar.</li>
-  <li><a href="EDITO-v0.6.3-MANUAL.html">Operator's Technical Manual (English)</a></li>
-  <li><a href="EDITO-v0.6.3-MANUAL-ESP.html">Manual Técnico del Operador (Español)</a></li>
+  <li><span class="l-en"><a href="EDITO-v0.6.3-OPERATIONS.html">Step-by-Step Operation Guide (English)</a> — plain steps for every screen, for everyday use.</span><span class="l-es"><a href="EDITO-v0.6.3-OPERATIONS-ESP.html">Guía de Operación Paso a Paso (Español)</a> — pasos sencillos para cada pantalla, para el uso diario.</span></li>
+  <li><span class="l-en"><a href="EDITO-v0.6.3-OPERATIONS-ESP.html">Guía de Operación Paso a Paso (Español)</a> — pasos sencillos para cada pantalla, para el uso diario.</span><span class="l-es"><a href="EDITO-v0.6.3-OPERATIONS.html">Step-by-Step Operation Guide (English)</a> — plain steps for every screen, for everyday use.</span></li>
+  <li><span class="l-en"><a href="EDITO-FREEBUFF-GUIDE.html">Make your own web app with Freebuff (English)</a> — short steps to build your first app with no coding.</span><span class="l-es"><a href="EDITO-FREEBUFF-GUIDE-ESP.html">Haz tu propia aplicación web con Freebuff (Español)</a> — pasos cortos para crear tu primera aplicación sin programar.</span></li>
+  <li><span class="l-en"><a href="EDITO-FREEBUFF-GUIDE-ESP.html">Haz tu propia aplicación web con Freebuff (Español)</a> — pasos cortos para crear tu primera aplicación sin programar.</span><span class="l-es"><a href="EDITO-FREEBUFF-GUIDE.html">Make your own web app with Freebuff (English)</a> — short steps to build your first app with no coding.</span></li>
+  <li><span class="l-en"><a href="EDITO-v0.6.3-MANUAL.html">Operator's Technical Manual (English)</a></span><span class="l-es"><a href="EDITO-v0.6.3-MANUAL-ESP.html">Manual Técnico del Operador (Español)</a></span></li>
+  <li><span class="l-en"><a href="EDITO-v0.6.3-MANUAL-ESP.html">Manual Técnico del Operador (Español)</a></span><span class="l-es"><a href="EDITO-v0.6.3-MANUAL.html">Operator's Technical Manual (English)</a></span></li>
 </ul>
 
-<h2>6. A few words</h2>
+<h2><span class="l-en">6. A few words</span><span class="l-es">6. Algunas palabras</span></h2>
 <ul>
-  <li><strong>SHA-256</strong>: a fingerprint made from a file's contents. If one letter changes, the fingerprint changes.</li>
-  <li><strong>Mint</strong>: to make a sealed, signed copy of your work.</li>
-  <li><strong>Peer-to-peer</strong>: two devices talk directly, with no middle company.</li>
-  <li><strong>Solar Day</strong>: 86,400 seconds, the basic unit of the ledger.</li>
+  <li><span class="l-en"><strong>SHA-256</strong>: a fingerprint made from a file's contents. If one letter changes, the fingerprint changes.</span><span class="l-es"><strong>SHA-256</strong>: una huella hecha a partir del contenido de un archivo. Si cambia una sola letra, cambia la huella.</span></li>
+  <li><span class="l-en"><strong>Mint</strong>: to make a sealed, signed copy of your work.</span><span class="l-es"><strong>Mint (acuñar)</strong>: hacer una copia sellada y firmada de tu trabajo.</span></li>
+  <li><span class="l-en"><strong>Peer-to-peer</strong>: two devices talk directly, with no middle company.</span><span class="l-es"><strong>Peer-to-peer (entre pares)</strong>: dos dispositivos hablan directamente, sin una empresa en el medio.</span></li>
+  <li><span class="l-en"><strong>Solar Day</strong>: 86,400 seconds, the basic unit of the ledger.</span><span class="l-es"><strong>Día solar</strong>: 86.400 segundos, la unidad básica del libro de cuentas.</span></li>
 </ul>
 
-<h2>7. Family bulletin board</h2>
-<p>This small board at the bottom of the page is a shared notice box. Leave a short message
+<h2><span class="l-en">7. Family bulletin board</span><span class="l-es">7. Tablero de avisos de la familia</span></h2>
+<p><span class="l-en">This small board at the bottom of the page is a shared notice box. Leave a short message
 for the family. You can also paste a <strong>pairing code</strong> here (the long text from the
 <em>P2P</em> tab, also called SDP) when your messenger app will not let you send it. Then your
 family member copies it from here and pastes it into their <em>P2P</em> tab. The board is a
 backup, not a private chat. Anyone who has the link to this page can read what you post.
-Do not post passwords or private family details. The board needs the internet.</p>
+Do not post passwords or private family details. The board needs the internet.</span><span class="l-es">Este pequeño tablero al final de la página es un cuadro de avisos compartido. Deja un mensaje corto para la familia. También puedes pegar aquí un <strong>código de emparejamiento</strong> (el texto largo de la pestaña <em>P2P</em>, también llamado SDP) cuando tu aplicación de mensajes no te deje enviarlo. Luego tu familiar lo copia de aquí y lo pega en su pestaña <em>P2P</em>. El tablero es un respaldo, no un chat privado. Cualquiera que tenga el enlace a esta página puede leer lo que publicas. No publiques contraseñas ni datos privados de la familia. El tablero necesita internet.</span></p>
 <div class="card board">
-  <label for="board-name" class="noprint">Your name (optional)</label>
+  <label for="board-name" class="noprint"><span class="l-en">Your name (optional)</span><span class="l-es">Tu nombre (opcional)</span></label>
   <input type="text" id="board-name" class="noprint" maxlength="60" placeholder="e.g. Grandpa">
-  <label for="board-text" class="noprint">Message (up to 8000 characters, enough for a pairing code)</label>
+  <label for="board-text" class="noprint"><span class="l-en">Message (up to 8000 characters, enough for a pairing code)</span><span class="l-es">Mensaje (hasta 8000 caracteres, suficiente para un código de emparejamiento)</span></label>
   <textarea id="board-text" class="noprint" maxlength="8000" placeholder="Type a message here, or paste a pairing code."></textarea>
   <div class="row noprint">
-    <button type="button" id="board-post">Post to the board</button>
-    <button type="button" id="board-refresh" class="plain">Refresh</button>
+    <button type="button" id="board-post"><span class="l-en">Post to the board</span><span class="l-es">Publicar en el tablero</span></button>
+    <button type="button" id="board-refresh" class="plain"><span class="l-en">Refresh</span><span class="l-es">Actualizar</span></button>
     <span id="board-status" role="status"></span>
   </div>
-  <p class="note noprint">The board keeps the newest 200 messages. Older ones drop off. Messages load again every 20 seconds.</p>
-  <div id="board-list"><p class="note">Loading…</p></div>
+  <p class="note noprint"><span class="l-en">The board keeps the newest 200 messages. Older ones drop off. Messages load again every 20 seconds.</span><span class="l-es">El tablero guarda los 200 mensajes más nuevos. Los viejos se borran. Los mensajes se cargan de nuevo cada 20 segundos.</span></p>
+  <div id="board-list"><p class="note"><span class="l-en">Loading…</span><span class="l-es">Cargando…</span></p></div>
 </div>
 
 <footer>
   <p>EDÍTO v0.6.3 · License AGPL-3.0 · M0 = 0 · k1m = 0 · VERI SUMUS</p>
-  <p>This guide is a plain-language page. Edit it freely and make it your own.</p>
+  <p><span class="l-en">This guide is a plain-language page. Edit it freely and make it your own.</span><span class="l-es">Esta guía es una página en lenguaje sencillo. Edítala libremente y hazla tuya.</span></p>
 </footer>
 </main>
 <script>
 (function () {
+  var toggle = document.getElementById("lang-toggle");
+  var lang = "en";
+  try { lang = localStorage.getItem("family-lang") === "es" ? "es" : "en"; } catch (e) {}
+
+  var TITLES = { en: "EDÍTO — A Family Guide", es: "EDÍTO — Guía para la familia" };
+  var PH = {
+    en: { name: "e.g. Grandpa", text: "Type a message here, or paste a pairing code." },
+    es: { name: "p. ej. Abuelo", text: "Escribe un mensaje aquí o pega un código de emparejamiento." }
+  };
+
   var list = document.getElementById("board-list");
-  if (!list || !window.fetch) return;
-  var API = "api/board";
   var statusEl = document.getElementById("board-status");
   var btnPost = document.getElementById("board-post");
   var btnRefresh = document.getElementById("board-refresh");
   var nameEl = document.getElementById("board-name");
   var textEl = document.getElementById("board-text");
+
+  var B = {
+    en: {
+      loading: "Loading…", noMsgs: "No messages yet. Write the first one.", family: "Family",
+      copy: "Copy", copied: "Copied",
+      loadErr: "The messages did not load. The board needs the internet and this web page.",
+      unreachable: "The board could not be reached.", writeFirst: "Write a message first.",
+      posting: "Posting…", posted: "Posted.", postFail: "The message was not posted. Try again."
+    },
+    es: {
+      loading: "Cargando…", noMsgs: "Aún no hay mensajes. Escribe el primero.", family: "Familia",
+      copy: "Copiar", copied: "Copiado",
+      loadErr: "Los mensajes no cargaron. El tablero necesita internet y esta página web.",
+      unreachable: "No se pudo conectar con el tablero.", writeFirst: "Escribe un mensaje primero.",
+      posting: "Enviando…", posted: "Enviado.", postFail: "El mensaje no se publicó. Inténtalo de nuevo."
+    }
+  };
+  function t(k) { return B[lang][k]; }
+
+  function applyLang(l) {
+    lang = (l === "es") ? "es" : "en";
+    document.documentElement.setAttribute("data-lang", lang);
+    document.documentElement.lang = lang;
+    document.title = TITLES[lang];
+    toggle.textContent = (lang === "es") ? "ENGLISH" : "ESPAÑOL";
+    if (nameEl) nameEl.placeholder = PH[lang].name;
+    if (textEl) textEl.placeholder = PH[lang].text;
+    try { localStorage.setItem("family-lang", lang); } catch (e) {}
+  }
+
+  applyLang(lang);
+
+  toggle.onclick = function () {
+    applyLang(lang === "es" ? "en" : "es");
+    if (!list || !window.fetch) return;
+    if (statusEl) statusEl.textContent = "";
+    load(true);
+  };
+
+  if (!list || !window.fetch) return;
+  var API = "api/board";
 
   function setStatus(m) { statusEl.textContent = m || ""; }
 
@@ -155,8 +212,8 @@ Do not post passwords or private family details. The board needs the internet.</
     list.appendChild(p);
   }
 
-  function looksLikeCode(t) {
-    var s = t.trim();
+  function looksLikeCode(txt) {
+    var s = txt.trim();
     return s.length > 300 || (s.charAt(0) === "{" && s.indexOf("\"sdp\"") !== -1);
   }
 
@@ -174,7 +231,7 @@ Do not post passwords or private family details. The board needs the internet.</
   function copyText(text, btn) {
     function done() {
       var old = btn.textContent;
-      btn.textContent = "Copied";
+      btn.textContent = t("copied");
       setTimeout(function () { btn.textContent = old; }, 1500);
     }
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -187,20 +244,20 @@ Do not post passwords or private family details. The board needs the internet.</
 
   function render(msgs) {
     list.textContent = "";
-    if (!msgs.length) { showNote("No messages yet. Write the first one."); return; }
+    if (!msgs.length) { showNote(t("noMsgs")); return; }
     msgs.forEach(function (m) {
       var item = document.createElement("div");
       item.className = "msg";
       var meta = document.createElement("div");
       meta.className = "meta";
       var who = document.createElement("strong");
-      who.textContent = m.name || "Family";
+      who.textContent = m.name || t("family");
       var when = document.createElement("span");
-      when.textContent = new Date(m.ts).toLocaleString();
+      when.textContent = new Date(m.ts).toLocaleString(lang === "es" ? "es" : "en");
       var copy = document.createElement("button");
       copy.type = "button";
       copy.className = "plain";
-      copy.textContent = "Copy";
+      copy.textContent = t("copy");
       copy.onclick = function () { copyText(m.text, copy); };
       meta.appendChild(who);
       meta.appendChild(when);
@@ -215,7 +272,7 @@ Do not post passwords or private family details. The board needs the internet.</
   }
 
   function load(silent) {
-    if (!silent) setStatus("Loading…");
+    if (!silent) setStatus(t("loading"));
     return fetch(API, { cache: "no-store" }).then(function (r) {
       if (!r.ok) throw new Error("bad status");
       return r.json();
@@ -224,9 +281,9 @@ Do not post passwords or private family details. The board needs the internet.</
       if (!silent) setStatus("");
     }).catch(function () {
       if (!silent) {
-        showNote("The messages did not load. The board needs the internet and this web page.");
+        showNote(t("loadErr"));
       }
-      setStatus("The board could not be reached.");
+      setStatus(t("unreachable"));
     });
   }
 
@@ -234,9 +291,9 @@ Do not post passwords or private family details. The board needs the internet.</
 
   btnPost.onclick = function () {
     var text = textEl.value.trim();
-    if (!text) { setStatus("Write a message first."); textEl.focus(); return; }
+    if (!text) { setStatus(t("writeFirst")); textEl.focus(); return; }
     btnPost.disabled = true;
-    setStatus("Posting…");
+    setStatus(t("posting"));
     fetch(API, {
       method: "POST",
       headers: { "content-type": "application/json" },
@@ -244,12 +301,12 @@ Do not post passwords or private family details. The board needs the internet.</
     }).then(function (r) {
       return r.json().then(function (d) { return { ok: r.ok, d: d }; }, function () { return { ok: r.ok, d: {} }; });
     }).then(function (res) {
-      if (!res.ok) throw new Error(res.d.error || "The message was not posted. Try again.");
+      if (!res.ok) throw new Error(res.d.error || t("postFail"));
       textEl.value = "";
-      setStatus("Posted.");
+      setStatus(t("posted"));
       return load(true);
     }).catch(function (e) {
-      setStatus(e && e.message ? e.message : "The message was not posted. Try again.");
+      setStatus(e && e.message ? e.message : t("postFail"));
     }).then(function () { btnPost.disabled = false; });
   };
 
