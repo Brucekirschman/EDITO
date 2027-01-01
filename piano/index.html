@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,7 +8,7 @@
   :root { --ink:#1c2430; --muted:#5b6b7f; --paper:#fbf8f1; --card:#ffffff; --line:#e3dccd; --accent:#125a9c; }
   * { box-sizing: border-box; }
   body { margin:0; background:var(--paper); color:var(--ink); font-family: Georgia, "Times New Roman", serif; line-height:1.6; font-size:17px; }
-  main { max-width: 720px; margin: 0 auto; padding: 40px 22px 64px; }
+  main { max-width: 720px; margin: 0 auto; padding: 56px 22px 64px; }
   header { border-bottom: 3px double var(--line); padding-bottom: 18px; margin-bottom: 26px; }
   h1 { font-size: 2rem; margin: 0 0 4px; letter-spacing: .5px; }
   .sub { color: var(--muted); font-style: italic; margin: 0; }
@@ -16,6 +16,11 @@
   p, li { margin: 8px 0; }
   a { color: var(--accent); }
   .open { display:inline-block; background:var(--accent); color:#fff; text-decoration:none; font-family: system-ui, sans-serif; font-weight:700; padding: 12px 22px; border-radius: 8px; margin: 6px 0; }
+  .smallbtn { display:inline-block; background:#fff; color:var(--accent); border:1px solid var(--accent); text-decoration:none; font-family: system-ui, sans-serif; font-weight:700; font-size:.92rem; padding: 8px 16px; border-radius: 8px; margin: 4px 0; }
+  .lang-toggle { position: fixed; top: 12px; right: 12px; z-index: 10; font-family: system-ui, sans-serif; font-weight: 700; font-size: .82rem; letter-spacing: .5px; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--accent); background: #fff; color: var(--accent); cursor: pointer; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  .lang-toggle:hover { background: var(--accent); color: #fff; }
+  html[data-lang="en"] .l-es { display: none; }
+  html[data-lang="es"] .l-en { display: none; }
   .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 18px; margin:14px 0; }
   code { font-family: ui-monospace, Menlo, monospace; font-size:.9em; background:#f1ece0; padding:1px 5px; border-radius:4px; }
   footer { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: .9rem; }
@@ -36,129 +41,179 @@
   .msg .meta button { padding:3px 9px; font-size:.76rem; font-weight:600; margin-left:auto; }
   .msg .text { white-space:pre-wrap; word-break:break-word; margin:5px 0 0; font-size:.95rem; max-height:11em; overflow:auto; }
   .msg .text.mono { font-family: ui-monospace, Menlo, monospace; font-size:.78rem; word-break:break-all; }
-  @media print { body { background:#fff; font-size: 12pt; } .open, .noprint { display:none; } main { padding: 0; } }
+  @media print { body { background:#fff; font-size: 12pt; } .open, .smallbtn, .lang-toggle, .noprint { display:none; } main { padding: 0; } }
 </style>
 </head>
 <body>
+<button type="button" id="lang-toggle" class="lang-toggle" aria-label="Switch language / Cambiar idioma">ESPAÑOL</button>
 <main>
 <header>
   <h1>Piano</h1>
-  <p class="sub">A family guide to a pocket studio, written to be kept.</p>
+  <p class="sub"><span class="l-en">A family guide to a pocket studio, written to be kept.</span><span class="l-es">Una guía familiar de un estudio de bolsillo, escrita para conservarse.</span></p>
 </header>
 
-<p>Piano v6.3 is one HTML file. It is a full piano and organ studio that fits in your
+<p><span class="l-en">Piano v6.3 is one HTML file. It is a full piano and organ studio that fits in your
 pocket: 11 sounds, an organ with drawbars, a Leslie speaker, a looper, and tools to save
 your music as .WAV and .MID files. It needs no server, no account, and no company. It can
 run from a phone, a tablet, a laptop, a memory stick, or this web page. It has no ads and
-no trackers. It was made by Bruce Kirschman.</p>
+no trackers. It was made by Bruce Kirschman.</span><span class="l-es">Piano v6.3 es un solo archivo HTML. Es un estudio completo de piano y órgano que cabe en tu bolsillo: 11 sonidos, un órgano con barras deslizantes, un altavoz Leslie, un looper y herramientas para guardar tu música como archivos .WAV y .MID. No necesita servidor, ni cuenta, ni empresa. Puede funcionar en un teléfono, una tableta, una laptop, una memoria USB o esta página web. No tiene anuncios ni rastreadores. Fue hecho por Bruce Kirschman.</span></p>
 
-<p><a class="open" href="piano-v6.3.html">Open Piano v6.3</a></p>
+<p><a class="open" href="piano-v6.3.html"><span class="l-en">Open Piano v6.3</span><span class="l-es">Abrir Piano v6.3</span></a></p>
 
-<p>New to Piano? Read the step-by-step guide first: <a href="PIANO-v6.3-OPERATIONS.html">Step-by-Step Operation Guide (English)</a> · <a href="PIANO-v6.3-OPERATIONS-ESP.html">Guía de Operación Paso a Paso (Español)</a></p>
+<p><span class="l-en">New to Piano? Read the step-by-step guide first: <a href="PIANO-v6.3-OPERATIONS.html">Step-by-Step Operation Guide (English)</a> · <a href="PIANO-v6.3-OPERATIONS-ESP.html">Guía de Operación Paso a Paso (Español)</a></span><span class="l-es">¿Eres nuevo en Piano? Lee primero la guía paso a paso: <a href="PIANO-v6.3-OPERATIONS-ESP.html">Guía de Operación Paso a Paso (Español)</a> · <a href="PIANO-v6.3-OPERATIONS.html">Step-by-Step Operation Guide (English)</a></span></p>
 
-<p>See also the other family page: <a href="https://edito-family-pdytf3.freebuff.site/">EDÍTO — A Family Guide</a>.</p>
+<p><span class="l-en">See also the other family page: <a href="https://edito-family-pdytf3.freebuff.site/">EDÍTO — A Family Guide</a>.</span><span class="l-es">Mira también la otra página familiar: <a href="https://edito-family-pdytf3.freebuff.site/">EDÍTO — Guía para la familia</a>.</span></p>
 
-<h2>1. How to open it</h2>
+<h2><span class="l-en">1. How to open it</span><span class="l-es">1. Cómo abrirlo</span></h2>
 <ul>
-  <li><strong>On this site:</strong> press the blue button above. Hold your phone upright (portrait).</li>
-  <li><strong>Offline:</strong> right-click <a href="piano-v6.3.html">piano-v6.3.html</a>, choose <em>Save link as</em>, and keep the file safe. Double-click it (or tap it on a phone) to open. It works with no internet.</li>
-  <li>Once the app page has loaded once in a browser, the browser keeps a copy of the app and the guides for offline use.</li>
+  <li><span class="l-en"><strong>On this site:</strong> press the blue button above. Hold your phone upright (portrait).</span><span class="l-es"><strong>En este sitio:</strong> pulsa el botón azul de arriba. Sostén el teléfono derecho (en vertical).</span></li>
+  <li><span class="l-en"><strong>Offline:</strong> right-click <a href="piano-v6.3.html">piano-v6.3.html</a>, choose <em>Save link as</em>, and keep the file safe. Double-click it (or tap it on a phone) to open. It works with no internet.</span><span class="l-es"><strong>Sin internet:</strong> haz clic derecho en <a href="piano-v6.3.html">piano-v6.3.html</a>, elige <em>Guardar enlace como</em> y guarda el archivo en un lugar seguro. Haz doble clic (o tócalo en un teléfono) para abrirlo. Funciona sin internet.</span></li>
+  <li><span class="l-en">Once the app page has loaded once in a browser, the browser keeps a copy of the app and the guides for offline use.</span><span class="l-es">Cuando la página de la aplicación se carga una vez en el navegador, el navegador guarda una copia de la aplicación y de las guías para usarlas sin internet.</span></li>
 </ul>
 
-<h2>2. What you can do with it</h2>
+<h2><span class="l-en">2. What you can do with it</span><span class="l-es">2. Lo que puedes hacer con él</span></h2>
 <ul>
-  <li><strong>Play.</strong> Tap a white key or a black key to play a note. Lift your finger and the sound stops. The first tap turns on sound and fullscreen. Low notes are at the bottom of the screen. High notes are at the top. Press <em>CONTROLS</em> at the bottom-left for all the controls.</li>
-  <li><strong>Pick a sound.</strong> There are 11 sounds: Piano, OG Piano, B3 organ, Rhodes, Wurli, Toots, Harmonium, Pipes, Upright Bass, Mark's Phone and Drums. There are also six ready presets: Piano, OG Piano, Jimmy, Full, Grind and Soft.</li>
-  <li><strong>Shape the organ.</strong> Use the nine drawbars, Grind (0 to 8), Reverb and the Leslie speaker with its mix and rate. Slide a finger on the left edge of the screen to change the Leslie slow and fast.</li>
-  <li><strong>Make a loop.</strong> Tap the <em>LOOP</em> corner at the top-left, then play the first note. Tap LOOP again to start the loop and add more layers (overdub). Hold LOOP for one second to keep it. Hold it for two seconds to erase it. <em>Undo Last Loop</em> removes the newest layer.</li>
-  <li><strong>Save your music.</strong> Export the loop as a .WAV sound file or a .MID note file. Import a .MID file to load notes into the loop. Record your voice over the loop with the phone microphone. Add several .WAV tracks to the Harmony Rack, balance them, and bounce them to one file.</li>
-  <li><strong>Keep your sound.</strong> The app saves your sound, drawbars, volume and other settings on your device. They are there the next time you open it.</li>
+  <li><span class="l-en"><strong>Play.</strong> Tap a white key or a black key to play a note. Lift your finger and the sound stops. The first tap turns on sound and fullscreen. Low notes are at the bottom of the screen. High notes are at the top. Press <em>CONTROLS</em> at the bottom-left for all the controls.</span><span class="l-es"><strong>Toca.</strong> Toca una tecla blanca o negra para tocar una nota. Levanta el dedo y el sonido se detiene. El primer toque activa el sonido y la pantalla completa. Las notas bajas están en la parte de abajo de la pantalla. Las notas altas están arriba. Pulsa <em>CONTROLS</em> abajo a la izquierda para ver todos los controles.</span></li>
+  <li><span class="l-en"><strong>Pick a sound.</strong> There are 11 sounds: Piano, OG Piano, B3 organ, Rhodes, Wurli, Toots, Harmonium, Pipes, Upright Bass, Mark's Phone and Drums. There are also six ready presets: Piano, OG Piano, Jimmy, Full, Grind and Soft.</span><span class="l-es"><strong>Elige un sonido.</strong> Hay 11 sonidos: Piano, OG Piano, órgano B3, Rhodes, Wurli, Toots, Harmonium, Pipes, Upright Bass, Mark's Phone y Drums. También hay seis ajustes listos: Piano, OG Piano, Jimmy, Full, Grind y Soft.</span></li>
+  <li><span class="l-en"><strong>Shape the organ.</strong> Use the nine drawbars, Grind (0 to 8), Reverb and the Leslie speaker with its mix and rate. Slide a finger on the left edge of the screen to change the Leslie slow and fast.</span><span class="l-es"><strong>Moldea el órgano.</strong> Usa las nueve barras deslizantes, Grind (de 0 a 8), Reverb y el altavoz Leslie con su mezcla y velocidad. Desliza un dedo por el borde izquierdo de la pantalla para cambiar el Leslie entre lento y rápido.</span></li>
+  <li><span class="l-en"><strong>Make a loop.</strong> Tap the <em>LOOP</em> corner at the top-left, then play the first note. Tap LOOP again to start the loop and add more layers (overdub). Hold LOOP for one second to keep it. Hold it for two seconds to erase it. <em>Undo Last Loop</em> removes the newest layer.</span><span class="l-es"><strong>Crea un loop.</strong> Toca la esquina <em>LOOP</em> arriba a la izquierda y luego toca la primera nota. Toca LOOP otra vez para iniciar el loop y agregar más capas (overdub). Mantén pulsado LOOP un segundo para conservarlo. Mantenlo pulsado dos segundos para borrarlo. <em>Undo Last Loop</em> quita la capa más nueva.</span></li>
+  <li><span class="l-en"><strong>Save your music.</strong> Export the loop as a .WAV sound file or a .MID note file. Import a .MID file to load notes into the loop. Record your voice over the loop with the phone microphone. Add several .WAV tracks to the Harmony Rack, balance them, and bounce them to one file.</span><span class="l-es"><strong>Guarda tu música.</strong> Exporta el loop como archivo de sonido .WAV o archivo de notas .MID. Importa un archivo .MID para cargar notas en el loop. Graba tu voz sobre el loop con el micrófono del teléfono. Agrega varias pistas .WAV al Harmony Rack, ajusta su volumen y júntalas en un solo archivo.</span></li>
+  <li><span class="l-en"><strong>Keep your sound.</strong> The app saves your sound, drawbars, volume and other settings on your device. They are there the next time you open it.</span><span class="l-es"><strong>Conserva tu sonido.</strong> La aplicación guarda tu sonido, las barras, el volumen y otros ajustes en tu dispositivo. Están ahí la próxima vez que la abras.</span></li>
 </ul>
 
-<h2>3. The idea behind it</h2>
+<h2><span class="l-en">3. The idea behind it</span><span class="l-es">3. La idea detrás</span></h2>
 <div class="card">
-  <p>Piano v6.3 is a small musical instrument, not a recording studio with a company behind it.
+  <p><span class="l-en">Piano v6.3 is a small musical instrument, not a recording studio with a company behind it.
   All sounds are made by the browser itself, with no outside code. The file is plain and open.
   Your notes, your loops and your voice stay on your device unless you send a file yourself.
   The aim is simple: a good instrument that you own, that works with no signal, and that your
-  family can keep and pass on.</p>
+  family can keep and pass on.</span><span class="l-es">Piano v6.3 es un instrumento musical pequeño, no un estudio de grabación con una empresa detrás. Todos los sonidos los hace el propio navegador, sin código externo. El archivo es simple y abierto. Tus notas, tus loops y tu voz se quedan en tu dispositivo, a menos que tú mismo envíes un archivo. La meta es sencilla: un buen instrumento que te pertenece, que funciona sin señal y que tu familia puede conservar y pasar a otros.</span></p>
 </div>
 
-<h2>4. Good to know</h2>
+<h2><span class="l-en">4. Good to know</span><span class="l-es">4. Bueno saber</span></h2>
 <ul>
-  <li><strong>Upright phone.</strong> The piano is made for portrait. If you turn a phone sideways, the screen asks you to rotate back to portrait.</li>
-  <li><strong>First tap.</strong> The first tap unlocks sound. If you hear nothing, tap the keys again, press <em>Sound On</em> or <em>TEST SOUND</em> in CONTROLS, and check the phone volume and the silent switch.</li>
-  <li><strong>Top-left corner.</strong> The small dark box at the top-left has two halves: <em>LOOP</em> and a high C# key.</li>
-  <li><strong>Left edge.</strong> The thin strip on the left edge changes the Leslie speed: top half is fast, bottom half is slow.</li>
-  <li><strong>Load .SF2.</strong> This button opens a sound font file and shows its name and size. At this time the app still plays its own built-in sounds. It is a first step for a later version.</li>
-  <li><strong>Nothing leaves your device.</strong> The app sends nothing to the internet. It uses the microphone only while you record your voice.</li>
+  <li><span class="l-en"><strong>Upright phone.</strong> The piano is made for portrait. If you turn a phone sideways, the screen asks you to rotate back to portrait.</span><span class="l-es"><strong>Teléfono en vertical.</strong> El piano está hecho para la posición vertical. Si giras el teléfono de lado, la pantalla te pide volver a la posición vertical.</span></li>
+  <li><span class="l-en"><strong>First tap.</strong> The first tap unlocks sound. If you hear nothing, tap the keys again, press <em>Sound On</em> or <em>TEST SOUND</em> in CONTROLS, and check the phone volume and the silent switch.</span><span class="l-es"><strong>Primer toque.</strong> El primer toque activa el sonido. Si no oyes nada, toca las teclas otra vez, pulsa <em>Sound On</em> o <em>TEST SOUND</em> en CONTROLS, y revisa el volumen del teléfono y el interruptor de silencio.</span></li>
+  <li><span class="l-en"><strong>Top-left corner.</strong> The small dark box at the top-left has two halves: <em>LOOP</em> and a high C# key.</span><span class="l-es"><strong>Esquina superior izquierda.</strong> La pequeña caja oscura de arriba a la izquierda tiene dos mitades: <em>LOOP</em> y una tecla C# aguda.</span></li>
+  <li><span class="l-en"><strong>Left edge.</strong> The thin strip on the left edge changes the Leslie speed: top half is fast, bottom half is slow.</span><span class="l-es"><strong>Borde izquierdo.</strong> La franja delgada del borde izquierdo cambia la velocidad del Leslie: la mitad de arriba es rápida, la de abajo es lenta.</span></li>
+  <li><span class="l-en"><strong>Load .SF2.</strong> This button opens a sound font file and shows its name and size. At this time the app still plays its own built-in sounds. It is a first step for a later version.</span><span class="l-es"><strong>Load .SF2.</strong> Este botón abre un archivo de sonidos (sound font) y muestra su nombre y tamaño. Por ahora la aplicación sigue tocando sus propios sonidos integrados. Es un primer paso para una versión futura.</span></li>
+  <li><span class="l-en"><strong>Nothing leaves your device.</strong> The app sends nothing to the internet. It uses the microphone only while you record your voice.</span><span class="l-es"><strong>Nada sale de tu dispositivo.</strong> La aplicación no envía nada a internet. Usa el micrófono solo mientras grabas tu voz.</span></li>
 </ul>
 
-<h2>5. How to keep it for the future</h2>
+<h2><span class="l-en">5. How to keep it for the future</span><span class="l-es">5. Cómo conservarlo para el futuro</span></h2>
 <ol>
-  <li><strong>Copy the files.</strong> Keep the file in many places: a USB stick, a phone, two computers, a paper backup of this page. A digital thing lives as long as copies of it exist.</li>
-  <li><strong>Plain format.</strong> The whole program is one HTML file with readable text inside. Future people can open it in any browser, even after the services of today are gone.</li>
-  <li><strong>The source is public.</strong> The files are kept on GitHub at <a href="https://github.com/Brucekirschman/Piano">github.com/Brucekirschman/Piano</a> under the AGPL-3.0 license. Anyone can copy, study, and continue it.</li>
-  <li><strong>Print this guide.</strong> This page has a print style. Press <em>Print</em> and put the paper copy with the family papers.</li>
-  <li><strong>Keep your music files.</strong> The .WAV and .MID files you export go to your Downloads folder. Move them to a safe place. The app does not keep a library of them.</li>
+  <li><span class="l-en"><strong>Copy the files.</strong> Keep the file in many places: a USB stick, a phone, two computers, a paper backup of this page. A digital thing lives as long as copies of it exist.</span><span class="l-es"><strong>Copia los archivos.</strong> Guarda el archivo en muchos lugares: una memoria USB, un teléfono, dos computadoras, una copia en papel de esta página. Una cosa digital vive mientras existan copias de ella.</span></li>
+  <li><span class="l-en"><strong>Plain format.</strong> The whole program is one HTML file with readable text inside. Future people can open it in any browser, even after the services of today are gone.</span><span class="l-es"><strong>Formato simple.</strong> Todo el programa es un archivo HTML con texto legible adentro. Las personas del futuro pueden abrirlo en cualquier navegador, aun cuando los servicios de hoy ya no existan.</span></li>
+  <li><span class="l-en"><strong>The source is public.</strong> The files are kept on GitHub at <a href="https://github.com/Brucekirschman/Piano">github.com/Brucekirschman/Piano</a> under the AGPL-3.0 license. Anyone can copy, study, and continue it.</span><span class="l-es"><strong>El código es público.</strong> Los archivos se guardan en GitHub en <a href="https://github.com/Brucekirschman/Piano">github.com/Brucekirschman/Piano</a> bajo la licencia AGPL-3.0. Cualquiera puede copiarlo, estudiarlo y continuarlo.</span></li>
+  <li><span class="l-en"><strong>Print this guide.</strong> This page has a print style. Press <em>Print</em> and put the paper copy with the family papers.</span><span class="l-es"><strong>Imprime esta guía.</strong> Esta página tiene estilo de impresión. Pulsa <em>Print</em> (Imprimir) y guarda la copia en papel con los papeles de la familia.</span></li>
+  <li><span class="l-en"><strong>Keep your music files.</strong> The .WAV and .MID files you export go to your Downloads folder. Move them to a safe place. The app does not keep a library of them.</span><span class="l-es"><strong>Guarda tus archivos de música.</strong> Los archivos .WAV y .MID que exportas van a tu carpeta de Descargas. Muévelos a un lugar seguro. La aplicación no guarda una biblioteca de ellos.</span></li>
 </ol>
 
-<h2>6. Manuals and details</h2>
+<h2><span class="l-en">6. Manuals and details</span><span class="l-es">6. Manuales y detalles</span></h2>
 <ul>
-  <li><a href="PIANO-v6.3-OPERATIONS.html">Step-by-Step Operation Guide (English)</a> — plain steps for every screen, for everyday use.</li>
-  <li><a href="PIANO-v6.3-OPERATIONS-ESP.html">Guía de Operación Paso a Paso (Español)</a> — pasos sencillos para cada pantalla, para el uso diario.</li>
-  <li><strong>Inside the app:</strong> open <em>CONTROLS</em> and scroll down to <em>MANUAL - ALL 10</em>. It gives a short summary of the 10 parts of the app.</li>
-  <li><strong>On GitHub:</strong> <a href="https://github.com/Brucekirschman/Piano">github.com/Brucekirschman/Piano</a> has the source file and older versions.</li>
+  <li><span class="l-en"><a href="PIANO-v6.3-OPERATIONS.html">Step-by-Step Operation Guide (English)</a> — plain steps for every screen, for everyday use.</span><span class="l-es"><a href="PIANO-v6.3-OPERATIONS-ESP.html">Guía de Operación Paso a Paso (Español)</a> — pasos sencillos para cada pantalla, para el uso diario.</span></li>
+  <li><span class="l-en"><a href="PIANO-v6.3-OPERATIONS-ESP.html">Guía de Operación Paso a Paso (Español)</a> — pasos sencillos para cada pantalla, para el uso diario.</span><span class="l-es"><a href="PIANO-v6.3-OPERATIONS.html">Step-by-Step Operation Guide (English)</a> — plain steps for every screen, for everyday use.</span></li>
+  <li><span class="l-en"><strong>Inside the app:</strong> open <em>CONTROLS</em> and scroll down to <em>MANUAL - ALL 10</em>. It gives a short summary of the 10 parts of the app.</span><span class="l-es"><strong>Dentro de la aplicación:</strong> abre <em>CONTROLS</em> y baja hasta <em>MANUAL - ALL 10</em>. Da un resumen corto de las 10 partes de la aplicación.</span></li>
+  <li><span class="l-en"><strong>On GitHub:</strong> <a href="https://github.com/Brucekirschman/Piano">github.com/Brucekirschman/Piano</a> has the source file and older versions.</span><span class="l-es"><strong>En GitHub:</strong> <a href="https://github.com/Brucekirschman/Piano">github.com/Brucekirschman/Piano</a> tiene el archivo fuente y versiones anteriores.</span></li>
 </ul>
 
-<h2>7. A few words</h2>
+<h2><span class="l-en">7. A few words</span><span class="l-es">7. Algunas palabras</span></h2>
 <ul>
-  <li><strong>Key or note:</strong> one piano key plays one note.</li>
-  <li><strong>Octave:</strong> the distance from one C to the next C. The keyboard shows one octave at a time. At the start it is C4 to C5.</li>
-  <li><strong>Drawbar:</strong> an organ slider. Each drawbar adds one layer of organ sound. Push it up to make it louder.</li>
-  <li><strong>Grind:</strong> a rough, growling tone for the organ, from 0 (clean) to 8.</li>
-  <li><strong>Leslie:</strong> a spinning-speaker effect. It makes the organ sound move. Slow and Fast change its speed.</li>
-  <li><strong>Loop:</strong> a short piece of music that repeats by itself. <strong>Overdub:</strong> to add a new layer on top of the loop.</li>
-  <li><strong>Transpose:</strong> to move notes up or down in pitch without changing the keys.</li>
-  <li><strong>.WAV:</strong> a sound recording file. <strong>.MID (MIDI):</strong> a file of notes, not sound. <strong>.SF2:</strong> a sound font file, a set of instrument sounds.</li>
-  <li><strong>WAV Rack:</strong> a small mixer for several .WAV files.</li>
+  <li><span class="l-en"><strong>Key or note:</strong> one piano key plays one note.</span><span class="l-es"><strong>Tecla o nota:</strong> una tecla del piano toca una nota.</span></li>
+  <li><span class="l-en"><strong>Octave:</strong> the distance from one C to the next C. The keyboard shows one octave at a time. At the start it is C4 to C5.</span><span class="l-es"><strong>Octava:</strong> la distancia de un C al siguiente C. El teclado muestra una octava a la vez. Al principio es de C4 a C5.</span></li>
+  <li><span class="l-en"><strong>Drawbar:</strong> an organ slider. Each drawbar adds one layer of organ sound. Push it up to make it louder.</span><span class="l-es"><strong>Drawbar (barra deslizante):</strong> un deslizador del órgano. Cada barra agrega una capa de sonido de órgano. Súbela para hacerlo más fuerte.</span></li>
+  <li><span class="l-en"><strong>Grind:</strong> a rough, growling tone for the organ, from 0 (clean) to 8.</span><span class="l-es"><strong>Grind:</strong> un tono áspero y ronco para el órgano, de 0 (limpio) a 8.</span></li>
+  <li><span class="l-en"><strong>Leslie:</strong> a spinning-speaker effect. It makes the organ sound move. Slow and Fast change its speed.</span><span class="l-es"><strong>Leslie:</strong> un efecto de altavoz giratorio. Hace que el sonido del órgano se mueva. Slow y Fast cambian su velocidad.</span></li>
+  <li><span class="l-en"><strong>Loop:</strong> a short piece of music that repeats by itself. <strong>Overdub:</strong> to add a new layer on top of the loop.</span><span class="l-es"><strong>Loop:</strong> un trozo corto de música que se repite solo. <strong>Overdub:</strong> agregar una capa nueva encima del loop.</span></li>
+  <li><span class="l-en"><strong>Transpose:</strong> to move notes up or down in pitch without changing the keys.</span><span class="l-es"><strong>Transponer:</strong> subir o bajar las notas de tono sin cambiar las teclas.</span></li>
+  <li><span class="l-en"><strong>.WAV:</strong> a sound recording file. <strong>.MID (MIDI):</strong> a file of notes, not sound. <strong>.SF2:</strong> a sound font file, a set of instrument sounds.</span><span class="l-es"><strong>.WAV:</strong> un archivo de grabación de sonido. <strong>.MID (MIDI):</strong> un archivo de notas, no de sonido. <strong>.SF2:</strong> un archivo de sonidos (sound font), un conjunto de sonidos de instrumentos.</span></li>
+  <li><span class="l-en"><strong>WAV Rack:</strong> a small mixer for several .WAV files.</span><span class="l-es"><strong>WAV Rack:</strong> una pequeña mezcladora para varios archivos .WAV.</span></li>
 </ul>
 
-<h2>8. Family bulletin board</h2>
-<p>This small board at the bottom of the page is a shared notice box. Leave a short message
+<h2><span class="l-en">8. Family bulletin board</span><span class="l-es">8. Tablero de avisos de la familia</span></h2>
+<p><span class="l-en">This small board at the bottom of the page is a shared notice box. Leave a short message
 for the family. You can also leave a note about the music you made, or ask a question about
 the app. The board is a backup, not a private chat. Anyone who has the link to this page can
 read what you post. Do not post passwords or private family details. The board needs the
-internet.</p>
+internet.</span><span class="l-es">Este pequeño tablero al final de la página es un cuadro de avisos compartido. Deja un mensaje corto para la familia. También puedes dejar una nota sobre la música que hiciste o hacer una pregunta sobre la aplicación. El tablero es un respaldo, no un chat privado. Cualquiera que tenga el enlace a esta página puede leer lo que publicas. No publiques contraseñas ni datos privados de la familia. El tablero necesita internet.</span></p>
 <div class="card board">
-  <label for="board-name" class="noprint">Your name (optional)</label>
+  <label for="board-name" class="noprint"><span class="l-en">Your name (optional)</span><span class="l-es">Tu nombre (opcional)</span></label>
   <input type="text" id="board-name" class="noprint" maxlength="60" placeholder="e.g. Grandpa">
-  <label for="board-text" class="noprint">Message (up to 8000 characters)</label>
+  <label for="board-text" class="noprint"><span class="l-en">Message (up to 8000 characters)</span><span class="l-es">Mensaje (hasta 8000 caracteres)</span></label>
   <textarea id="board-text" class="noprint" maxlength="8000" placeholder="Type a message here."></textarea>
   <div class="row noprint">
-    <button type="button" id="board-post">Post to the board</button>
-    <button type="button" id="board-refresh" class="plain">Refresh</button>
+    <button type="button" id="board-post"><span class="l-en">Post to the board</span><span class="l-es">Publicar en el tablero</span></button>
+    <button type="button" id="board-refresh" class="plain"><span class="l-en">Refresh</span><span class="l-es">Actualizar</span></button>
     <span id="board-status" role="status"></span>
   </div>
-  <p class="note noprint">The board keeps the newest 200 messages. Older ones drop off. Messages load again every 20 seconds.</p>
-  <div id="board-list"><p class="note">Loading…</p></div>
+  <p class="note noprint"><span class="l-en">The board keeps the newest 200 messages. Older ones drop off. Messages load again every 20 seconds.</span><span class="l-es">El tablero guarda los 200 mensajes más nuevos. Los viejos se borran. Los mensajes se cargan de nuevo cada 20 segundos.</span></p>
+  <div id="board-list"><p class="note"><span class="l-en">Loading…</span><span class="l-es">Cargando…</span></p></div>
 </div>
 
 <footer>
   <p>Piano v6.3 · License AGPL-3.0 · ©2026 Bruce Kirschman · <a href="https://github.com/Brucekirschman/Piano">github.com/Brucekirschman/Piano</a></p>
-  <p>This guide is a plain-language page. Edit it freely and make it your own.</p>
+  <p><span class="l-en">This guide is a plain-language page. Edit it freely and make it your own.</span><span class="l-es">Esta guía es una página en lenguaje sencillo. Edítala libremente y hazla tuya.</span></p>
 </footer>
 </main>
 <script>
 (function () {
+  var toggle = document.getElementById("lang-toggle");
+  var lang = "en";
+  try { lang = localStorage.getItem("family-lang") === "es" ? "es" : "en"; } catch (e) {}
+
+  var TITLES = { en: "Piano — A Family Guide", es: "Piano — Guía para la familia" };
+  var PH = {
+    en: { name: "e.g. Grandpa", text: "Type a message here." },
+    es: { name: "p. ej. Abuelo", text: "Escribe un mensaje aquí." }
+  };
+
   var list = document.getElementById("board-list");
-  if (!list || !window.fetch) return;
-  var API = "api/board";
   var statusEl = document.getElementById("board-status");
   var btnPost = document.getElementById("board-post");
   var btnRefresh = document.getElementById("board-refresh");
   var nameEl = document.getElementById("board-name");
   var textEl = document.getElementById("board-text");
+
+  var B = {
+    en: {
+      loading: "Loading…", noMsgs: "No messages yet. Write the first one.", family: "Family",
+      copy: "Copy", copied: "Copied",
+      loadErr: "The messages did not load. The board needs the internet and this web page.",
+      unreachable: "The board could not be reached.", writeFirst: "Write a message first.",
+      posting: "Posting…", posted: "Posted.", postFail: "The message was not posted. Try again."
+    },
+    es: {
+      loading: "Cargando…", noMsgs: "Aún no hay mensajes. Escribe el primero.", family: "Familia",
+      copy: "Copiar", copied: "Copiado",
+      loadErr: "Los mensajes no cargaron. El tablero necesita internet y esta página web.",
+      unreachable: "No se pudo conectar con el tablero.", writeFirst: "Escribe un mensaje primero.",
+      posting: "Enviando…", posted: "Enviado.", postFail: "El mensaje no se publicó. Inténtalo de nuevo."
+    }
+  };
+  function t(k) { return B[lang][k]; }
+
+  function applyLang(l) {
+    lang = (l === "es") ? "es" : "en";
+    document.documentElement.setAttribute("data-lang", lang);
+    document.documentElement.lang = lang;
+    document.title = TITLES[lang];
+    toggle.textContent = (lang === "es") ? "ENGLISH" : "ESPAÑOL";
+    if (nameEl) nameEl.placeholder = PH[lang].name;
+    if (textEl) textEl.placeholder = PH[lang].text;
+    try { localStorage.setItem("family-lang", lang); } catch (e) {}
+  }
+
+  applyLang(lang);
+
+  toggle.onclick = function () {
+    applyLang(lang === "es" ? "en" : "es");
+    if (!list || !window.fetch) return;
+    if (statusEl) statusEl.textContent = "";
+    load(true);
+  };
+
+  if (!list || !window.fetch) return;
+  var API = "api/board";
 
   function setStatus(m) { statusEl.textContent = m || ""; }
 
@@ -170,8 +225,8 @@ internet.</p>
     list.appendChild(p);
   }
 
-  function looksLikeCode(t) {
-    var s = t.trim();
+  function looksLikeCode(txt) {
+    var s = txt.trim();
     return s.length > 300 || (s.charAt(0) === "{" && s.indexOf("\"sdp\"") !== -1);
   }
 
@@ -189,7 +244,7 @@ internet.</p>
   function copyText(text, btn) {
     function done() {
       var old = btn.textContent;
-      btn.textContent = "Copied";
+      btn.textContent = t("copied");
       setTimeout(function () { btn.textContent = old; }, 1500);
     }
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -202,20 +257,20 @@ internet.</p>
 
   function render(msgs) {
     list.textContent = "";
-    if (!msgs.length) { showNote("No messages yet. Write the first one."); return; }
+    if (!msgs.length) { showNote(t("noMsgs")); return; }
     msgs.forEach(function (m) {
       var item = document.createElement("div");
       item.className = "msg";
       var meta = document.createElement("div");
       meta.className = "meta";
       var who = document.createElement("strong");
-      who.textContent = m.name || "Family";
+      who.textContent = m.name || t("family");
       var when = document.createElement("span");
-      when.textContent = new Date(m.ts).toLocaleString();
+      when.textContent = new Date(m.ts).toLocaleString(lang === "es" ? "es" : "en");
       var copy = document.createElement("button");
       copy.type = "button";
       copy.className = "plain";
-      copy.textContent = "Copy";
+      copy.textContent = t("copy");
       copy.onclick = function () { copyText(m.text, copy); };
       meta.appendChild(who);
       meta.appendChild(when);
@@ -230,7 +285,7 @@ internet.</p>
   }
 
   function load(silent) {
-    if (!silent) setStatus("Loading…");
+    if (!silent) setStatus(t("loading"));
     return fetch(API, { cache: "no-store" }).then(function (r) {
       if (!r.ok) throw new Error("bad status");
       return r.json();
@@ -239,9 +294,9 @@ internet.</p>
       if (!silent) setStatus("");
     }).catch(function () {
       if (!silent) {
-        showNote("The messages did not load. The board needs the internet and this web page.");
+        showNote(t("loadErr"));
       }
-      setStatus("The board could not be reached.");
+      setStatus(t("unreachable"));
     });
   }
 
@@ -249,9 +304,9 @@ internet.</p>
 
   btnPost.onclick = function () {
     var text = textEl.value.trim();
-    if (!text) { setStatus("Write a message first."); textEl.focus(); return; }
+    if (!text) { setStatus(t("writeFirst")); textEl.focus(); return; }
     btnPost.disabled = true;
-    setStatus("Posting…");
+    setStatus(t("posting"));
     fetch(API, {
       method: "POST",
       headers: { "content-type": "application/json" },
@@ -259,12 +314,12 @@ internet.</p>
     }).then(function (r) {
       return r.json().then(function (d) { return { ok: r.ok, d: d }; }, function () { return { ok: r.ok, d: {} }; });
     }).then(function (res) {
-      if (!res.ok) throw new Error(res.d.error || "The message was not posted. Try again.");
+      if (!res.ok) throw new Error(res.d.error || t("postFail"));
       textEl.value = "";
-      setStatus("Posted.");
+      setStatus(t("posted"));
       return load(true);
     }).catch(function (e) {
-      setStatus(e && e.message ? e.message : "The message was not posted. Try again.");
+      setStatus(e && e.message ? e.message : t("postFail"));
     }).then(function () { btnPost.disabled = false; });
   };
 
