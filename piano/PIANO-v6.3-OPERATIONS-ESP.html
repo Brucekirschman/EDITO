@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Piano v6.3 — Guía de Operación Paso a Paso</title>
+<style>
+  :root { --ink:#1c2430; --muted:#5b6b7f; --paper:#fbf8f1; --card:#ffffff; --line:#e3dccd; --accent:#125a9c; --warn:#8a3b12; --soft:#f1ece0; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink); font-family: Georgia, "Times New Roman", serif; line-height:1.6; font-size:17px; }
+  main { max-width: 760px; margin: 0 auto; padding: 40px 22px 64px; }
+  header { border-bottom: 3px double var(--line); padding-bottom: 18px; margin-bottom: 20px; }
+  h1 { font-size: 2rem; margin: 0 0 4px; letter-spacing: .3px; }
+  .sub { color: var(--muted); font-style: italic; margin: 0; }
+  h2 { font-size: 1.3rem; margin: 38px 0 8px; color: var(--accent); border-bottom: 1px solid var(--line); padding-bottom: 4px; }
+  h3 { font-size: 1.05rem; margin: 22px 0 6px; }
+  p, li { margin: 8px 0; }
+  ol, ul { padding-left: 24px; }
+  ol li { margin: 10px 0; }
+  a { color: var(--accent); }
+  .topnav { font-family: system-ui, sans-serif; font-size: .92rem; margin: 0 0 18px; }
+  .topnav a { margin-right: 14px; }
+  .open { display:inline-block; background:var(--accent); color:#fff; text-decoration:none; font-family: system-ui, sans-serif; font-weight:700; padding: 10px 20px; border-radius: 8px; margin: 6px 0; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 18px; margin:14px 0; }
+  .note { background:#fff7e6; border-left: 4px solid #c98a1b; padding: 10px 14px; margin: 12px 0; border-radius: 0 8px 8px 0; }
+  .warnbox { background:#fdeee7; border-left: 4px solid var(--warn); padding: 10px 14px; margin: 12px 0; border-radius: 0 8px 8px 0; }
+  .steps { background:var(--card); border:1px solid var(--line); border-radius:10px; padding: 10px 18px 10px 20px; }
+  code, .ui { font-family: ui-monospace, Menlo, monospace; font-size:.88em; background:var(--soft); padding:1px 5px; border-radius:4px; }
+  .ui { font-family: system-ui, sans-serif; font-weight:600; white-space: nowrap; }
+  table { border-collapse: collapse; width:100%; margin: 12px 0; font-size: .95rem; background: var(--card); }
+  th, td { border:1px solid var(--line); padding: 7px 9px; text-align: left; vertical-align: top; }
+  th { background: var(--soft); }
+  .toc { background:var(--card); border:1px solid var(--line); border-radius:10px; padding: 10px 22px; }
+  .toc li { margin: 4px 0; }
+  footer { margin-top: 44px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: .9rem; }
+  @media print { body { background:#fff; font-size: 11.5pt; } .open, .topnav { display:none; } main { padding: 0; max-width: none; } h2 { page-break-after: avoid; } .card, .steps, table, .note, .warnbox { page-break-inside: avoid; } }
+</style>
+</head>
+<body>
+<main>
+
+<div class="topnav">
+  <a href="index.html">&larr; Página de la familia</a>
+  <a href="piano-v6.3.html">Abrir Piano</a>
+  <a href="PIANO-v6.3-OPERATIONS.html">Read in English</a>
+</div>
+
+<header>
+  <h1>Piano v6.3</h1>
+  <p class="sub">Guía de Operación Paso a Paso — cómo usar cada pantalla, en orden.</p>
+</header>
+
+<p>Esta guía es para el uso diario. Le dice qué presionar, en qué orden y qué debe ver.
+Usa palabras sencillas. Las palabras que se ven como <span class="ui">Export .WAV</span> son nombres de botones en la pantalla.
+Los mensajes cortos que la aplicación muestra cerca de la parte de abajo de la pantalla van entre comillas.</p>
+
+<p><a class="open" href="piano-v6.3.html">Abrir Piano v6.3</a></p>
+
+<div class="toc">
+<strong>Qué contiene esta guía</strong>
+<ol>
+  <li><a href="#s1">Antes de empezar</a></li>
+  <li><a href="#s2">La pantalla de un vistazo</a></li>
+  <li><a href="#s3">Tocar el piano</a></li>
+  <li><a href="#s4">Elegir un sonido y un preset</a></li>
+  <li><a href="#s5">Dar forma al sonido</a></li>
+  <li><a href="#s6">Octava, transporte, tono y afinación</a></li>
+  <li><a href="#s7">Hacer un loop</a></li>
+  <li><a href="#s8">Exportar e importar .WAV y .MID</a></li>
+  <li><a href="#s9">Grabar su voz sobre el loop</a></li>
+  <li><a href="#s10">Mezclar varios archivos .WAV (Harmony Rack)</a></li>
+  <li><a href="#s11">Cargar un banco de sonidos (.SF2)</a></li>
+  <li><a href="#s12">Uso sin internet, guardado e internet</a></li>
+  <li><a href="#s13">Seguridad, privacidad y guardar copias</a></li>
+  <li><a href="#s14">¿Qué salió mal? Respuestas rápidas</a></li>
+</ol>
+</div>
+
+<h2 id="s1">1. Antes de empezar</h2>
+
+<p>Piano v6.3 es un solo archivo HTML. Es un piano, un órgano, un pequeño estudio y una mezcladora. No tiene cuenta ni empresa detrás.
+Puede funcionar en un teléfono, una tableta, una laptop o desde la página de la familia.</p>
+
+<p>Puede abrirlo de dos maneras:</p>
+<ul>
+  <li><strong>Desde la página de la familia (lo más fácil):</strong> presione el enlace <a href="index.html">página de la familia</a>, luego <span class="ui">Open Piano v6.3</span>.</li>
+  <li><strong>Desde un archivo guardado:</strong> en la página de la familia, haga clic derecho en el enlace de Piano y elija <em>Guardar enlace como</em>. Guarde el archivo. Haga doble clic (o tóquelo en un teléfono) para abrirlo. Funciona sin internet.</li>
+</ul>
+
+<div class="note"><strong>Regla más importante:</strong> mantenga el teléfono en vertical (retrato).
+Las teclas están de lado a propósito: las teclas blancas son bandas anchas y las teclas negras son barras oscuras cortas a la izquierda.
+Las notas bajas están abajo. Las notas altas están arriba.</div>
+
+<h2 id="s2">2. La pantalla de un vistazo</h2>
+
+<ul>
+  <li><strong>El teclado</strong> llena toda la pantalla. Al inicio muestra las notas C4 a C5 (una octava).</li>
+  <li><span class="ui">CONTROLS</span> es la palabra pequeña en la parte de abajo a la izquierda. Presiónela para abrir el panel de control. Presione <span class="ui">Close X</span> para cerrarlo y volver a tocar las teclas.</li>
+  <li><strong>La cajita de arriba a la izquierda</strong> es una caja oscura pequeña con dos mitades: <span class="ui">LOOP</span> y <span class="ui">C#</span>. La mitad izquierda es el interruptor del loop. La mitad derecha toca una nota C# alta.</li>
+  <li><strong>La tira del borde izquierdo</strong> es una barra gris delgada del lado izquierdo. Toque la mitad de arriba para hacer el Leslie rápido, y la mitad de abajo para hacerlo lento. (El Leslie es un efecto de altavoz que gira. Vea la sección 5.)</li>
+  <li><strong>El panel de control</strong> se abre desde abajo y cubre casi toda la pantalla. Tiene estas partes, de arriba a abajo: SOUND, PRESETS, PIANO - CONTROLS, OCTAVE / TRANSPOSE / PITCH SHIFT, DRAWBARS, GRIND / REVERB / LESLIE / VOLUME, LOOP / MIDI / .WAV STUDIO, MULTI-WAV HARMONY RACK y MANUAL - ALL 10.</li>
+  <li><strong>Los mensajes</strong> (llamados toasts) son notas cortas oscuras y redondas cerca de la parte de abajo de la pantalla. Dicen lo que acaba de pasar, por ejemplo <em>Loop armed - play first note</em>. Desaparecen después de unos dos segundos.</li>
+</ul>
+
+<h2 id="s3">3. Tocar el piano</h2>
+
+<ol class="steps">
+  <li>Abra la aplicación. Toque cualquier tecla con un dedo.</li>
+  <li>El primer toque enciende el sonido. También pide al navegador la pantalla completa. Si no pasa la pantalla completa, no hay ningún problema. Presione <span class="ui">Fullscreen</span> en el panel de control cuando la quiera.</li>
+  <li>Levante el dedo y el sonido se detiene. Esto es normal.</li>
+  <li>Toque más teclas con más dedos para tocar acordes.</li>
+  <li>Presione <span class="ui">CONTROLS</span>, luego <span class="ui">Sustain</span>, para dejar que las notas sigan sonando después de levantar el dedo. Presiónelo otra vez para detener el sonido (<em>Sustain off</em>).</li>
+  <li>Presione <span class="ui">CONTROLS</span>, luego <span class="ui">Sliding: Off</span>, para encender el deslizamiento. Luego deslice un dedo por las teclas para pasar de una nota a otra. Presiónelo otra vez para bloquear las teclas.</li>
+  <li>Presione <span class="ui">CONTROLS</span>, luego <span class="ui">Labels</span>, para mostrar los nombres de las notas al lado derecho de las teclas blancas. Presiónelo otra vez para esconderlos.</li>
+  <li>Toque la mitad <span class="ui">C#</span> de la cajita de arriba a la izquierda para tocar una nota C# alta. Mientras la sostiene, la mitad LOOP no empieza un loop.</li>
+  <li>Use el deslizador <span class="ui">Volume</span> en el panel de control para fijar qué tan fuerte suena la aplicación. Empiece bajo y luego súbalo.</li>
+  <li>Presione <span class="ui">Fullscreen</span> para llenar la pantalla o para salir de pantalla completa. En una computadora, la tecla Esc también sale de pantalla completa.</li>
+</ol>
+
+<h2 id="s4">4. Elegir un sonido y un preset</h2>
+
+<h3>4.1 Elegir un sonido</h3>
+<ol class="steps">
+  <li>Presione <span class="ui">CONTROLS</span>.</li>
+  <li>Arriba, bajo <em>SOUND - TAP THE WORD</em>, presione el sonido que quiera: <span class="ui">Piano</span>, <span class="ui">OG Piano</span>, <span class="ui">B3</span>, <span class="ui">Rhodes</span>, <span class="ui">Wurli</span>, <span class="ui">Toots</span>, <span class="ui">Harmonium</span>, <span class="ui">Pipes</span>, <span class="ui">Upright Bass</span>, <span class="ui">Mark's Phone</span> o <span class="ui">Drums</span>.</li>
+  <li>La palabra elegida se pone blanca. Un mensaje corto muestra el nombre del sonido.</li>
+  <li>Presione <span class="ui">Close X</span> y toque las teclas para oírlo.</li>
+</ol>
+<p><strong>Drums</strong> es especial: cada tecla toca un sonido de batería diferente. <strong>Upright Bass</strong> suena una octava más bajo que el nombre de la tecla.</p>
+
+<h3>4.2 Elegir un preset</h3>
+<ol class="steps">
+  <li>En el panel de control, bajo <em>PRESETS - TAP THE WORD</em>, presione <span class="ui">Piano</span>, <span class="ui">OG Piano</span>, <span class="ui">Jimmy</span>, <span class="ui">Full</span>, <span class="ui">Grind</span> o <span class="ui">Soft</span>.</li>
+  <li>Un preset fija el sonido, los drawbars y Grind juntos. Jimmy, Full, Grind y Soft son ajustes del órgano. Presione uno y el órgano queda listo para tocar.</li>
+  <li>Puede cambiar cualquier control después de elegir un preset. Las secciones 5 y 6 le dicen cómo.</li>
+</ol>
+
+<h2 id="s5">5. Dar forma al sonido</h2>
+
+<p>Todos estos controles están en el panel de control. La aplicación los guarda en su dispositivo, así que quedan como usted los fijó.</p>
+
+<h3>5.1 Drawbars (solo para el órgano B3)</h3>
+<ol class="steps">
+  <li>Primero elija el sonido <span class="ui">B3</span>, o un preset de órgano (<span class="ui">Jimmy</span>, <span class="ui">Full</span>, <span class="ui">Grind</span>, <span class="ui">Soft</span>).</li>
+  <li>Busque la sección <em>DRAWBARS - PUSH UP = LOUDER</em>. Tiene nueve deslizadores. Las etiquetas debajo son 16, 5 1/3, 8, 4, 2 2/3, 2, 1 3/5, 1 1/3 y 1.</li>
+  <li>Suba un deslizador para agregar esa capa de sonido del órgano. Cada deslizador va de 0 (apagado) a 8 (completo).</li>
+  <li>La línea <em>Values:</em> muestra los nueve números, por ejemplo <code>8 8 8 0 0 0 0 0 8</code>.</li>
+</ol>
+
+<h3>5.2 Grind</h3>
+<p>Grind agrega un tono áspero, como un gruñido. Use el deslizador <span class="ui">Grind</span>: 0 es limpio, 8 es muy áspero. Funciona con todos los sonidos. El número al lado del deslizador muestra el valor.</p>
+
+<h3>5.3 Reverb</h3>
+<p>Reverb agrega un sonido de sala, como un salón grande. Use el deslizador <span class="ui">Reverb</span> de 0 a 100%. Empieza en 10%.</p>
+
+<h3>5.4 Leslie</h3>
+<p>El Leslie es un efecto de altavoz que gira. Hace que el sonido del órgano se mueva. Funciona en el órgano B3. También puede encenderlo para los otros sonidos (pero no para Drums) con <span class="ui">Leslie All (no Drums)</span>.</p>
+<ul>
+  <li><span class="ui">Leslie On/Off</span> enciende o apaga el efecto Leslie. Empieza encendido.</li>
+  <li>El deslizador <span class="ui">Leslie Mix</span> fija cuánto Leslie hay en el sonido (0 a 100%). Empieza en 28%.</li>
+  <li>El deslizador <span class="ui">Leslie Rate</span> fija la velocidad lenta (0.0 a 8.0 Hz). Empieza en 1.1 Hz. La velocidad rápida es unas tres veces más rápida.</li>
+  <li><span class="ui">Leslie Slow / Fast</span> cambia la velocidad. También puede tocar la tira del borde izquierdo: la mitad de arriba es rápido, la de abajo es lento.</li>
+  <li><span class="ui">LFO-on-LFO: Off</span> enciende el cambio automático de velocidad. La velocidad sube y baja sola.</li>
+  <li><span class="ui">Leslie All (no Drums): Off</span> pone el Leslie en todos los sonidos excepto Drums.</li>
+  <li>Después de cada cambio, un mensaje corto muestra el estado, por ejemplo <em>Leslie On · Slow · 1.1 Hz</em>.</li>
+</ul>
+
+<h3>5.5 Volumen</h3>
+<p>El deslizador <span class="ui">Volume</span> en el panel de control fija el volumen general de 0 a 100%.</p>
+
+<h3>5.6 Probar el sonido</h3>
+<p>En el panel de control, bajo <em>PIANO - CONTROLS</em>:</p>
+<ul>
+  <li><span class="ui">Sound On</span> enciende el sonido y toca un pitido corto.</li>
+  <li><span class="ui">TEST SOUND</span> toca un pitido corto. Úselo para revisar el volumen del teléfono y el interruptor de silencio.</li>
+</ul>
+
+<h2 id="s6">6. Octava, transporte, tono y afinación</h2>
+
+<p>Estos controles están en el panel de control, bajo <em>OCTAVE / TRANSPOSE / PITCH SHIFT</em>.
+La línea bajo los botones muestra el estado actual, por ejemplo <code>Octave: C4-C5 - Trans: 0 - Pitch: 0</code>.</p>
+
+<ol class="steps">
+  <li><strong>Mover el teclado:</strong> presione <span class="ui">- Octave</span> para bajar el teclado una octava, o <span class="ui">+ Octave</span> para subirlo. El teclado se detiene en C1-C2 en el extremo bajo y en C6-C7 en el extremo alto.</li>
+  <li><strong>Pasar a modo TRANS:</strong> presione <span class="ui">C4-C5</span>. El mensaje dice <em>TRANS mode - use Trans + / -</em>. En este modo, los botones de octava cambian el transporte un paso en vez de la octava.</li>
+  <li><strong>Transporte:</strong> presione <span class="ui">Trans -</span> o <span class="ui">Trans +</span> para bajar o subir todas las notas un paso. Puede ir seis pasos hacia cada lado. El mensaje muestra el nuevo valor, por ejemplo <em>Trans 1</em>.</li>
+  <li><strong>Salir del modo TRANS:</strong> presione <span class="ui">C4-C5</span> otra vez. El mensaje dice <em>Octave mode</em> y el transporte vuelve a 0.</li>
+  <li><strong>Tono (Pitch):</strong> presione <span class="ui">Pitch -</span> o <span class="ui">Pitch +</span> para bajar o subir la afinación un poco, hasta dos pasos hacia cada lado. <span class="ui">Pitch Reset</span> lo regresa a 0.</li>
+  <li><strong>Afinación:</strong> presione <span class="ui">432 Hz</span> para cambiar la afinación de A = 440 Hz a A = 432 Hz. El mensaje muestra <em>432 Hz</em> o <em>440 Hz</em>. Presiónelo otra vez para regresar.</li>
+</ol>
+
+<h2 id="s7">7. Hacer un loop</h2>
+
+<p>El loop es un pedazo corto de música que se repite solo. Puede agregar capas nuevas encima (esto se llama overdub).
+Use la mitad <span class="ui">LOOP</span> de la cajita de arriba a la izquierda, o el botón <span class="ui">Loop - Tap to Record</span> en el panel de control.
+Los dos hacen lo mismo.</p>
+
+<h3>7.1 Grabar la primera capa</h3>
+<ol class="steps">
+  <li>Presione <span class="ui">LOOP</span> una vez. El mensaje dice <em>Loop armed - play first note</em>.</li>
+  <li>Toque su primera nota. El mensaje dice <em>Loop recording (pass #1)</em>. Siga tocando su frase.</li>
+  <li>Cuando termine su frase, toque <span class="ui">LOOP</span> una vez. El mensaje dice <em>Loop looping - overdub #2</em>. Ahora el loop suena solo y se repite. Lo que toque ahora se graba encima.</li>
+  <li>Toque <span class="ui">LOOP</span> otra vez para cambiar entre dos estados: grabar una capa nueva (<em>Loop overdub #3</em>, <em>Loop overdub #4</em>...) y tocar encima sin grabar (<em>Loop jam - not recording</em>).</li>
+</ol>
+
+<div class="note"><strong>El largo del loop</strong> se fija en el momento en que toca LOOP para empezar a repetir. Es el tiempo desde su primera nota hasta ese toque, con un mínimo de 0.3 segundos.
+Cada nota conserva el sonido, los drawbars, el Grind y el Leslie que estaban puestos cuando la tocó. Así puede grabar una capa de piano, luego una de bajo, luego una de batería.</div>
+
+<h3>7.2 Detener, guardar y volver a tocar</h3>
+<ol class="steps">
+  <li>Sostenga <span class="ui">LOOP</span> por un segundo. El mensaje dice <em>Loop stopped - kept</em>. El loop se detiene y queda en la aplicación.</li>
+  <li>Toque <span class="ui">LOOP</span> una vez. El mensaje dice <em>Loop playing - jam</em>. El loop vuelve a sonar, sin grabar.</li>
+</ol>
+
+<h3>7.3 Deshacer la última capa o borrar todo</h3>
+<ul>
+  <li>En el panel de control, presione <span class="ui">Undo Last Loop</span>. Se quita la capa más nueva y el mensaje dice su número (<em>Undid loop pass #2</em>). El resto del loop queda.</li>
+  <li>Presione <span class="ui">Clear Loop</span> para borrar todo el loop de una vez.</li>
+  <li>O sostenga <span class="ui">LOOP</span> por dos segundos. El mensaje dice <em>Loop erased</em>.</li>
+  <li>Para empezar un loop nuevo después de borrar: presione <span class="ui">Loop - Tap to Record</span> (o la esquina LOOP) y toque la primera nota.</li>
+</ul>
+
+<h2 id="s8">8. Exportar e importar .WAV y .MID</h2>
+
+<p>Estos botones están en el panel de control, bajo <em>LOOP / MIDI / .WAV STUDIO</em>. Todos necesitan un loop. Si no hay loop, la aplicación le pide grabar uno primero.</p>
+
+<h3>8.1 Exportar el loop como archivo de sonido .WAV</h3>
+<ol class="steps">
+  <li>Grabe un loop (sección 7).</li>
+  <li>Presione <span class="ui">Export .WAV</span>. El mensaje dice <em>Rendering .WAV...</em>.</li>
+  <li>Espere un momento. Luego el mensaje dice <em>Exported piano-v6.3-hq-...wav</em> y el archivo va a su carpeta de Descargas.</li>
+  <li>El botón <span class="ui">WAV: HQ Stereo</span> cambia la calidad. <em>HQ Stereo</em> es calidad de disco compacto (44,100 Hz, dos canales). <em>Lo-Fi Mono</em> es más pequeño (22,050 Hz, un canal). Presiónelo para cambiar.</li>
+</ol>
+<p>El archivo exportado conserva el Grind, el Leslie, el Reverb, Drums y Upright Bass que usted fijó. Cuando el Reverb está encendido, se agrega una cola corta de eco al final del archivo.</p>
+
+<h3>8.2 Exportar el loop como archivo de notas .MID</h3>
+<ol class="steps">
+  <li>Grabe un loop (sección 7).</li>
+  <li>Presione <span class="ui">Export .MID</span>. El mensaje dice <em>Exported GM piano-v6.3-...mid</em> y el archivo va a su carpeta de Descargas.</li>
+  <li>Es un archivo MIDI estándar (General MIDI, 120 pulsos por minuto). Cada sonido se vuelve un instrumento estándar. La batería va en el canal de batería. Otros programas de música pueden abrirlo.</li>
+</ol>
+
+<h3>8.3 Importar un archivo .MID al loop</h3>
+<ol class="steps">
+  <li>Presione <span class="ui">Import .MID</span>. Elija un archivo <code>.mid</code> de su dispositivo.</li>
+  <li>El mensaje dice <em>Imported N MIDI notes</em>, por ejemplo <em>Imported 24 MIDI notes</em>. Las notas se cargan en el loop y empiezan a sonar de inmediato.</li>
+  <li>Una importación reemplaza el loop que había antes.</li>
+  <li>Para detener el loop, sostenga <span class="ui">LOOP</span> por un segundo (lo conserva), o presione <span class="ui">Clear Loop</span> (lo borra).</li>
+  <li>Si el mensaje dice <em>Could not read .MID notes</em>, el archivo no es un archivo MIDI estándar. Pruebe con otro archivo.</li>
+</ol>
+
+<h2 id="s9">9. Grabar su voz sobre el loop</h2>
+
+<ol class="steps">
+  <li>Si quiere el loop detrás de su voz, grabe primero un loop (sección 7).</li>
+  <li>Presione <span class="ui">Rec Voice Over Loop</span>. Cuando el navegador pida usar el micrófono, permita el uso.</li>
+  <li>Si <span class="ui">Include Loop In .WAV</span> está en On y no hay loop, el mensaje dice <em>Record a loop first (or set Include Loop Off)</em>. Grabe un loop, o presione el botón para ponerlo en Off.</li>
+  <li>El mensaje dice <em>Recording dry voice</em> (solo voz) o <em>Recording voice + loop (earphones)</em> (voz y loop juntos). El botón cambia a <span class="ui">Stop &amp; Save .WAV</span>.</li>
+  <li>Hable o cante. Cuando termine, presione <span class="ui">Stop &amp; Save .WAV</span>.</li>
+  <li>El archivo va a su carpeta de Descargas: <code>piano-v6.3-vocal-...wav</code> para solo voz, o <code>piano-v6.3-mix-...wav</code> para voz y loop. El mensaje dice <em>Saved ...</em> y el botón regresa a <span class="ui">Rec Voice Over Loop</span>.</li>
+</ol>
+
+<div class="warnbox"><strong>Use audífonos cuando grabe voz + el loop.</strong> El loop suena por el altavoz. El micrófono lo va a grabar otra vez y usted lo oirá dos veces en el archivo guardado. Los audífonos evitan que el loop entre al micrófono.</div>
+
+<p>El archivo de voz guardado tiene un solo canal (mono). El botón <span class="ui">Include Loop In .WAV: On/Off</span> solo cambia cómo se hace la próxima grabación. No cambia los archivos que ya guardó.</p>
+
+<h2 id="s10">10. Mezclar varios archivos .WAV (Harmony Rack)</h2>
+
+<p>El Harmony Rack es una mezcladora pequeña. Agregue archivos de sonido, fije el nivel de cada uno y mézclelos en un solo archivo.
+Los botones están en el panel de control, bajo <em>MULTI-WAV HARMONY RACK</em>.</p>
+
+<ol class="steps">
+  <li>Presione <span class="ui">Add .WAV Track(s)</span>. Elija uno o más archivos .wav. (También funcionan otros archivos de audio que el navegador pueda leer.)</li>
+  <li>Cada archivo agregado se muestra como una fila: su nombre, un deslizador, un botón <span class="ui">Mute</span> y un botón <span class="ui">X</span>. El mensaje dice <em>Added &lt;nombre del archivo&gt;</em>.</li>
+  <li>Mueva el deslizador para fijar el volumen de esa pista, de 0 a 150%. Presione <span class="ui">Mute</span> para silenciar la pista y otra vez para devolverla. Presione <span class="ui">X</span> para quitar la pista.</li>
+  <li>Presione <span class="ui">Play Rack</span> para oír todas las pistas que no están silenciadas. Presione <span class="ui">Stop Rack</span> para detener.</li>
+  <li>Presione <span class="ui">Bounce Rack .WAV</span> para mezclar las pistas en un archivo nuevo, <code>piano-v6.3-rack-...wav</code>.</li>
+  <li>Presione <span class="ui">Bounce Loop + Rack</span> para mezclar las pistas con su loop actual en un archivo nuevo, <code>piano-v6.3-loop-rack-...wav</code>.</li>
+  <li>Presione <span class="ui">Clear Rack</span> para quitar todas las pistas.</li>
+</ol>
+
+<div class="note">El archivo mezclado usa el ajuste <em>WAV: HQ Stereo / Lo-Fi Mono</em>.
+Las pistas del rack viven solo mientras la página sigue abierta. Después de recargar, se pierden. Los archivos mezclados quedan en su carpeta de Descargas.
+Si un mensaje dice <em>Could not decode &lt;nombre&gt;</em>, el navegador no puede leer ese archivo. Pruebe con un archivo .wav.</div>
+
+<p>Una idea: toque una guitarra o cante en la grabadora de voz de su teléfono, agregue ese archivo .wav aquí, grabe un loop de batería en esta aplicación y presione <span class="ui">Bounce Loop + Rack</span>. Obtiene una canción en un solo archivo.</p>
+
+<h2 id="s11">11. Cargar un banco de sonidos (.SF2)</h2>
+
+<ol class="steps">
+  <li>En el panel de control, presione <span class="ui">Load .SF2</span>. Elija un archivo <code>.sf2</code> de su dispositivo.</li>
+  <li>La línea bajo los botones muestra <em>Loaded &lt;nombre&gt; (&lt;tamaño&gt; MB) - parsed in memory</em>. El mensaje dice <em>Loaded .SF2: &lt;nombre&gt;</em>.</li>
+  <li>Si el mensaje dice <em>Could not read .SF2 file</em>, no se pudo abrir el archivo. La aplicación sigue funcionando.</li>
+</ol>
+<p><strong>Por favor note:</strong> por ahora la aplicación todavía no toca los sonidos del .SF2. Sigue tocando sus propios sonidos integrados. El nombre y el tamaño del archivo muestran que el archivo se puede leer. Este botón es un primer paso para una versión más adelante.</p>
+
+<h2 id="s12">12. Uso sin internet, guardado e internet</h2>
+<ul>
+  <li><strong>El archivo guardado</strong> (<code>piano-v6.3.html</code>) funciona sin internet del todo. Todos los sonidos los hace el propio dispositivo. El micrófono tampoco necesita internet.</li>
+  <li><strong>La página de la familia:</strong> ábrala una vez con internet. Después de abrir la aplicación una vez desde este sitio, el navegador guarda una copia de la aplicación y de las guías para usarlas sin internet. Después, las páginas pueden abrirse sin señal. La primera visita siempre necesita internet.</li>
+  <li>Si la página de la familia se actualizó y usted todavía ve la versión vieja, recargue la página una o dos veces con internet.</li>
+  <li><strong>Qué necesita internet:</strong> la primera carga desde el sitio de la familia y el tablero de mensajes de la familia, al final de la página de la familia. El piano en sí no necesita internet.</li>
+  <li><strong>Qué guarda la aplicación en su dispositivo:</strong> el sonido, el preset, los drawbars, Grind, Reverb, los ajustes del Leslie, el volumen, el rango de octava, el transporte, el tono, 432 Hz, Labels, Sliding, Include Loop In .WAV y la calidad de WAV. Quedan como usted los fijó.</li>
+  <li><strong>Qué no guarda la aplicación:</strong> sus loops y las pistas del WAV Rack. Viven solo mientras la página sigue abierta. Expórtelos a archivos para conservarlos.</li>
+</ul>
+
+<h2 id="s13">13. Seguridad, privacidad y guardar copias</h2>
+<ul>
+  <li><strong>Nada se sube.</strong> La aplicación no envía nada a internet. No tiene cuenta, ni anuncios, ni rastreadores, ni código externo.</li>
+  <li><strong>El micrófono</strong> se usa solo mientras graba su voz. La grabación queda en su dispositivo. Solo sale como el archivo que usted guarda, y solo va a donde usted lo envíe.</li>
+  <li><strong>Guarde sus archivos.</strong> Los archivos exportados van a su carpeta de Descargas. Muévalos a un lugar seguro. Guarde copias en una memoria USB, un teléfono y una computadora. Una cosa digital vive mientras existan copias de ella.</li>
+  <li><strong>Guarde la aplicación.</strong> Ponga una copia de <code>piano-v6.3.html</code> en una memoria USB y en otra computadora. Es un solo archivo y funciona en cualquier lugar.</li>
+  <li><strong>Cuidado del oído y del volumen.</strong> Empiece con el volumen bajo, sobre todo con audífonos. Súbalo solo lo que necesite.</li>
+  <li><strong>El código es público.</strong> Los archivos están en <a href="https://github.com/Brucekirschman/Piano">github.com/Brucekirschman/Piano</a> con licencia AGPL-3.0. ©2026 Bruce Kirschman. Cualquiera puede copiarlo, estudiarlo y continuarlo.</li>
+  <li><strong>Imprima las guías.</strong> La página de la familia y estas guías tienen estilo de impresión. Presione <em>Imprimir</em> y guarde la copia en papel con sus papeles de familia.</li>
+</ul>
+
+<h2 id="s14">14. ¿Qué salió mal? Respuestas rápidas</h2>
+
+<table>
+  <tr><th>Lo que ve</th><th>Qué hacer</th></tr>
+  <tr><td>No hay sonido cuando toco las teclas.</td><td>Toque las teclas otra vez. El primer toque enciende el sonido. Presione <span class="ui">TEST SOUND</span> o <span class="ui">Sound On</span> en el panel de control. Revise el volumen del teléfono y el interruptor de silencio (en iPhone). Cierre otras aplicaciones que tocan sonido.</td></tr>
+  <tr><td>La pantalla dice <em>Rotate back to portrait to play Piano v6.3</em>.</td><td>Voltee el teléfono a vertical. En una computadora, haga la ventana más alta.</td></tr>
+  <tr><td>Las teclas están de lado: bandas blancas anchas y barras oscuras pequeñas a la izquierda.</td><td>Eso es normal. El piano está hecho para vertical. Las notas bajas están abajo y las altas arriba.</td></tr>
+  <tr><td>El sonido se detiene cuando levanto el dedo.</td><td>Eso es normal. Presione <span class="ui">Sustain</span> en el panel de control para dejar que las notas sigan sonando después de levantar el dedo.</td></tr>
+  <tr><td>Presiono LOOP y no graba nada.</td><td>Un toque solo arma el loop (<em>Loop armed - play first note</em>). Luego toque una nota. Para empezar un loop nuevo, borre primero el viejo: presione <span class="ui">Clear Loop</span> o sostenga LOOP por dos segundos.</td></tr>
+  <tr><td>El loop no se detiene.</td><td>Sostenga <span class="ui">LOOP</span> por un segundo. Se detiene y queda en la aplicación. Sosténgalo dos segundos para borrarlo.</td></tr>
+  <tr><td>Export .WAV dice <em>Record a loop first</em>.</td><td>Grabe primero un loop (sección 7), o importe un archivo .MID, y luego exporte otra vez.</td></tr>
+  <tr><td>Rec Voice Over Loop dice <em>Record a loop first (or set Include Loop Off)</em>.</td><td>Grabe primero un loop, o presione <span class="ui">Include Loop In .WAV</span> para ponerlo en Off y grabar solo voz.</td></tr>
+  <tr><td>El mensaje de voz dice <em>Mic permission denied or blocked</em>.</td><td>El navegador no tiene permiso para usar el micrófono. Abra los ajustes del navegador para esta página, permita el micrófono y presione <span class="ui">Rec Voice Over Loop</span> otra vez.</td></tr>
+  <tr><td>Import .MID dice <em>Could not read .MID notes</em>.</td><td>El archivo no es un archivo MIDI estándar. Pruebe con otro archivo .mid. Exporte primero un .MID e importe ese archivo para probar.</td></tr>
+  <tr><td>El rack dice <em>Could not decode &lt;nombre&gt;</em>.</td><td>El navegador no puede leer ese archivo de sonido. Pruebe con un archivo .wav.</td></tr>
+  <tr><td>No se recordaron mi sonido ni mis ajustes.</td><td>La aplicación guarda los ajustes en el navegador de este dispositivo. No use una ventana privada. No borre los datos del sitio. En otro navegador o dispositivo, fíjelos otra vez.</td></tr>
+  <tr><td>No encuentro un archivo que guardé.</td><td>En un teléfono, abra su aplicación de Archivos y busque en <em>Descargas</em>. En una computadora, busque en la carpeta de Descargas. Los archivos recientes en la lista de descargas del navegador son la forma más rápida.</td></tr>
+  <tr><td>No puedo salir de pantalla completa.</td><td>Presione <span class="ui">CONTROLS</span>, luego <span class="ui">Fullscreen</span>. En una computadora, la tecla Esc también funciona.</td></tr>
+  <tr><td>Load .SF2 muestra un nombre de archivo, pero el sonido no cambió.</td><td>Eso es normal por ahora. La aplicación sigue tocando sus propios sonidos integrados. Vea la sección 11.</td></tr>
+</table>
+
+<footer>
+  <p>Piano v6.3 · Guía de Operación Paso a Paso · Licencia AGPL-3.0 · ©2026 Bruce Kirschman</p>
+  <p>Vea también: <a href="PIANO-v6.3-OPERATIONS.html">Step-by-Step Operation Guide (English)</a> · <a href="index.html">Página de la familia</a> · <a href="https://github.com/Brucekirschman/Piano">github.com/Brucekirschman/Piano</a></p>
+  <p>Esta guía es una página de familia. Imprímala y guarde la copia en papel con sus papeles de familia.</p>
+</footer>
+
+</main>
+</body>
+</html>

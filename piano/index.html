@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Piano — A Family Guide</title>
+<style>
+  :root { --ink:#1c2430; --muted:#5b6b7f; --paper:#fbf8f1; --card:#ffffff; --line:#e3dccd; --accent:#125a9c; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink); font-family: Georgia, "Times New Roman", serif; line-height:1.6; font-size:17px; }
+  main { max-width: 720px; margin: 0 auto; padding: 40px 22px 64px; }
+  header { border-bottom: 3px double var(--line); padding-bottom: 18px; margin-bottom: 26px; }
+  h1 { font-size: 2rem; margin: 0 0 4px; letter-spacing: .5px; }
+  .sub { color: var(--muted); font-style: italic; margin: 0; }
+  h2 { font-size: 1.2rem; margin: 32px 0 8px; color: var(--accent); }
+  p, li { margin: 8px 0; }
+  a { color: var(--accent); }
+  .open { display:inline-block; background:var(--accent); color:#fff; text-decoration:none; font-family: system-ui, sans-serif; font-weight:700; padding: 12px 22px; border-radius: 8px; margin: 6px 0; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 18px; margin:14px 0; }
+  code { font-family: ui-monospace, Menlo, monospace; font-size:.9em; background:#f1ece0; padding:1px 5px; border-radius:4px; }
+  footer { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: .9rem; }
+  .board label { display:block; font-family: system-ui, sans-serif; font-size:.9rem; margin:10px 0 3px; color: var(--muted); }
+  .board input[type=text], .board textarea { width:100%; font-family: system-ui, sans-serif; font-size:.95rem; padding:8px 10px; border:1px solid var(--line); border-radius:6px; background:#fff; color:var(--ink); }
+  .board textarea { min-height:84px; resize:vertical; }
+  .board .row { display:flex; gap:10px; align-items:center; margin-top:10px; flex-wrap:wrap; }
+  .board button { font-family: system-ui, sans-serif; font-weight:700; font-size:.9rem; padding:9px 16px; border-radius:8px; border:1px solid var(--accent); background:var(--accent); color:#fff; cursor:pointer; }
+  .board button.plain { background:#fff; color:var(--accent); }
+  .board button:disabled { opacity:.6; cursor:default; }
+  .board .note { font-size:.88rem; color:var(--muted); margin:10px 0 0; }
+  #board-status { font-family: system-ui, sans-serif; font-size:.88rem; color:var(--muted); }
+  #board-list { margin-top: 12px; }
+  .msg { border-top:1px solid var(--line); padding:10px 0 4px; }
+  .msg:first-child { border-top:0; }
+  .msg .meta { display:flex; gap:10px; align-items:center; flex-wrap:wrap; font-family: system-ui, sans-serif; font-size:.82rem; color:var(--muted); }
+  .msg .meta strong { color: var(--ink); }
+  .msg .meta button { padding:3px 9px; font-size:.76rem; font-weight:600; margin-left:auto; }
+  .msg .text { white-space:pre-wrap; word-break:break-word; margin:5px 0 0; font-size:.95rem; max-height:11em; overflow:auto; }
+  .msg .text.mono { font-family: ui-monospace, Menlo, monospace; font-size:.78rem; word-break:break-all; }
+  @media print { body { background:#fff; font-size: 12pt; } .open, .noprint { display:none; } main { padding: 0; } }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Piano</h1>
+  <p class="sub">A family guide to a pocket studio, written to be kept.</p>
+</header>
+
+<p>Piano v6.3 is one HTML file. It is a full piano and organ studio that fits in your
+pocket: 11 sounds, an organ with drawbars, a Leslie speaker, a looper, and tools to save
+your music as .WAV and .MID files. It needs no server, no account, and no company. It can
+run from a phone, a tablet, a laptop, a memory stick, or this web page. It has no ads and
+no trackers. It was made by Bruce Kirschman.</p>
+
+<p><a class="open" href="piano-v6.3.html">Open Piano v6.3</a></p>
+
+<p>New to Piano? Read the step-by-step guide first: <a href="PIANO-v6.3-OPERATIONS.html">Step-by-Step Operation Guide (English)</a> · <a href="PIANO-v6.3-OPERATIONS-ESP.html">Guía de Operación Paso a Paso (Español)</a></p>
+
+<p>See also the other family page: <a href="https://edito-family-pdytf3.freebuff.site/">EDÍTO — A Family Guide</a>.</p>
+
+<h2>1. How to open it</h2>
+<ul>
+  <li><strong>On this site:</strong> press the blue button above. Hold your phone upright (portrait).</li>
+  <li><strong>Offline:</strong> right-click <a href="piano-v6.3.html">piano-v6.3.html</a>, choose <em>Save link as</em>, and keep the file safe. Double-click it (or tap it on a phone) to open. It works with no internet.</li>
+  <li>Once the app page has loaded once in a browser, the browser keeps a copy of the app and the guides for offline use.</li>
+</ul>
+
+<h2>2. What you can do with it</h2>
+<ul>
+  <li><strong>Play.</strong> Tap a white key or a black key to play a note. Lift your finger and the sound stops. The first tap turns on sound and fullscreen. Low notes are at the bottom of the screen. High notes are at the top. Press <em>CONTROLS</em> at the bottom-left for all the controls.</li>
+  <li><strong>Pick a sound.</strong> There are 11 sounds: Piano, OG Piano, B3 organ, Rhodes, Wurli, Toots, Harmonium, Pipes, Upright Bass, Mark's Phone and Drums. There are also six ready presets: Piano, OG Piano, Jimmy, Full, Grind and Soft.</li>
+  <li><strong>Shape the organ.</strong> Use the nine drawbars, Grind (0 to 8), Reverb and the Leslie speaker with its mix and rate. Slide a finger on the left edge of the screen to change the Leslie slow and fast.</li>
+  <li><strong>Make a loop.</strong> Tap the <em>LOOP</em> corner at the top-left, then play the first note. Tap LOOP again to start the loop and add more layers (overdub). Hold LOOP for one second to keep it. Hold it for two seconds to erase it. <em>Undo Last Loop</em> removes the newest layer.</li>
+  <li><strong>Save your music.</strong> Export the loop as a .WAV sound file or a .MID note file. Import a .MID file to load notes into the loop. Record your voice over the loop with the phone microphone. Add several .WAV tracks to the Harmony Rack, balance them, and bounce them to one file.</li>
+  <li><strong>Keep your sound.</strong> The app saves your sound, drawbars, volume and other settings on your device. They are there the next time you open it.</li>
+</ul>
+
+<h2>3. The idea behind it</h2>
+<div class="card">
+  <p>Piano v6.3 is a small musical instrument, not a recording studio with a company behind it.
+  All sounds are made by the browser itself, with no outside code. The file is plain and open.
+  Your notes, your loops and your voice stay on your device unless you send a file yourself.
+  The aim is simple: a good instrument that you own, that works with no signal, and that your
+  family can keep and pass on.</p>
+</div>
+
+<h2>4. Good to know</h2>
+<ul>
+  <li><strong>Upright phone.</strong> The piano is made for portrait. If you turn a phone sideways, the screen asks you to rotate back to portrait.</li>
+  <li><strong>First tap.</strong> The first tap unlocks sound. If you hear nothing, tap the keys again, press <em>Sound On</em> or <em>TEST SOUND</em> in CONTROLS, and check the phone volume and the silent switch.</li>
+  <li><strong>Top-left corner.</strong> The small dark box at the top-left has two halves: <em>LOOP</em> and a high C# key.</li>
+  <li><strong>Left edge.</strong> The thin strip on the left edge changes the Leslie speed: top half is fast, bottom half is slow.</li>
+  <li><strong>Load .SF2.</strong> This button opens a sound font file and shows its name and size. At this time the app still plays its own built-in sounds. It is a first step for a later version.</li>
+  <li><strong>Nothing leaves your device.</strong> The app sends nothing to the internet. It uses the microphone only while you record your voice.</li>
+</ul>
+
+<h2>5. How to keep it for the future</h2>
+<ol>
+  <li><strong>Copy the files.</strong> Keep the file in many places: a USB stick, a phone, two computers, a paper backup of this page. A digital thing lives as long as copies of it exist.</li>
+  <li><strong>Plain format.</strong> The whole program is one HTML file with readable text inside. Future people can open it in any browser, even after the services of today are gone.</li>
+  <li><strong>The source is public.</strong> The files are kept on GitHub at <a href="https://github.com/Brucekirschman/Piano">github.com/Brucekirschman/Piano</a> under the AGPL-3.0 license. Anyone can copy, study, and continue it.</li>
+  <li><strong>Print this guide.</strong> This page has a print style. Press <em>Print</em> and put the paper copy with the family papers.</li>
+  <li><strong>Keep your music files.</strong> The .WAV and .MID files you export go to your Downloads folder. Move them to a safe place. The app does not keep a library of them.</li>
+</ol>
+
+<h2>6. Manuals and details</h2>
+<ul>
+  <li><a href="PIANO-v6.3-OPERATIONS.html">Step-by-Step Operation Guide (English)</a> — plain steps for every screen, for everyday use.</li>
+  <li><a href="PIANO-v6.3-OPERATIONS-ESP.html">Guía de Operación Paso a Paso (Español)</a> — pasos sencillos para cada pantalla, para el uso diario.</li>
+  <li><strong>Inside the app:</strong> open <em>CONTROLS</em> and scroll down to <em>MANUAL - ALL 10</em>. It gives a short summary of the 10 parts of the app.</li>
+  <li><strong>On GitHub:</strong> <a href="https://github.com/Brucekirschman/Piano">github.com/Brucekirschman/Piano</a> has the source file and older versions.</li>
+</ul>
+
+<h2>7. A few words</h2>
+<ul>
+  <li><strong>Key or note:</strong> one piano key plays one note.</li>
+  <li><strong>Octave:</strong> the distance from one C to the next C. The keyboard shows one octave at a time. At the start it is C4 to C5.</li>
+  <li><strong>Drawbar:</strong> an organ slider. Each drawbar adds one layer of organ sound. Push it up to make it louder.</li>
+  <li><strong>Grind:</strong> a rough, growling tone for the organ, from 0 (clean) to 8.</li>
+  <li><strong>Leslie:</strong> a spinning-speaker effect. It makes the organ sound move. Slow and Fast change its speed.</li>
+  <li><strong>Loop:</strong> a short piece of music that repeats by itself. <strong>Overdub:</strong> to add a new layer on top of the loop.</li>
+  <li><strong>Transpose:</strong> to move notes up or down in pitch without changing the keys.</li>
+  <li><strong>.WAV:</strong> a sound recording file. <strong>.MID (MIDI):</strong> a file of notes, not sound. <strong>.SF2:</strong> a sound font file, a set of instrument sounds.</li>
+  <li><strong>WAV Rack:</strong> a small mixer for several .WAV files.</li>
+</ul>
+
+<h2>8. Family bulletin board</h2>
+<p>This small board at the bottom of the page is a shared notice box. Leave a short message
+for the family. You can also leave a note about the music you made, or ask a question about
+the app. The board is a backup, not a private chat. Anyone who has the link to this page can
+read what you post. Do not post passwords or private family details. The board needs the
+internet.</p>
+<div class="card board">
+  <label for="board-name" class="noprint">Your name (optional)</label>
+  <input type="text" id="board-name" class="noprint" maxlength="60" placeholder="e.g. Grandpa">
+  <label for="board-text" class="noprint">Message (up to 8000 characters)</label>
+  <textarea id="board-text" class="noprint" maxlength="8000" placeholder="Type a message here."></textarea>
+  <div class="row noprint">
+    <button type="button" id="board-post">Post to the board</button>
+    <button type="button" id="board-refresh" class="plain">Refresh</button>
+    <span id="board-status" role="status"></span>
+  </div>
+  <p class="note noprint">The board keeps the newest 200 messages. Older ones drop off. Messages load again every 20 seconds.</p>
+  <div id="board-list"><p class="note">Loading…</p></div>
+</div>
+
+<footer>
+  <p>Piano v6.3 · License AGPL-3.0 · ©2026 Bruce Kirschman · <a href="https://github.com/Brucekirschman/Piano">github.com/Brucekirschman/Piano</a></p>
+  <p>This guide is a plain-language page. Edit it freely and make it your own.</p>
+</footer>
+</main>
+<script>
+(function () {
+  var list = document.getElementById("board-list");
+  if (!list || !window.fetch) return;
+  var API = "api/board";
+  var statusEl = document.getElementById("board-status");
+  var btnPost = document.getElementById("board-post");
+  var btnRefresh = document.getElementById("board-refresh");
+  var nameEl = document.getElementById("board-name");
+  var textEl = document.getElementById("board-text");
+
+  function setStatus(m) { statusEl.textContent = m || ""; }
+
+  function showNote(msg) {
+    list.textContent = "";
+    var p = document.createElement("p");
+    p.className = "note";
+    p.textContent = msg;
+    list.appendChild(p);
+  }
+
+  function looksLikeCode(t) {
+    var s = t.trim();
+    return s.length > 300 || (s.charAt(0) === "{" && s.indexOf("\"sdp\"") !== -1);
+  }
+
+  function fallbackCopy(text) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+
+  function copyText(text, btn) {
+    function done() {
+      var old = btn.textContent;
+      btn.textContent = "Copied";
+      setTimeout(function () { btn.textContent = old; }, 1500);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text); done(); });
+    } else {
+      fallbackCopy(text);
+      done();
+    }
+  }
+
+  function render(msgs) {
+    list.textContent = "";
+    if (!msgs.length) { showNote("No messages yet. Write the first one."); return; }
+    msgs.forEach(function (m) {
+      var item = document.createElement("div");
+      item.className = "msg";
+      var meta = document.createElement("div");
+      meta.className = "meta";
+      var who = document.createElement("strong");
+      who.textContent = m.name || "Family";
+      var when = document.createElement("span");
+      when.textContent = new Date(m.ts).toLocaleString();
+      var copy = document.createElement("button");
+      copy.type = "button";
+      copy.className = "plain";
+      copy.textContent = "Copy";
+      copy.onclick = function () { copyText(m.text, copy); };
+      meta.appendChild(who);
+      meta.appendChild(when);
+      meta.appendChild(copy);
+      var body = document.createElement("p");
+      body.className = "text" + (looksLikeCode(m.text) ? " mono" : "");
+      body.textContent = m.text;
+      item.appendChild(meta);
+      item.appendChild(body);
+      list.appendChild(item);
+    });
+  }
+
+  function load(silent) {
+    if (!silent) setStatus("Loading…");
+    return fetch(API, { cache: "no-store" }).then(function (r) {
+      if (!r.ok) throw new Error("bad status");
+      return r.json();
+    }).then(function (d) {
+      render(Array.isArray(d.messages) ? d.messages : []);
+      if (!silent) setStatus("");
+    }).catch(function () {
+      if (!silent) {
+        showNote("The messages did not load. The board needs the internet and this web page.");
+      }
+      setStatus("The board could not be reached.");
+    });
+  }
+
+  btnRefresh.onclick = function () { load(false); };
+
+  btnPost.onclick = function () {
+    var text = textEl.value.trim();
+    if (!text) { setStatus("Write a message first."); textEl.focus(); return; }
+    btnPost.disabled = true;
+    setStatus("Posting…");
+    fetch(API, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ name: nameEl.value.trim(), text: text })
+    }).then(function (r) {
+      return r.json().then(function (d) { return { ok: r.ok, d: d }; }, function () { return { ok: r.ok, d: {} }; });
+    }).then(function (res) {
+      if (!res.ok) throw new Error(res.d.error || "The message was not posted. Try again.");
+      textEl.value = "";
+      setStatus("Posted.");
+      return load(true);
+    }).catch(function (e) {
+      setStatus(e && e.message ? e.message : "The message was not posted. Try again.");
+    }).then(function () { btnPost.disabled = false; });
+  };
+
+  load(false);
+  setInterval(function () {
+    if (document.visibilityState === "visible" && !btnPost.disabled) load(true);
+  }, 20000);
+})();
+</script>
+</body>
+</html>
